@@ -335,7 +335,7 @@ export const NEWSLETTER_TEMPLATES: NewsletterTemplate[] = [
       title: "Ausverkauft? Dann zaubern wir eben noch mal.",
       body: "Hallo {{vorname}},\n\ndas Magic Dinner am 20. Februar ist ausverkauft — danke euch für so viel Vorfreude! Weil noch so viele von euch dabei sein wollen, gibt es eine Zusatzvorstellung: Samstag, 27. Februar 2027.\n\nWieder mit 3-Gänge-Menü aus unserer Küche (Fleisch, vegetarisch oder vegan) und dazwischen einer Live-Show mit Zauberei, Mentalmagie & Comedy von Emilian Leber.\n\nUnd falls noch ein Weihnachtsgeschenk fehlt: Zum Ticket gibt es unsere Geschenkkarte zum Ausdrucken.",
       secret: "",
-      buttonText: "Zum Zusatztermin",
+      buttonText: "Tickets sichern",
       buttonUrl: `${SITE.url}/veranstaltungen/magic-dinner-regensburg-sinzing-2027-02-27`,
       note: "89,90 € pro Person, Menü + Show · Einlass 17 Uhr, Beginn 18 Uhr",
     },

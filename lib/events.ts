@@ -273,11 +273,8 @@ const MAGIC_0220: EventItem = {
 };
 
 /**
- * Zusatztermin 27.02.2027 — am 11.12.2026 bei okticket angemeldet, Freischaltung
- * steht noch aus. Sobald der Link da ist: ticketUrl + ticketsFrom eintragen
- * (dann erscheinen Ticketknöpfe und Geschenk-Block von selbst) und die
- * „in Kürze“-Texte in ticketNote, facts, faq und cta anpassen.
- * Alles andere (Preis, Zeiten, Menüwahl) wie am 20.02. (laut Emili 11.12.).
+ * Zusatztermin 27.02.2027 — am 11.12.2026 bei okticket angelegt und am selben
+ * Tag freigeschaltet (event 62249). Preis, Zeiten, Menüwahl wie am 20.02.
  */
 const MAGIC_0227: EventItem = {
   ...MAGIC_0220,
@@ -293,11 +290,12 @@ const MAGIC_0227: EventItem = {
     "Der 20. Februar ist ausverkauft — deshalb gibt es eine Zusatzvorstellung: 3-Gänge-Menü aus unserer Küche und zwischen den Gängen Zauberei, Mentalmagie und Comedy von Emilian Leber.",
   startsAt: "2027-02-27T18:00:00+01:00",
   doorTime: "2027-02-27T17:00:00+01:00",
-  ticketsFrom: undefined,
+  ticketsFrom: "2026-12-11T00:00:00+01:00",
   dateLabel: "Samstag, 27. Februar 2027",
-  ticketUrl: undefined,
+  ticketUrl:
+    "https://okticket.de/tickets-magic-dinner-eine-show-in-3-gaengen-sinzing-wald-wiese-2027-02-27-e62249",
   ticketNote:
-    "Der Online-Vorverkauf bei okticket startet in Kürze — hier findest du dann den Ticketlink. Die normale Tischreservierung gilt für diesen Abend nicht.",
+    "Tickets gibt es online bei okticket — nicht über die normale Tischreservierung. Online wählst du Fleisch-, vegetarisches oder veganes Menü direkt bei der Buchung.",
   gift: {
     badge: "Geschenkidee zu Weihnachten",
     heading: "Ein Abend zum Verschenken —",
@@ -333,7 +331,7 @@ const MAGIC_0227: EventItem = {
       value: "Fleisch, vegetarisch oder vegan — bei der Buchung wählen",
     },
     { label: "Künstler", value: "Emilian Leber, Zauberkünstler aus Regensburg" },
-    { label: "Tickets", value: "online bei okticket — Vorverkauf startet in Kürze" },
+    { label: "Tickets", value: "online bei okticket, seit 11.12.2026" },
     { label: "Veranstalter", value: "Restaurant Wald & Wiese, Sinzing" },
   ],
   faq: [
@@ -351,7 +349,7 @@ const MAGIC_0227: EventItem = {
     },
     {
       q: "Wo bekomme ich Tickets?",
-      a: "Online bei okticket — der Vorverkauf für den 27. Februar startet in Kürze, den Link findest du dann hier auf der Seite. Unsere normale Tischreservierung gilt für diesen Abend nicht.",
+      a: "Online bei okticket, der Vorverkauf für den 27. Februar läuft seit dem 11. Dezember 2026. Unsere normale Tischreservierung gilt für diesen Abend nicht.",
     },
     ...MAGIC_0220.faq!.filter((f) =>
       [
@@ -365,7 +363,7 @@ const MAGIC_0227: EventItem = {
   cta: {
     heading: "Staunen?",
     accent: "Platz sichern.",
-    text: "Zusatzvorstellung am Samstag, 27. Februar 2027 — 3-Gänge-Menü (Fleisch, vegetarisch oder vegan) und eine Live-Show mit Zauberei, Mentalmagie und Comedy. Tickets gibt es in Kürze online bei okticket.",
+    text: "Zusatzvorstellung am Samstag, 27. Februar 2027 — 3-Gänge-Menü (Fleisch, vegetarisch oder vegan) und eine Live-Show mit Zauberei, Mentalmagie und Comedy. Tickets gibt es online bei okticket.",
   },
   keywords: [...(MAGIC_0220.keywords ?? []), "Magic Dinner Zusatztermin"],
 };
