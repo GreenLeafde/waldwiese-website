@@ -58,11 +58,14 @@ export function eventJsonLd(event: EventItem) {
       "@type": "Offer",
       price: event.price,
       priceCurrency: "EUR",
-      url: event.ticketUrl,
+      url: event.ticketUrl ?? url,
       ...(event.ticketsFrom ? { validFrom: event.ticketsFrom } : {}),
-      availability: isPast
-        ? "https://schema.org/SoldOut"
-        : "https://schema.org/InStock",
+      availability:
+        isPast || event.soldOut
+          ? "https://schema.org/SoldOut"
+          : event.ticketUrl
+            ? "https://schema.org/InStock"
+            : "https://schema.org/PreSale",
     },
     ...(event.video
       ? {

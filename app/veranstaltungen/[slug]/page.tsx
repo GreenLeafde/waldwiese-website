@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { DaySection } from "@/components/day-section";
 import { PageTone } from "@/components/page-tone";
 import { VideoFacade } from "@/components/video-facade";
-import { EVENTS, getEvent, isPastEvent, upcomingEvents } from "@/lib/events";
+import { EVENTS, getEvent, hasTicketLink, isPastEvent, upcomingEvents } from "@/lib/events";
 import { eventJsonLd } from "@/lib/event-schema";
 import { SITE } from "@/lib/site";
 import { isXmasSeason } from "@/lib/season";
@@ -66,7 +66,10 @@ export default async function VeranstaltungDetailPage({ params }: Props) {
   if (!event) notFound();
 
   const isPast = isPastEvent(event);
-  const gift = !isPast && isXmasSeason() ? event.gift : undefined;
+  const ticketUrl = !isPast && hasTicketLink(event) ? event.ticketUrl : undefined;
+  const soldOut = !isPast ? event.soldOut : undefined;
+  const gift = ticketUrl && isXmasSeason() ? event.gift : undefined;
+  const PILL = "m-0 inline-flex h-[50px] items-center rounded-full px-[26px] text-[0.95rem] font-semibold shadow-[inset_0_0_0_1.5px_currentColor]";
   const otherEvents = upcomingEvents().filter((e) => e.slug !== event.slug);
 
   const eventLd = eventJsonLd(event);
@@ -146,14 +149,27 @@ export default async function VeranstaltungDetailPage({ params }: Props) {
                 {event.priceNote ? ` — ${event.priceNote}` : ""}
               </p>
               {isPast ? (
-                <p className="m-0 inline-flex h-[50px] items-center rounded-full px-[26px] text-[0.95rem] font-semibold shadow-[inset_0_0_0_1.5px_currentColor]">
-                  Dieser Termin ist vorbei.
-                </p>
-              ) : (
+                <p className={PILL}>Dieser Termin ist vorbei.</p>
+              ) : soldOut ? (
                 <>
-                  <a href={event.ticketUrl} target="_blank" rel="noopener noreferrer" className={BTN_A}>
+                  <p className={PILL}>Ausverkauft</p>
+                  <p className={`m-0 max-w-[48ch] text-sm leading-relaxed ${MUTED}`}>{soldOut.note}</p>
+                  {soldOut.alternative && (
+                    <Link href={soldOut.alternative.href} className={BTN_A}>
+                      {soldOut.alternative.label} <span aria-hidden>→</span>
+                    </Link>
+                  )}
+                </>
+              ) : ticketUrl ? (
+                <>
+                  <a href={ticketUrl} target="_blank" rel="noopener noreferrer" className={BTN_A}>
                     {event.ticketButtonLabel ?? "Tickets beim Veranstalter"} <span aria-hidden>↗</span>
                   </a>
+                  <p className={`m-0 max-w-[48ch] text-sm leading-relaxed ${MUTED}`}>{event.ticketNote}</p>
+                </>
+              ) : (
+                <>
+                  <p className={PILL}>Online-Tickets in Kürze</p>
                   <p className={`m-0 max-w-[48ch] text-sm leading-relaxed ${MUTED}`}>{event.ticketNote}</p>
                 </>
               )}
@@ -189,7 +205,7 @@ export default async function VeranstaltungDetailPage({ params }: Props) {
               ))}
             </ul>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <a href={event.ticketUrl} target="_blank" rel="noopener noreferrer" className={BTN_A}>
+              <a href={ticketUrl} target="_blank" rel="noopener noreferrer" className={BTN_A}>
                 Tickets verschenken <span aria-hidden>↗</span>
               </a>
               {gift.printCard && (
@@ -283,7 +299,7 @@ export default async function VeranstaltungDetailPage({ params }: Props) {
       {/* CTA + WEITERE TERMINE */}
       <DaySection stage="nacht" className="py-14 md:py-20">
         <div className={`${CONTAINER} max-w-[860px]`}>
-          {!isPast && (
+          {!isPast && !soldOut && (
             <>
               <h2 className="font-display text-[2rem] font-normal leading-[1.1] md:text-[2.5rem]">
                 {event.cta?.heading ?? "Mitermitteln?"} {event.cta?.accent ?? "Platz sichern."}
@@ -292,13 +308,26 @@ export default async function VeranstaltungDetailPage({ params }: Props) {
                 {event.cta?.text ??
                   `Der Ticketverkauf läuft über ${event.organizer.name} — dort buchst du Plätze für ${event.dateLabel} und gibst gleich an, wenn jemand vegan, vegetarisch oder mit Allergie am Tisch sitzt.`}
               </p>
-              <a href={event.ticketUrl} target="_blank" rel="noopener noreferrer" className={`${BTN_A} mt-7`}>
-                {event.ticketButtonLabel ?? "Tickets beim Veranstalter"} <span aria-hidden>↗</span>
-              </a>
+              {ticketUrl && (
+                <a href={ticketUrl} target="_blank" rel="noopener noreferrer" className={`${BTN_A} mt-7`}>
+                  {event.ticketButtonLabel ?? "Tickets beim Veranstalter"} <span aria-hidden>↗</span>
+                </a>
+              )}
+            </>
+          )}
+          {soldOut?.alternative && (
+            <>
+              <h2 className="font-display text-[2rem] font-normal leading-[1.1] md:text-[2.5rem]">
+                Ausverkauft. <span className="text-akzent">Zusatztermin!</span>
+              </h2>
+              <p className={`mt-3 max-w-[56ch] leading-relaxed ${MUTED}`}>{soldOut.note}</p>
+              <Link href={soldOut.alternative.href} className={`${BTN_A} mt-7`}>
+                {soldOut.alternative.label} <span aria-hidden>→</span>
+              </Link>
             </>
           )}
           {otherEvents.length > 0 && (
-            <div className={isPast ? "" : "mt-12 border-t border-creme/15 pt-8"}>
+            <div className={isPast || (soldOut && !soldOut.alternative) ? "" : "mt-12 border-t border-creme/15 pt-8"}>
               <p className={LABEL}>{isPast ? "Kommende Termine" : "Auch bei uns"}</p>
               <ul className="mt-3 grid list-none gap-2 p-0">
                 {otherEvents.map((e) => (
@@ -318,11 +347,19 @@ export default async function VeranstaltungDetailPage({ params }: Props) {
         </div>
       </DaySection>
 
-      {!isPast && (
+      {ticketUrl && (
         <StickyCta
-          href={event.ticketUrl}
+          href={ticketUrl}
           label={gift ? "Tickets verschenken" : "Tickets sichern"}
           note={`${event.priceLabel} · ${event.dateLabel.replace(/^\w+, /, "")}`}
+        />
+      )}
+      {soldOut?.alternative && (
+        <StickyCta
+          href={soldOut.alternative.href}
+          external={false}
+          label="Zusatztermin"
+          note="Dieser Abend ist ausverkauft"
         />
       )}
     </article>

@@ -58,17 +58,17 @@ export function EventCards({
               <p className="mt-2 max-w-[56ch] leading-relaxed text-muted">{e.teaser}</p>
               <p className="mt-3 text-[0.95rem]">
                 <time dateTime={e.startsAt}>{e.dateLabel}, {e.timeLabel}</time>
-                {!past && <span className="font-semibold"> · {e.priceLabel}</span>}
+                {!past && <span className="font-semibold"> · {e.soldOut ? "Ausverkauft" : e.priceLabel}</span>}
               </p>
               <Link
                 href={`/veranstaltungen/${e.slug}`}
                 className={`mt-4 inline-flex h-11 items-center rounded-full px-5 text-sm font-semibold ${
-                  past
+                  past || e.soldOut
                     ? "shadow-[inset_0_0_0_1.5px_currentColor]"
                     : "bg-akzent text-white transition-colors hover:bg-akzent-hover"
                 }`}
               >
-                {past ? "Nachlesen" : "Tickets & Infos"}
+                {past ? "Nachlesen" : e.soldOut ? "Ausverkauft · Infos" : "Tickets & Infos"}
               </Link>
             </div>
             <Link href={`/veranstaltungen/${e.slug}`} className="md:order-none" aria-hidden tabIndex={-1}>

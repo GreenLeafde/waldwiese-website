@@ -43,9 +43,14 @@ export type EventItem = {
   priceLabel: string;
   /** Zusatzkosten-Hinweis des Veranstalters */
   priceNote?: string;
-  /** Externer Ticketshop — der Verkauf läuft NICHT über uns */
-  ticketUrl: string;
+  /**
+   * Externer Ticketshop. Leer lassen, solange der Online-Verkauf noch nicht
+   * freigeschaltet ist — dann zeigt die Seite statt Knopf „Online-Tickets in Kürze“.
+   */
+  ticketUrl?: string;
   ticketNote: string;
+  /** Ausverkauft: keine Ticketknöpfe mehr, Hinweis + Verweis auf Ersatztermin */
+  soldOut?: { note: string; alternative?: { label: string; href: string } };
   /** Beschriftung des Ticket-Buttons, Standard „Tickets beim Veranstalter“ */
   ticketButtonLabel?: string;
   organizer: { name: string; url: string };
@@ -88,9 +93,15 @@ const KRIMI = {
 const KRIMI_TICKET_NOTE =
   "Tickets gibt es ausschließlich direkt beim Veranstalter „Das Kriminal Dinner“ — nicht bei uns im Restaurant und nicht über unsere Tischreservierung.";
 
-export const EVENTS: EventItem[] = [
-  {
+const MAGIC_ZUSATZ_SLUG = "magic-dinner-regensburg-sinzing-2027-02-27";
+
+/** Magic Dinner 20.02.2027 — seit 01.12.2026 ausverkauft (laut Emili). */
+const MAGIC_0220: EventItem = {
     slug: "magic-dinner-regensburg-sinzing-2027",
+    soldOut: {
+      note: "Der 20. Februar ist ausverkauft — danke euch! Wegen der großen Nachfrage gibt es eine Zusatzvorstellung am Samstag, 27. Februar 2027.",
+      alternative: { label: "Zum Zusatztermin am 27.02.", href: `/veranstaltungen/${MAGIC_ZUSATZ_SLUG}` },
+    },
     title: "Magic Dinner · Eine Show in 3 Gängen",
     kicker: "Dinnershow · Zauberei & Comedy",
     metaTitle:
@@ -175,7 +186,7 @@ export const EVENTS: EventItem[] = [
         heading: "Schon zum fünften Mal",
         body: [
           "Das Magic Dinner ist ein Winterformat im Wald & Wiese: 2025 gab es Termine im Januar und Februar, 2026 am 24. Januar und 7. Februar. Der 20. Februar 2027 ist die fünfte Ausgabe.",
-          "Wer sicher dabei sein will, holt sich seine Tickets also lieber früh. Der Vorverkauf läuft seit dem 18. Oktober 2026.",
+          "Der 20. Februar war schnell ausverkauft. Für alle, die noch dabei sein wollen, gibt es eine Zusatzvorstellung am Samstag, 27. Februar 2027.",
         ],
       },
       {
@@ -206,7 +217,7 @@ export const EVENTS: EventItem[] = [
       { label: "Künstler", value: "Emilian Leber, Zauberkünstler aus Regensburg" },
       {
         label: "Tickets",
-        value: "online bei okticket oder im Restaurant an der Bar, seit 18.10.2026",
+        value: "ausverkauft — Zusatztermin am Samstag, 27.02.2027",
       },
       {
         label: "Veranstalter",
@@ -224,7 +235,7 @@ export const EVENTS: EventItem[] = [
       },
       {
         q: "Wo bekomme ich Tickets?",
-        a: "Online bei okticket oder direkt bei uns im Restaurant an der Bar. Der Vorverkauf läuft seit Sonntag, 18. Oktober 2026. Unsere normale Tischreservierung gilt für diesen Abend nicht.",
+        a: "Der 20. Februar 2027 ist ausverkauft. Es gibt aber eine Zusatzvorstellung am Samstag, 27. Februar 2027 — Infos und Tickets auf der Seite zum Zusatztermin.",
       },
       {
         q: "Gibt es ein vegetarisches oder veganes Menü?",
@@ -259,7 +270,109 @@ export const EVENTS: EventItem[] = [
       "Zaubershow mit Essen",
       "Emilian Leber",
     ],
+};
+
+/**
+ * Zusatztermin 27.02.2027 — am 11.12.2026 bei okticket angemeldet, Freischaltung
+ * steht noch aus. Sobald der Link da ist: ticketUrl + ticketsFrom eintragen
+ * (dann erscheinen Ticketknöpfe und Geschenk-Block von selbst) und die
+ * „in Kürze“-Texte in ticketNote, facts, faq und cta anpassen.
+ * Alles andere (Preis, Zeiten, Menüwahl) wie am 20.02. (laut Emili 11.12.).
+ */
+const MAGIC_0227: EventItem = {
+  ...MAGIC_0220,
+  slug: MAGIC_ZUSATZ_SLUG,
+  title: "Magic Dinner · Zusatztermin",
+  soldOut: undefined,
+  kicker: "Zusatztermin · Zauberei & Comedy",
+  metaTitle:
+    "Magic Dinner Regensburg 27.02.2027 · Zusatztermin Dinnershow | Wald & Wiese",
+  metaDescription:
+    "Zusatztermin Magic Dinner bei Regensburg am Samstag, 27.02.2027 im Wald & Wiese in Sinzing: 3-Gänge-Menü plus Zauberei & Comedy von Emilian Leber zwischen den Gängen. Einlass 17 Uhr, Beginn 18 Uhr, 89,90 € pro Person.",
+  teaser:
+    "Der 20. Februar ist ausverkauft — deshalb gibt es eine Zusatzvorstellung: 3-Gänge-Menü aus unserer Küche und zwischen den Gängen Zauberei, Mentalmagie und Comedy von Emilian Leber.",
+  startsAt: "2027-02-27T18:00:00+01:00",
+  doorTime: "2027-02-27T17:00:00+01:00",
+  ticketsFrom: undefined,
+  dateLabel: "Samstag, 27. Februar 2027",
+  ticketUrl: undefined,
+  ticketNote:
+    "Der Online-Vorverkauf bei okticket startet in Kürze — hier findest du dann den Ticketlink. Die normale Tischreservierung gilt für diesen Abend nicht.",
+  gift: {
+    badge: "Geschenkidee zu Weihnachten",
+    heading: "Ein Abend zum Verschenken —",
+    accent: "unterm Baum schon Vorfreude.",
+    text: "Tickets fürs Magic Dinner sind ein Geschenk, das man gemeinsam erlebt: ein 3-Gänge-Menü und dazwischen eine Zaubershow, am Samstag, 27. Februar 2027.",
+    points: [
+      "89,90 € pro Person — Menü und Show inklusive",
+      "Fleisch, vegetarisch oder vegan — bei der Buchung wählen",
+      "Online bei okticket",
+      "Geschenkkarte zum Ausdrucken: einfach falten, Ticket hineinlegen",
+    ],
+    printCard: "/downloads/magic-dinner-geschenkkarte.pdf",
   },
+  intro:
+    "Der 20. Februar war schnell ausverkauft — deshalb gibt es eine Zusatzvorstellung: Am Samstag, 27. Februar 2027 wird das Wald & Wiese in Sinzing bei Regensburg noch einmal zu einem Ort voller Magie. Unsere Küche serviert ein 3-Gänge-Menü, und zwischen den Gängen übernimmt Zauberkünstler Emilian Leber mit einer Live-Show aus Zauberei, Mentalmagie und Comedy, interaktiv und für den ganzen Raum.",
+  sections: MAGIC_0220.sections.filter((s) => s.heading !== "Schon zum fünften Mal"),
+  facts: [
+    {
+      label: "Wann",
+      value: "Samstag, 27.02.2027 · Einlass 17:00 Uhr, Beginn 18:00 Uhr",
+    },
+    {
+      label: "Wo",
+      value: "Wald & Wiese, Bruckdorfer Str. 42, 93161 Sinzing bei Regensburg",
+    },
+    { label: "Preis", value: "89,90 € pro Person" },
+    {
+      label: "Inklusive",
+      value: "3-Gänge-Menü + Zaubershow (Zauberei, Mentalmagie & Comedy)",
+    },
+    {
+      label: "Menü",
+      value: "Fleisch, vegetarisch oder vegan — bei der Buchung wählen",
+    },
+    { label: "Künstler", value: "Emilian Leber, Zauberkünstler aus Regensburg" },
+    { label: "Tickets", value: "online bei okticket — Vorverkauf startet in Kürze" },
+    { label: "Veranstalter", value: "Restaurant Wald & Wiese, Sinzing" },
+  ],
+  faq: [
+    {
+      q: "Warum gibt es einen zweiten Termin?",
+      a: "Das Magic Dinner am 20. Februar 2027 ist ausverkauft. Damit noch mehr Gäste dabei sein können, gibt es eine Zusatzvorstellung am Samstag, 27. Februar 2027 — gleiches Menü, gleiche Show.",
+    },
+    {
+      q: "Wann und wo findet der Zusatztermin statt?",
+      a: "Am Samstag, 27. Februar 2027 im Restaurant Wald & Wiese, Bruckdorfer Str. 42, 93161 Sinzing bei Regensburg. Einlass ist um 17:00 Uhr, Beginn um 18:00 Uhr.",
+    },
+    {
+      q: "Was kostet ein Ticket?",
+      a: "89,90 € pro Person. Darin enthalten sind das 3-Gänge-Menü und die Show. Getränke zahlt ihr wie gewohnt vor Ort.",
+    },
+    {
+      q: "Wo bekomme ich Tickets?",
+      a: "Online bei okticket — der Vorverkauf für den 27. Februar startet in Kürze, den Link findest du dann hier auf der Seite. Unsere normale Tischreservierung gilt für diesen Abend nicht.",
+    },
+    ...MAGIC_0220.faq!.filter((f) =>
+      [
+        "Gibt es ein vegetarisches oder veganes Menü?",
+        "Was passiert an dem Abend?",
+        "Wer ist Emilian Leber?",
+        "Kann ich ein Magic Dinner auch für meine eigene Feier buchen?",
+      ].includes(f.q),
+    ),
+  ],
+  cta: {
+    heading: "Staunen?",
+    accent: "Platz sichern.",
+    text: "Zusatzvorstellung am Samstag, 27. Februar 2027 — 3-Gänge-Menü (Fleisch, vegetarisch oder vegan) und eine Live-Show mit Zauberei, Mentalmagie und Comedy. Tickets gibt es in Kürze online bei okticket.",
+  },
+  keywords: [...(MAGIC_0220.keywords ?? []), "Magic Dinner Zusatztermin"],
+};
+
+export const EVENTS: EventItem[] = [
+  MAGIC_0220,
+  MAGIC_0227,
   {
     slug: "krimidinner-mord-und-tod-im-gasthof-zur-zapfsaeule",
     title: "Krimidinner: Mord & Tod im Gasthof zur Zapfsäule",
@@ -364,6 +477,8 @@ export const EVENTS: EventItem[] = [
   },
   {
     slug: "krimidinner-blutmond",
+    // Seit 01.12.2026 ausverkauft (laut Emili).
+    soldOut: { note: "Dieser Abend ist ausverkauft — danke euch!" },
     title: "Krimidinner: Blutmond",
     kicker: "Krimidinner · bayerisch",
     metaTitle:
@@ -455,6 +570,11 @@ export const EVENTS: EventItem[] = [
     ],
   },
 ];
+
+/** Kann man für diesen Termin gerade online Tickets kaufen? */
+export function hasTicketLink(event: EventItem): event is EventItem & { ticketUrl: string } {
+  return !event.soldOut && !!event.ticketUrl;
+}
 
 export function getEvent(slug: string): EventItem | undefined {
   return EVENTS.find((e) => e.slug === slug);

@@ -21,7 +21,7 @@ import { isXmasSeason } from "@/lib/season";
 const GUTSCHEIN_SHOP =
   "https://www.bon-bon.de/gutschein/waldwiese-ug-haftungsbeschraenkt/";
 
-const MAGIC_DINNER = "/veranstaltungen/magic-dinner-regensburg-sinzing-2027";
+const MAGIC_DINNER = "/veranstaltungen/magic-dinner-regensburg-sinzing-2027-02-27";
 
 // Stündlich neu bauen, damit die Weihnachts-Variante am 25.12. von selbst endet.
 export const revalidate = 3600;
@@ -298,10 +298,10 @@ export default function GutscheinePage() {
           </div>
           <div className="border-t border-creme/20 pt-5">
             <p className={LABEL}>Lieber ein Erlebnis?</p>
-            <h2 className={H2}>Magic Dinner am 20. Februar 2027</h2>
+            <h2 className={H2}>Magic Dinner: Zusatztermin am 27. Februar 2027</h2>
             <p className={`mt-3 leading-relaxed ${MUTED}`}>
-              3-Gänge-Menü und Zaubershow zwischen den Gängen, 89,90 € pro Person. Tickets online
-              oder bei uns an der Bar.
+              Der 20. Februar ist ausverkauft, deshalb gibt es eine Zusatzvorstellung:
+              3-Gänge-Menü und Zaubershow zwischen den Gängen, 89,90 € pro Person.
             </p>
             <Link
               href={MAGIC_DINNER}

@@ -109,7 +109,10 @@ function DishRow({ dish, hide }: { dish: BreakfastDish | Dish; hide?: boolean })
 }
 
 export default function HomePage() {
-  const nextEvents = upcomingEvents().slice(0, 2);
+  // Ausverkaufte Termine nach hinten, damit buchbare zuerst auftauchen.
+  const nextEvents = [...upcomingEvents()]
+    .sort((a, b) => Number(!!a.soldOut) - Number(!!b.soldOut))
+    .slice(0, 2);
   const reviewsJsonLd = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
@@ -496,13 +499,13 @@ export default function HomePage() {
                             {e.title}
                           </h3>
                           <p className="mb-3 mt-1 text-[0.95rem] text-muted">
-                            {e.kicker} · {e.priceLabel}
+                            {e.kicker} · {e.soldOut ? "Ausverkauft" : e.priceLabel}
                           </p>
                           <Link
                             href={`/veranstaltungen/${e.slug}`}
                             className="inline-flex h-[42px] items-center rounded-full px-[18px] text-sm font-semibold shadow-[inset_0_0_0_1.5px_currentColor]"
                           >
-                            Tickets &amp; Infos
+                            {e.soldOut ? "Infos" : "Tickets & Infos"}
                           </Link>
                         </div>
                       </div>

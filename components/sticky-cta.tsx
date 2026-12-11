@@ -8,9 +8,12 @@ export function StickyCta({
   href,
   label,
   note,
+  external = true,
 }: {
   href: string;
   label: string;
+  /** Externer Shop (neuer Tab, ↗) — bei internen Seiten auf false setzen. */
+  external?: boolean;
   /** Kleine Zeile links neben dem Knopf, z. B. „ab 10 € · sofort als PDF". */
   note?: string;
 }) {
@@ -25,11 +28,10 @@ export function StickyCta({
           )}
           <a
             href={href}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             className={`${note ? "" : "flex-1 justify-center "}inline-flex h-12 items-center gap-2 rounded-full bg-akzent px-6 font-semibold text-white transition-colors hover:bg-akzent-hover`}
           >
-            {label} <span aria-hidden>↗</span>
+            {label} <span aria-hidden>{external ? "↗" : "→"}</span>
           </a>
         </div>
       </div>
