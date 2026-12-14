@@ -35,6 +35,7 @@ function navFuer(rolle: Rolle): Gruppe[] {
         { label: "Küchenplan", href: "/admin/kueche" },
         { label: "Kontakte", href: "/admin/kontakte" },
         { label: "Katalog", href: "/admin/katalog" },
+        { label: "Zahlungen", href: "/admin/zahlungen" },
       ],
     },
     {
@@ -255,6 +256,7 @@ const ICONS: Record<string, string> = {
   "/admin/kueche": "M6 3v5a2 2 0 0 0 2 2v7M10 3v5a2 2 0 0 1-2 2M8 3v4M14 17V3c-1.700 1-2.500 3-2.500 5.500 0 1.400.800 2.200 2.500 2.500",
   "/admin/kontakte": "M10 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM4 17c.500-3 2.800-4.500 6-4.500s5.500 1.500 6 4.500",
   "/admin/katalog": "M4 4h5v5H4V4ZM11 4h5v5h-5V4ZM4 11h5v5H4v-5ZM11 11h5v5h-5v-5Z",
+  "/admin/zahlungen": "M3 6h14v9H3V6ZM3 9h14M6 12.5h3",
   "/admin/aufgaben": "M4 10.500 8 14.500 16 5.500",
   "/admin/zeiten": "M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM10 6v4l2.500 2",
   "/admin/team": "M7 9a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5ZM2.500 16c.300-2.500 2-4 4.500-4s4.200 1.500 4.500 4M13.500 9a2 2 0 1 0 0-4M14 12c2 .200 3.200 1.500 3.500 3.500",

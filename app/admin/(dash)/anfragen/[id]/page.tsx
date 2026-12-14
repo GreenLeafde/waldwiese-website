@@ -11,6 +11,9 @@ import { anfrageAlsFeier, anfrageErledigt, ticketErledigtWeiter, ticketFeierZuor
 import { AntwortEditor, ArtWahl, DringendKnopf, FaelligWahl, StatusWahl, ZustaendigWahl } from "@/components/admin/crm/tickets-ui";
 import { KAT_LEER, KAT_STIL, STATUS_STIL, filterQuery, filtere, leseFilter, stichtage } from "@/components/admin/crm/tickets-meta";
 import { Mini } from "@/components/admin/crm/ui";
+import { listAnhaenge, zahlungenZuAnfrage } from "@/lib/crm-zahlungen";
+import { rechnungNeuAuslesen } from "@/app/actions/crm";
+import { ZahlungKarte } from "@/components/admin/crm/zahlung-karte";
 import { feld, knopf, knopfLeise } from "@/components/admin/crm/stil";
 
 export const metadata = { title: "Ticket" };
@@ -53,14 +56,18 @@ export default async function TicketPage({
   const a = await getAnfrage(id);
   if (!a) notFound();
 
-  const [verlauf, weitere, alle, feiern, users, feier] = await Promise.all([
+  const [verlauf, weitere, alle, feiern, users, feier, anhaenge, zahlungen] = await Promise.all([
     listAnfrageLog(id),
     weitereVomAbsender(a),
     listAnfragen(),
     listFeiern(),
     listUsers().catch(() => []),
     a.eventId ? getFeier(a.eventId) : Promise.resolve(null),
+    listAnhaenge(id),
+    zahlungenZuAnfrage(id),
   ]);
+  const pdfs = anhaenge.filter((x) => x.mime === "application/pdf");
+  const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
   const leute = [...new Set([...users.filter((u) => u.aktiv).map((u) => u.name), sess.name].filter((n) => n && n !== "Team"))];
 
   // Position in der Liste, aus der man kam
@@ -161,6 +168,15 @@ export default async function TicketPage({
             )}
           </div>
 
+          {zahlungen.length > 0 && (
+            <section className="space-y-2">
+              <h2 className="text-[12px] font-semibold uppercase tracking-wider text-zinc-400">Zahlung</h2>
+              {zahlungen.map((z) => (
+                <ZahlungKarte key={z.id} z={z} heute={stichtage().heute} />
+              ))}
+            </section>
+          )}
+
           <Kasten titel="Nachricht">
             <div className="whitespace-pre-line text-[14px] leading-relaxed text-zinc-800">{neu || "(leer)"}</div>
             {alt && (
@@ -170,6 +186,42 @@ export default async function TicketPage({
               </details>
             )}
           </Kasten>
+
+          {anhaenge.length > 0 && (
+            <Kasten
+              titel={`Anhänge (${anhaenge.length})`}
+              rechts={
+                pdfs.length > 0 && zahlungen.length === 0 && kiBereit() ? (
+                  <form action={rechnungNeuAuslesen}>
+                    <input type="hidden" name="anfrageId" value={a.id} />
+                    <input type="hidden" name="anhangId" value={pdfs[0].id} />
+                    <button type="submit" className="rounded-md bg-violet-700 px-2.5 py-1 text-[12px] font-medium text-white hover:bg-violet-800">
+                      Rechnung mit KI auslesen
+                    </button>
+                  </form>
+                ) : null
+              }
+            >
+              <ul className="flex flex-wrap gap-2">
+                {anhaenge.map((h) => (
+                  <li key={h.id}>
+                    <a
+                      href={`/admin/anfragen/anhang/${h.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-md border border-zinc-200 px-2.5 py-1.5 text-[13px] hover:bg-zinc-50"
+                    >
+                      <span className={`rounded px-1 text-[10px] font-bold ${h.mime === "application/pdf" ? "bg-rose-100 text-rose-700" : "bg-sky-100 text-sky-700"}`}>
+                        {h.mime === "application/pdf" ? "PDF" : "BILD"}
+                      </span>
+                      <span className="max-w-64 truncate text-zinc-800">{h.name}</span>
+                      <span className="text-[11px] text-zinc-400">{kb(h.groesse)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Kasten>
+          )}
 
           {a.email ? (
             <Kasten titel={a.entwurf ? "Antwort · KI-Entwurf liegt bereit" : "Antwort"}>

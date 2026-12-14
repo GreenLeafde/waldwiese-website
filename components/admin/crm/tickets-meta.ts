@@ -21,12 +21,9 @@ export const STATUS_STIL: Record<AnfrageStatus, string> = {
 };
 
 export const ANSICHTEN = {
-  offen: "Offen",
-  meine: "Meine",
-  dringend: "Dringend",
-  neu: "Neu",
-  wartet: "Wartet",
-  faellig: "Wiedervorlage",
+  offen: "Zu tun",
+  wartet: "Wartet auf Antwort",
+  info: "Nur Info",
   erledigt: "Erledigt",
 } as const;
 export type Ansicht = keyof typeof ANSICHTEN;
@@ -49,25 +46,17 @@ export function filterQuery(f: Filter, extra: Record<string, string | undefined>
   return s ? `?${s}` : "";
 }
 
-const heuteIso = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 
-export function passtAnsicht(a: Anfrage, ansicht: Ansicht, ich: string): boolean {
-  const aktiv = a.status !== "erledigt";
+export function passtAnsicht(a: Anfrage, ansicht: Ansicht, _ich: string): boolean {
   switch (ansicht) {
     case "offen":
-      return aktiv;
-    case "meine":
-      return aktiv && a.zustaendig === ich;
-    case "dringend":
-      return aktiv && a.dringend;
-    case "neu":
-      return a.status === "offen";
+      return a.status === "offen" || a.status === "in_arbeit";
     case "wartet":
       return a.status === "wartet";
-    case "faellig":
-      return aktiv && a.faellig != null && a.faellig <= heuteIso();
+    case "info":
+      return a.aktion === "info";
     case "erledigt":
-      return !aktiv;
+      return a.status === "erledigt" && a.aktion !== "info";
   }
 }
 
@@ -98,6 +87,10 @@ export type TicketZeile = {
   feier: { id: string; titel: string } | null;
   eck: string | null;
   beantwortet: boolean;
+  anhaenge: number;
+  aktion: Anfrage["aktion"];
+  aufgabe: string | null;
+  zahlung: "offen" | "erledigt" | null;
 };
 
 /** Heute und gestern als JJJJ-MM-TT (Berlin). */

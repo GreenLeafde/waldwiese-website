@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getStand } from "@/lib/crm-stand";
 import { notFound, redirect } from "next/navigation";
 import { requireViewer } from "@/lib/admin-auth";
 import {
@@ -28,6 +29,7 @@ import { listDateien, listMails, mailBereit } from "@/lib/crm-post";
 import { MailForm } from "@/components/admin/crm/mail-form";
 import { SCHICHTEN, mindestumsatz, storno, zusatzstunden } from "@/lib/konditionen";
 import {
+  feierStandAktualisieren,
   ablaufHinzu,
   ablaufWeg,
   aufgabeHinzu,
@@ -50,6 +52,7 @@ import { FeierFelder } from "@/components/admin/crm/feier-felder";
 import { Abschnitt, Feld, Mini, Senden, SpeicherForm } from "@/components/admin/crm/ui";
 import { STATUS_FARBE, feld, flaeche } from "@/components/admin/crm/stil";
 
+export const maxDuration = 300;
 export const metadata = { title: "Feier" };
 
 const zeitpunkt = (ms: number) =>
@@ -81,7 +84,7 @@ export default async function FeierPage({ params }: { params: Promise<{ id: stri
       listUsers(),
       hinweise(),
     ]);
-  const [dateien, mails] = await Promise.all([listDateien(id), listMails(id)]);
+  const [dateien, mails, stand] = await Promise.all([listDateien(id), listMails(id), getStand(id)]);
   const team = users.filter((u) => u.aktiv).map((u) => u.name);
   const offen = alleHinweise.filter((h) => h.eventId === id);
   const kontakt = kontakte.find((k) => k.id === feier.kontaktId);
@@ -266,6 +269,46 @@ export default async function FeierPage({ params }: { params: Promise<{ id: stri
         </aside>
 
         <div className="min-w-0 lg:order-1">
+        <section
+          className={`mb-5 rounded-2xl p-4 ${
+            !stand ? "bg-zinc-100" : stand.wartetAuf === "uns" ? "bg-amber-50" : stand.wartetAuf === "kunde" ? "bg-sky-50" : "bg-emerald-50"
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[12px] font-semibold uppercase tracking-wider text-zinc-500">
+              Stand
+              {stand && (
+                <span className="ml-2 font-normal normal-case tracking-normal">
+                  {stand.wartetAuf === "uns" ? "· Wir sind dran" : stand.wartetAuf === "kunde" ? "· Wartet auf Kunde" : "· Alles geklärt"}
+                  {stand.letzterKontaktAt && ` · letzter Kontakt ${new Date(stand.letzterKontaktAt).toLocaleDateString("de-DE")}${stand.letzterVon ? ` (${stand.letzterVon === "kunde" ? "Kunde" : "wir"})` : ""}`}
+                </span>
+              )}
+            </p>
+            <form action={feierStandAktualisieren}>
+              <input type="hidden" name="id" value={id} />
+              <button type="submit" className="rounded-full bg-white/70 px-2.5 py-1 text-[12px] text-zinc-600 hover:bg-white hover:text-zinc-900">
+                {stand ? "Neu zusammenfassen" : "Stand von der KI erstellen lassen"}
+              </button>
+            </form>
+          </div>
+          {stand ? (
+            <>
+              <p className="mt-2 text-[15px] leading-relaxed text-zinc-900">{stand.stand}</p>
+              {stand.naechsterSchritt && <p className="mt-2 text-[14px] font-medium text-zinc-900">→ {stand.naechsterSchritt}</p>}
+              {stand.offen.length > 0 && (
+                <ul className="mt-2 flex flex-wrap gap-1.5">
+                  {stand.offen.map((o) => (
+                    <li key={o} className="rounded-full bg-white/80 px-2.5 py-1 text-[12px] text-zinc-700">
+                      {o}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : (
+            <p className="mt-2 text-[13px] text-zinc-500">Noch keine Zusammenfassung. Die KI liest dafür alle Mails und Notizen zu dieser Feier.</p>
+          )}
+        </section>
         <Abschnitt titel="Eckdaten" id="eckdaten">
           <SpeicherForm action={feierSpeichern}>
             <input type="hidden" name="id" value={id} />

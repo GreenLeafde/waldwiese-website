@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requireViewer } from "@/lib/admin-auth";
 import { ANLAESSE, datumLang, euro, heute, listFeiern } from "@/lib/crm";
-import { Pipeline } from "@/components/admin/crm/pipeline";
+import { Pipeline, type KartenStand } from "@/components/admin/crm/pipeline";
+import { listStaende } from "@/lib/crm-stand";
 import { Seitenkopf } from "@/components/admin/crm/ui";
 import { StatusMarke } from "@/components/admin/crm/marke";
 import { flaeche, knopfLeise } from "@/components/admin/crm/stil";
@@ -23,6 +24,16 @@ export default async function FeiernPage({
     ? alle.filter((f) => ["bestaetigt", "anzahlung"].includes(f.status) && (!f.datum || f.datum >= t))
     : alle;
   const liste = kueche || ansicht === "liste";
+  const staende: Record<string, KartenStand> = {};
+  if (!kueche) {
+    const jetzt = Date.parse(`${t}T12:00:00Z`);
+    for (const [id, st] of await listStaende())
+      staende[id] = {
+        wartetAuf: st.wartetAuf,
+        naechsterSchritt: st.naechsterSchritt,
+        tageSeitKontakt: st.letzterKontaktAt != null ? Math.max(0, Math.round((jetzt - st.letzterKontaktAt) / 86_400_000)) : null,
+      };
+  }
 
   return (
     <div>
@@ -87,7 +98,7 @@ export default async function FeiernPage({
         </div>
       ) : (
         <>
-          <Pipeline feiern={feiern} darfAendern />
+          <Pipeline feiern={feiern} darfAendern staende={staende} />
           {feiern.some((f) => f.status === "verloren") && (
             <p className="mt-2 text-[13px] text-zinc-500">
               {feiern.filter((f) => f.status === "verloren").length} verlorene Anfrage(n) stehen in der{" "}

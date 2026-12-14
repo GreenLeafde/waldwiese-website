@@ -1,26 +1,16 @@
 "use client";
 
-import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useActionState } from "react";
-import { anfrageBeantworten, ticketAendern, ticketEntwurfKi, ticketsStatus, type TicketFeld } from "@/app/actions/crm";
+import { anfrageBeantworten, ticketAendern, ticketEntwurfKi, type TicketFeld } from "@/app/actions/crm";
 import { ANFRAGE_STATUS, type AnfrageStatus } from "@/lib/crm-anfragen-typen";
 import { KATEGORIEN_TEXT } from "@/lib/crm-anfragen-typen";
-import { KAT_LEER, KAT_STIL, STATUS_STIL, type TicketZeile } from "./tickets-meta";
+import { KAT_LEER, KAT_STIL, STATUS_STIL } from "./tickets-meta";
 import { Senden } from "./ui";
 import { feld, knopf, knopfLeise } from "./stil";
 
 const TZ = "Europe/Berlin";
-const tagIso = (ms: number) => new Date(ms).toLocaleDateString("sv-SE", { timeZone: TZ });
 
-function tagLabel(ms: number, heute: string, gestern: string): string {
-  const t = tagIso(ms);
-  if (t === heute) return "Heute";
-  if (t === gestern) return "Gestern";
-  return new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", timeZone: TZ }).format(new Date(ms));
-}
-const uhr = (ms: number) => new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(new Date(ms));
-const kurzDatum = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 
 /* ---------- kleine Bausteine ---------- */
 
@@ -152,159 +142,6 @@ export function FaelligWahl({ id, wert, heute }: { id: string; wert: string | nu
         </button>
       )}
     </div>
-  );
-}
-
-/* ---------- Liste ---------- */
-
-export function TicketListe({
-  zeilen,
-  leute,
-  detailQuery,
-  heute,
-  gestern,
-}: {
-  zeilen: TicketZeile[];
-  leute: string[];
-  detailQuery: string;
-  heute: string;
-  gestern: string;
-}) {
-  const [auswahl, setAuswahl] = useState<Set<string>>(new Set());
-  const [pending, start] = useTransition();
-  const gruppen = useMemo(() => {
-    const m = new Map<string, TicketZeile[]>();
-    for (const z of zeilen) {
-      const k = tagLabel(z.at, heute, gestern);
-      m.set(k, [...(m.get(k) ?? []), z]);
-    }
-    return [...m.entries()];
-  }, [zeilen, heute, gestern]);
-  const umschalten = (id: string) =>
-    setAuswahl((s) => {
-      const n = new Set(s);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
-  const alle = auswahl.size === zeilen.length && zeilen.length > 0;
-  const massen = (status: AnfrageStatus) =>
-    start(async () => {
-      await ticketsStatus([...auswahl], status);
-      setAuswahl(new Set());
-    });
-
-  if (!zeilen.length)
-    return <p className="rounded-lg border border-dashed border-zinc-300 px-4 py-12 text-center text-[13px] text-zinc-500">Nichts zu tun in dieser Ansicht.</p>;
-
-  return (
-    <div className="overflow-hidden rounded-lg border border-zinc-200 bg-white">
-      <div className="flex h-10 items-center gap-3 border-b border-zinc-200 bg-zinc-50/80 px-3 text-[12px] text-zinc-500">
-        <input
-          type="checkbox"
-          aria-label="Alle auswählen"
-          checked={alle}
-          onChange={() => setAuswahl(alle ? new Set() : new Set(zeilen.map((z) => z.id)))}
-          className="h-3.5 w-3.5 accent-zinc-900"
-        />
-        {auswahl.size > 0 ? (
-          <>
-            <span className="font-medium text-zinc-900">{auswahl.size} ausgewählt</span>
-            <button type="button" disabled={pending} onClick={() => massen("erledigt")} className="rounded-md bg-zinc-900 px-2.5 py-1 font-medium text-white hover:bg-zinc-700 disabled:opacity-50">
-              Erledigt
-            </button>
-            <button type="button" disabled={pending} onClick={() => massen("in_arbeit")} className="rounded-md px-2 py-1 hover:bg-zinc-200 disabled:opacity-50">
-              In Arbeit
-            </button>
-            <button type="button" disabled={pending} onClick={() => massen("offen")} className="rounded-md px-2 py-1 hover:bg-zinc-200 disabled:opacity-50">
-              Neu
-            </button>
-            <button type="button" onClick={() => setAuswahl(new Set())} className="ml-auto rounded-md px-2 py-1 hover:bg-zinc-200">
-              Auswahl aufheben
-            </button>
-          </>
-        ) : (
-          <span>{zeilen.length} Tickets</span>
-        )}
-      </div>
-
-      {gruppen.map(([tag, liste]) => (
-        <section key={tag}>
-          <h3 className="sticky top-0 z-10 border-b border-zinc-100 bg-white/95 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 backdrop-blur">
-            {tag} <span className="font-normal">· {liste.length}</span>
-          </h3>
-          <ul className="divide-y divide-zinc-100">
-            {liste.map((z) => (
-              <Zeile key={z.id} z={z} heute={heute} leute={leute} gewaehlt={auswahl.has(z.id)} umschalten={umschalten} href={`/admin/anfragen/${z.id}${detailQuery}`} />
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
-  );
-}
-
-function Zeile({
-  z,
-  heute,
-  leute,
-  gewaehlt,
-  umschalten,
-  href,
-}: {
-  z: TicketZeile;
-  heute: string;
-  leute: string[];
-  gewaehlt: boolean;
-  umschalten: (id: string) => void;
-  href: string;
-}) {
-  const st = (z.kategorie && KAT_STIL[z.kategorie]) || KAT_LEER;
-  const erledigt = z.status === "erledigt";
-  return (
-    <li className={`group relative flex items-center gap-3 py-2 pl-3 pr-3 transition-colors hover:bg-zinc-50 ${gewaehlt ? "bg-sky-50/60" : ""}`}>
-      <span className={`absolute inset-y-0 left-0 w-[3px] ${st.balken}`} aria-hidden />
-      <input type="checkbox" aria-label="Auswählen" checked={gewaehlt} onChange={() => umschalten(z.id)} className="h-3.5 w-3.5 shrink-0 accent-zinc-900" />
-      <DringendKnopf id={z.id} wert={z.dringend} />
-
-      <Link href={href} className="min-w-0 flex-1">
-        <span className="flex items-baseline gap-2">
-          <span className={`truncate text-[13px] ${erledigt ? "text-zinc-500" : "font-semibold text-zinc-900"}`}>{z.betreff}</span>
-          <span className="hidden shrink-0 truncate text-[12px] text-zinc-400 sm:inline">{z.name}</span>
-        </span>
-        <span className="mt-0.5 flex items-center gap-2 text-[12px] text-zinc-500">
-          <span className="truncate">{z.zusammenfassung ?? "Noch keine Kurzfassung"}</span>
-        </span>
-      </Link>
-
-      <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
-        {z.eck && <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[11px] tabular-nums text-zinc-600">{z.eck}</span>}
-        {z.feier && (
-          <Link href={`/admin/events/${z.feier.id}`} className="max-w-40 truncate rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] text-emerald-800 hover:underline" title={z.feier.titel}>
-            {z.feier.titel}
-          </Link>
-        )}
-        {z.faellig && (
-          <span className={`rounded-md px-1.5 py-0.5 text-[11px] tabular-nums ${z.faellig <= heute ? "bg-rose-50 text-rose-700" : "bg-zinc-100 text-zinc-600"}`}>
-            ⏰ {kurzDatum(z.faellig)}
-          </span>
-        )}
-        {z.beantwortet && <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[11px] text-zinc-500">beantwortet</span>}
-      </div>
-
-      <div className="flex shrink-0 items-center gap-1.5">
-        <span className="hidden md:inline-flex">
-          <ArtWahl id={z.id} wert={z.kategorie} />
-        </span>
-        <StatusWahl id={z.id} wert={z.status} />
-        <span className="hidden xl:inline-flex">
-          <ZustaendigWahl id={z.id} wert={z.zustaendig} leute={leute} />
-        </span>
-        <span className="w-11 text-right text-[12px] tabular-nums text-zinc-400">
-          {tagIso(z.at) === heute ? uhr(z.at) : kurzDatum(tagIso(z.at))}
-        </span>
-      </div>
-    </li>
   );
 }
 

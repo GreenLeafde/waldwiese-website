@@ -17,7 +17,21 @@ import { STATUS_FARBE } from "./stil";
  * Pipeline als Spalten. Karten lassen sich mit der Maus in eine andere Spalte
  * ziehen; auf dem Tablet aendert man den Status in der Akte.
  */
-export function Pipeline({ feiern, darfAendern }: { feiern: Feier[]; darfAendern: boolean }) {
+export type KartenStand = {
+  wartetAuf: "uns" | "kunde" | "niemand";
+  naechsterSchritt: string | null;
+  tageSeitKontakt: number | null;
+};
+
+export function Pipeline({
+  feiern,
+  darfAendern,
+  staende = {},
+}: {
+  feiern: Feier[];
+  darfAendern: boolean;
+  staende?: Record<string, KartenStand>;
+}) {
   const [liste, setzeOptimistisch] = useOptimistic(
     feiern,
     (alt, n: { id: string; status: Status }) =>
@@ -87,6 +101,7 @@ export function Pipeline({ feiern, darfAendern }: { feiern: Feier[]; darfAendern
                       {f.summeCents > 0 && (
                         <span className="mt-0.5 block text-xs font-medium tabular-nums text-zinc-600">{euro(f.summeCents)}</span>
                       )}
+                      {staende[f.id] && <StandZeile st={staende[f.id]} />}
                     </span>
                   </Link>
                 ))}
@@ -101,5 +116,28 @@ export function Pipeline({ feiern, darfAendern }: { feiern: Feier[]; darfAendern
         })}
       </div>
     </div>
+  );
+}
+
+function StandZeile({ st }: { st: KartenStand }) {
+  const stil =
+    st.wartetAuf === "uns"
+      ? "bg-amber-50 text-amber-900"
+      : st.wartetAuf === "kunde"
+        ? "bg-sky-50 text-sky-900"
+        : "bg-emerald-50 text-emerald-900";
+  const label = st.wartetAuf === "uns" ? "Wir sind dran" : st.wartetAuf === "kunde" ? "Wartet auf Kunde" : "Alles geklärt";
+  return (
+    <span className={`mt-2 block rounded-md px-2 py-1.5 text-[12px] leading-snug ${stil}`}>
+      <span className="flex items-center justify-between gap-2 font-medium">
+        {label}
+        {st.tageSeitKontakt != null && (
+          <span className={`font-normal ${st.tageSeitKontakt > 7 ? "text-rose-700" : "opacity-60"}`}>
+            {st.tageSeitKontakt === 0 ? "heute" : `vor ${st.tageSeitKontakt} T.`}
+          </span>
+        )}
+      </span>
+      {st.naechsterSchritt && <span className="mt-0.5 block opacity-80">→ {st.naechsterSchritt}</span>}
+    </span>
   );
 }

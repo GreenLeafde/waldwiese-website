@@ -41,7 +41,14 @@ export type Anfrage = {
   entwurf: string | null;
   eckdaten: { datum: string | null; personen: number | null; anlass: string | null } | null;
   beantwortetAm: number | null;
+  /** Was ist zu tun? antworten | bezahlen | pruefen | info (null = noch nicht bewertet) */
+  aktion: Aktion | null;
+  /** Kurzer naechster Schritt, z. B. „Termin 18.12. bestaetigen“. */
+  aufgabe: string | null;
 };
+
+export const AKTIONEN = { antworten: "Antworten", bezahlen: "Bezahlen", pruefen: "Prüfen", info: "Nur zur Info" } as const;
+export type Aktion = keyof typeof AKTIONEN;
 
 let _schema: Promise<void> | null = null;
 async function db() {
@@ -76,6 +83,8 @@ async function db() {
           "ALTER TABLE crm_anfragen ADD COLUMN beantwortet_am INTEGER",
           "ALTER TABLE crm_anfragen ADD COLUMN zustaendig TEXT",
           "ALTER TABLE crm_anfragen ADD COLUMN faellig TEXT",
+          "ALTER TABLE crm_anfragen ADD COLUMN aktion TEXT",
+          "ALTER TABLE crm_anfragen ADD COLUMN aufgabe TEXT",
           `CREATE TABLE IF NOT EXISTS crm_anfrage_log (
             id TEXT PRIMARY KEY, anfrage_id TEXT NOT NULL, at INTEGER NOT NULL,
             wer TEXT NOT NULL, art TEXT NOT NULL DEFAULT 'system', text TEXT NOT NULL)`,
@@ -92,6 +101,9 @@ async function db() {
   await _schema;
   return getDb();
 }
+
+/** Fuer Zusatz-Module (Anhaenge, Zahlungen): stellt das Anfragen-Schema sicher. */
+export const anfragenDb = db;
 
 const zu = (r: Record<string, unknown>): Anfrage => ({
   id: String(r.id),
@@ -114,7 +126,31 @@ const zu = (r: Record<string, unknown>): Anfrage => ({
   entwurf: r.entwurf ? String(r.entwurf) : null,
   eckdaten: r.eckdaten ? (JSON.parse(String(r.eckdaten)) as Anfrage["eckdaten"]) : null,
   beantwortetAm: r.beantwortet_am == null ? null : Number(r.beantwortet_am),
+  aktion: r.aktion && String(r.aktion) in AKTIONEN ? (String(r.aktion) as Aktion) : null,
+  aufgabe: r.aufgabe ? String(r.aufgabe) : null,
 });
+
+/** Setzt „Was ist zu tun“. Reine Info wird automatisch abgelegt (erledigt). */
+export async function setAktion(id: string, aktion: Aktion, aufgabe: string | null, wer = "KI") {
+  const d = await db();
+  await d.execute({ sql: "UPDATE crm_anfragen SET aktion=?, aufgabe=? WHERE id=?", args: [aktion, aufgabe?.slice(0, 120) ?? null, id] });
+  if (aktion === "info") {
+    const r = await d.execute({ sql: "SELECT status FROM crm_anfragen WHERE id=?", args: [id] });
+    if (r.rows[0] && r.rows[0].status !== "erledigt") {
+      await d.execute({ sql: "UPDATE crm_anfragen SET status='erledigt', wer=? WHERE id=?", args: [wer, id] });
+      await anfrageLog(id, wer, "Nur zur Info – automatisch abgelegt");
+    }
+  }
+}
+
+/** Offene Tickets, die noch keine Aktion haben (fuer die Nachbewertung). */
+export async function ohneAktion(limit: number): Promise<Anfrage[]> {
+  const r = await (await db()).execute({
+    sql: "SELECT * FROM crm_anfragen WHERE status<>'erledigt' AND aktion IS NULL AND kategorie IS NOT NULL ORDER BY at DESC LIMIT ?",
+    args: [limit],
+  });
+  return r.rows.map((x) => zu(x as unknown as Record<string, unknown>));
+}
 
 export async function addAnfrage(a: {
   quelle: string;
@@ -133,6 +169,11 @@ export async function addAnfrage(a: {
     args: [id, a.quelle, a.name, a.email, a.telefon, a.betreff, a.text, a.at ?? Date.now(), a.messageId ?? null],
   });
   return id;
+}
+
+export async function getAnfrageIdZuMessageId(messageId: string): Promise<string | null> {
+  const r = await (await db()).execute({ sql: "SELECT id FROM crm_anfragen WHERE message_id=?", args: [messageId] });
+  return r.rows[0] ? String(r.rows[0].id) : null;
 }
 
 export async function gibtMessageId(messageId: string): Promise<boolean> {

@@ -49,8 +49,11 @@ import {
 
 import { SCHICHTEN, type Schicht } from "@/lib/konditionen";
 import {
+  AKTIONEN,
   ANFRAGE_STATUS,
   aendereAnfrage,
+  setAktion,
+  type Aktion,
   anfrageLog,
   anfrageZuFeier,
   antwortSenden,
@@ -63,7 +66,17 @@ import {
   type AnfrageStatus,
 } from "@/lib/crm-anfragen";
 import { getFeier as feierLaden, listAblauf as ablaufLaden, listPositionen as positionenLaden } from "@/lib/crm";
-import { KATEGORIEN, anfragenEinordnen, entwurfUeberarbeiten, postfachAbrufen } from "@/lib/crm-postfach";
+import {
+  KATEGORIEN,
+  anfragenEinordnen,
+  entwurfUeberarbeiten,
+  postfachAbrufen,
+  rechnungAuslesen,
+  rechnungenAuslesen,
+  aufgabenBewerten,
+} from "@/lib/crm-postfach";
+import { standErstellen, staendeAktualisieren } from "@/lib/crm-stand";
+import { aendereZahlung, ibanNormal, setZahlungStatus, verwerfeOffeneZuAnhang, type ZahlArt, type ZahlStatus } from "@/lib/crm-zahlungen";
 import { addDatei, deleteDatei, sendeMail } from "@/lib/crm-post";
 
 export type FormState = { error: string; ok?: string };
@@ -540,12 +553,14 @@ export async function postfachAktualisieren(_p: FormState): Promise<FormState> {
   // Von Hand: die letzten 14 Tage, bis zu 30 Mails einordnen.
   const abruf = await postfachAbrufen(14);
   const ki = await anfragenEinordnen(30);
-  revalidatePath("/admin/anfragen");
-  revalidatePath("/admin");
-  const fehler = [abruf.fehler, ki.fehler].filter(Boolean).join(" ");
+  const re = await rechnungenAuslesen(8);
+  const bw = await aufgabenBewerten(40);
+  await staendeAktualisieren(6);
+  revalidatePath("/admin", "layout");
+  const fehler = [abruf.fehler, ki.fehler, re.fehler, bw.fehler].filter(Boolean).join(" ");
   return {
     error: fehler,
-    ok: `${abruf.neu} neue Mail(s) geholt, ${ki.eingeordnet} eingeordnet.`,
+    ok: `${abruf.neu} neue Mail(s) geholt, ${ki.eingeordnet} eingeordnet${re.gelesen ? `, ${re.gelesen} Rechnung(en) ausgelesen` : ""}.`,
   };
 }
 
@@ -656,4 +671,82 @@ export async function ticketErledigtWeiter(f: FormData): Promise<void> {
   revalidatePath("/admin/anfragen", "layout");
   const weiter = s(f, "weiter", 600);
   redirect(weiter && weiter.startsWith("/admin/anfragen") ? weiter : "/admin/anfragen");
+}
+
+// ---------- Zahlungen ----------
+
+export async function zahlungStatus(f: FormData): Promise<void> {
+  const sess = await requireAdmin();
+  const id = s(f, "id");
+  const status = s(f, "status") as ZahlStatus | null;
+  const art = (s(f, "art") as ZahlArt | null) ?? null;
+  if (!id || !status || !["offen", "bezahlt", "erledigt"].includes(status)) return;
+  if (art && !["ueberweisung", "lastschrift", "bereits_bezahlt", "keine"].includes(art)) return;
+  await setZahlungStatus(id, status, art, sess.name);
+  revalidatePath("/admin", "layout");
+}
+
+export async function zahlungKorrigieren(_p: FormState, f: FormData): Promise<FormState> {
+  const sess = await requireAdmin();
+  const id = s(f, "id");
+  if (!id) return { error: "Zahlung fehlt." };
+  const ibanRoh = s(f, "iban", 60);
+  const iban = ibanRoh ? ibanNormal(ibanRoh) : null;
+  if (ibanRoh && !iban) return { error: "Die IBAN sieht nicht gültig aus." };
+  const betragRoh = s(f, "betrag", 20);
+  const betrag = betragRoh ? Number(betragRoh.replace(/\./g, "").replace(",", ".")) : null;
+  if (betragRoh && (betrag == null || !Number.isFinite(betrag))) return { error: "Betrag bitte als Zahl, z. B. 123,45." };
+  const faellig = s(f, "faellig", 10);
+  await aendereZahlung(
+    id,
+    {
+      empfaenger: s(f, "empfaenger", 70),
+      iban,
+      bic: s(f, "bic", 11)?.replace(/\s+/g, "").toUpperCase() ?? null,
+      betragCents: betrag != null ? Math.round(betrag * 100) : null,
+      faellig: faellig && /^\d{4}-\d{2}-\d{2}$/.test(faellig) ? faellig : null,
+      zweck: s(f, "zweck", 140),
+    },
+    sess.name,
+  );
+  revalidatePath("/admin", "layout");
+  return { error: "", ok: "Gespeichert." };
+}
+
+export async function rechnungNeuAuslesen(f: FormData): Promise<void> {
+  const sess = await requireAdmin();
+  const anfrageId = s(f, "anfrageId");
+  const anhangId = s(f, "anhangId");
+  if (!anfrageId || !anhangId) return;
+  await verwerfeOffeneZuAnhang(anhangId);
+  await rechnungAuslesen(anfrageId, anhangId, sess.name);
+  revalidatePath("/admin", "layout");
+}
+
+/** Holt Anhaenge der letzten 45 Tage nach und liest offene Rechnungen aus. */
+export async function rechnungenNachladen(_p: FormState): Promise<FormState> {
+  await requireAdmin();
+  const abruf = await postfachAbrufen(45);
+  const ki = await anfragenEinordnen(20);
+  const re = await rechnungenAuslesen(12);
+  revalidatePath("/admin", "layout");
+  const fehler = [abruf.fehler, ki.fehler, re.fehler].filter(Boolean).join(" ");
+  return { error: fehler, ok: `${abruf.anhaenge ?? 0} Anhang/Anhänge gespeichert, ${re.gelesen} Rechnung(en) ausgelesen.` };
+}
+
+/** „Was ist zu tun“ von Hand setzen (z. B. Ablegen = nur Info). */
+export async function ticketAktion(id: string, aktion: string): Promise<void> {
+  const sess = await requireAdmin();
+  if (!(aktion in AKTIONEN)) return;
+  await setAktion(id, aktion as Aktion, null, sess.name);
+  if (aktion !== "info") await setAnfrageStatus(id, "offen", sess.name);
+  revalidatePath("/admin", "layout");
+}
+
+export async function feierStandAktualisieren(f: FormData): Promise<void> {
+  await requireAdmin();
+  const id = s(f, "id");
+  if (!id) return;
+  await standErstellen(id);
+  revalidatePath("/admin", "layout");
 }

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cronAuthorized } from "@/lib/cron-auth";
-import { anfragenEinordnen, postfachAbrufen, postfachBereit } from "@/lib/crm-postfach";
+import { staendeAktualisieren } from "@/lib/crm-stand";
+import { anfragenEinordnen, postfachAbrufen, postfachBereit, rechnungenAuslesen, aufgabenBewerten } from "@/lib/crm-postfach";
 
 /**
  * Cron: holt alle 15 Minuten neue Mails aus dem Postfach in den CRM-Eingang
@@ -17,5 +18,8 @@ export async function GET(request: NextRequest) {
   if (!postfachBereit()) return NextResponse.json({ ok: true, uebersprungen: "postfach nicht eingerichtet" });
   const abruf = await postfachAbrufen(2);
   const ki = await anfragenEinordnen(20);
-  return NextResponse.json({ ok: !abruf.fehler && !ki.fehler, abruf, ki });
+  const rechnungen = await rechnungenAuslesen(5);
+  const bewertung = await aufgabenBewerten(25);
+  const staende = await staendeAktualisieren(4);
+  return NextResponse.json({ ok: !abruf.fehler && !ki.fehler, abruf, ki, rechnungen, bewertung, staende });
 }
