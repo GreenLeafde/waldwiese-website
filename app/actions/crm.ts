@@ -48,8 +48,22 @@ import {
 } from "@/lib/crm-users";
 
 import { SCHICHTEN, type Schicht } from "@/lib/konditionen";
-import { anfrageZuFeier, antwortSenden, feierAnfragenAnlegen, setAnfrageStatus } from "@/lib/crm-anfragen";
-import { anfragenEinordnen, postfachAbrufen } from "@/lib/crm-postfach";
+import {
+  ANFRAGE_STATUS,
+  aendereAnfrage,
+  anfrageLog,
+  anfrageZuFeier,
+  antwortSenden,
+  feierAnfragenAnlegen,
+  getAnfrage,
+  ordneFeierZu,
+  setAnfrageStatus,
+  setEntwurf,
+  statusFuerViele,
+  type AnfrageStatus,
+} from "@/lib/crm-anfragen";
+import { getFeier as feierLaden, listAblauf as ablaufLaden, listPositionen as positionenLaden } from "@/lib/crm";
+import { KATEGORIEN, anfragenEinordnen, entwurfUeberarbeiten, postfachAbrufen } from "@/lib/crm-postfach";
 import { addDatei, deleteDatei, sendeMail } from "@/lib/crm-post";
 
 export type FormState = { error: string; ok?: string };
@@ -507,8 +521,9 @@ export async function anfrageErledigt(f: FormData) {
   const sess = await requireAdmin();
   const id = s(f, "id");
   if (!id) return;
-  await setAnfrageStatus(id, s(f, "status") === "offen" ? "offen" : "erledigt", sess.name);
-  revalidatePath("/admin/anfragen");
+  const st = s(f, "status");
+  await setAnfrageStatus(id, st && st in ANFRAGE_STATUS ? (st as AnfrageStatus) : "erledigt", sess.name);
+  revalidatePath("/admin/anfragen", "layout");
 }
 
 export async function anfrageAlsFeier(f: FormData) {
@@ -555,4 +570,90 @@ export async function alleFeierAnfragenAnlegen() {
   revalidatePath("/admin/anfragen");
   revalidatePath("/admin/events");
   revalidatePath("/admin");
+}
+
+// ---------- Tickets (Anfragen) ----------
+
+export type TicketFeld = "status" | "kategorie" | "zustaendig" | "dringend" | "faellig";
+
+/** Eine Eigenschaft direkt aus Liste oder Detailseite aendern. */
+export async function ticketAendern(id: string, feld: TicketFeld, wert: string): Promise<void> {
+  const sess = await requireAdmin();
+  const w = wert.trim();
+  if (feld === "status") {
+    if (!(w in ANFRAGE_STATUS)) return;
+    await aendereAnfrage(id, { status: w as AnfrageStatus }, sess.name);
+  } else if (feld === "kategorie") {
+    if (!(w in KATEGORIEN)) return;
+    await aendereAnfrage(id, { kategorie: w }, sess.name);
+  } else if (feld === "zustaendig") {
+    await aendereAnfrage(id, { zustaendig: w.slice(0, 80) || null }, sess.name);
+  } else if (feld === "dringend") {
+    await aendereAnfrage(id, { dringend: w === "1" }, sess.name);
+  } else if (feld === "faellig") {
+    await aendereAnfrage(id, { faellig: /^\d{4}-\d{2}-\d{2}$/.test(w) ? w : null }, sess.name);
+  }
+  revalidatePath("/admin/anfragen", "layout");
+}
+
+export async function ticketsStatus(ids: string[], status: string): Promise<void> {
+  const sess = await requireAdmin();
+  if (!(status in ANFRAGE_STATUS) || !Array.isArray(ids)) return;
+  await statusFuerViele(ids.filter((x) => typeof x === "string"), status as AnfrageStatus, sess.name);
+  revalidatePath("/admin/anfragen", "layout");
+}
+
+export async function ticketNotiz(f: FormData): Promise<void> {
+  const sess = await requireAdmin();
+  const id = s(f, "id");
+  const text = s(f, "text", 4000);
+  if (!id || !text) return;
+  await anfrageLog(id, sess.name, text, "notiz");
+  revalidatePath(`/admin/anfragen/${id}`);
+}
+
+export async function ticketFeierZuordnen(f: FormData): Promise<void> {
+  const sess = await requireAdmin();
+  const id = s(f, "id");
+  if (!id) return;
+  const eventId = s(f, "eventId");
+  await ordneFeierZu(id, eventId && eventId !== "-" ? eventId : null, sess.name);
+  revalidatePath("/admin/anfragen", "layout");
+}
+
+/** KI schreibt oder ueberarbeitet den Antwortentwurf. */
+export async function ticketEntwurfKi(
+  id: string,
+  bisher: string,
+  anweisung: string,
+): Promise<{ text?: string; error?: string }> {
+  const sess = await requireAdmin();
+  const a = await getAnfrage(id);
+  if (!a) return { error: "Ticket nicht gefunden." };
+  let kontext = "";
+  if (a.eventId) {
+    const [f, pos, abl] = await Promise.all([feierLaden(a.eventId), positionenLaden(a.eventId), ablaufLaden(a.eventId)]);
+    if (f)
+      kontext = [
+        `Feier: ${f.titel}, Datum ${f.datum ?? "offen"}, ${f.personen ?? "?"} Personen, Status ${f.status}`,
+        ...pos.map((p) => `- ${p.menge} × ${p.bezeichnung}${p.preisCents != null ? ` (${(p.preisCents / 100).toFixed(2)} €)` : ""}${p.notiz ? ` – ${p.notiz}` : ""}`),
+        ...abl.map((x) => `- ${x.zeit} ${x.titel}${x.notiz ? ` – ${x.notiz}` : ""}`),
+      ].join("\n");
+  }
+  const r = await entwurfUeberarbeiten(a, bisher.slice(0, 8000), anweisung.slice(0, 1000), kontext);
+  if ("fehler" in r) return { error: r.fehler };
+  await setEntwurf(id, r.text);
+  await anfrageLog(id, sess.name, anweisung ? `KI-Entwurf überarbeitet: „${anweisung.slice(0, 120)}“` : "KI-Entwurf neu geschrieben");
+  return { text: r.text };
+}
+
+/** Erledigt setzen und direkt zum naechsten Ticket springen. */
+export async function ticketErledigtWeiter(f: FormData): Promise<void> {
+  const sess = await requireAdmin();
+  const id = s(f, "id");
+  if (!id) return;
+  await setAnfrageStatus(id, "erledigt", sess.name);
+  revalidatePath("/admin/anfragen", "layout");
+  const weiter = s(f, "weiter", 600);
+  redirect(weiter && weiter.startsWith("/admin/anfragen") ? weiter : "/admin/anfragen");
 }

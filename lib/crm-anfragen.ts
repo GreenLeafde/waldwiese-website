@@ -14,6 +14,12 @@ import { createFeier, createKontakt, ensureCrmSchema, log } from "@/lib/crm";
 import { mailBereit } from "@/lib/crm-post";
 import { ANLAESSE, type Anlass } from "@/lib/crm-typen";
 
+import { ANFRAGE_STATUS, type AnfrageStatus } from "@/lib/crm-anfragen-typen";
+export { ANFRAGE_STATUS, type AnfrageStatus };
+const istStatus = (x: unknown): x is AnfrageStatus => typeof x === "string" && x in ANFRAGE_STATUS;
+
+export type AnfrageLog = { id: string; at: number; wer: string; art: "notiz" | "system"; text: string };
+
 export type Anfrage = {
   id: string;
   quelle: string;
@@ -22,7 +28,9 @@ export type Anfrage = {
   telefon: string | null;
   betreff: string | null;
   text: string;
-  status: "offen" | "erledigt";
+  status: AnfrageStatus;
+  zustaendig: string | null;
+  faellig: string | null;
   eventId: string | null;
   bestaetigtAm: number | null;
   at: number;
@@ -66,6 +74,12 @@ async function db() {
           "ALTER TABLE crm_anfragen ADD COLUMN entwurf TEXT",
           "ALTER TABLE crm_anfragen ADD COLUMN eckdaten TEXT",
           "ALTER TABLE crm_anfragen ADD COLUMN beantwortet_am INTEGER",
+          "ALTER TABLE crm_anfragen ADD COLUMN zustaendig TEXT",
+          "ALTER TABLE crm_anfragen ADD COLUMN faellig TEXT",
+          `CREATE TABLE IF NOT EXISTS crm_anfrage_log (
+            id TEXT PRIMARY KEY, anfrage_id TEXT NOT NULL, at INTEGER NOT NULL,
+            wer TEXT NOT NULL, art TEXT NOT NULL DEFAULT 'system', text TEXT NOT NULL)`,
+          "CREATE INDEX IF NOT EXISTS crm_anfrage_log_a ON crm_anfrage_log(anfrage_id)",
           "CREATE UNIQUE INDEX IF NOT EXISTS crm_anfragen_msgid ON crm_anfragen(message_id)",
         ]) {
           try {
@@ -87,7 +101,9 @@ const zu = (r: Record<string, unknown>): Anfrage => ({
   telefon: r.telefon ? String(r.telefon) : null,
   betreff: r.betreff ? String(r.betreff) : null,
   text: String(r.text),
-  status: r.status === "erledigt" ? "erledigt" : "offen",
+  status: istStatus(r.status) ? r.status : "offen",
+  zustaendig: r.zustaendig ? String(r.zustaendig) : null,
+  faellig: r.faellig ? String(r.faellig) : null,
   eventId: r.event_id ? String(r.event_id) : null,
   bestaetigtAm: r.bestaetigt_am == null ? null : Number(r.bestaetigt_am),
   at: Number(r.at),
@@ -154,20 +170,20 @@ export async function ohneKi(limit = 20): Promise<Anfrage[]> {
 
 export async function markiereBeantwortet(id: string, wer: string) {
   await (await db()).execute({
-    sql: "UPDATE crm_anfragen SET beantwortet_am=?, status='erledigt', wer=? WHERE id=?",
+    sql: "UPDATE crm_anfragen SET beantwortet_am=?, status='wartet', wer=? WHERE id=?",
     args: [Date.now(), wer, id],
   });
 }
 
 export async function listAnfragen(): Promise<Anfrage[]> {
   const r = await (await db()).execute(
-    "SELECT * FROM crm_anfragen ORDER BY status = 'erledigt', at DESC LIMIT 300",
+    "SELECT * FROM crm_anfragen ORDER BY status = 'erledigt', at DESC LIMIT 600",
   );
   return r.rows.map((x) => zu(x as unknown as Record<string, unknown>));
 }
 
 export async function zaehleOffeneAnfragen(): Promise<number> {
-  const r = await (await db()).execute("SELECT COUNT(*) AS n FROM crm_anfragen WHERE status='offen'");
+  const r = await (await db()).execute("SELECT COUNT(*) AS n FROM crm_anfragen WHERE status<>'erledigt'");
   return Number(r.rows[0]?.n ?? 0);
 }
 
@@ -176,11 +192,89 @@ export async function getAnfrage(id: string): Promise<Anfrage | null> {
   return r.rows[0] ? zu(r.rows[0] as unknown as Record<string, unknown>) : null;
 }
 
-export async function setAnfrageStatus(id: string, status: "offen" | "erledigt", wer: string) {
+export async function setAnfrageStatus(id: string, status: AnfrageStatus, wer: string) {
+  await aendereAnfrage(id, { status }, wer);
+}
+
+const FELD_TEXT: Record<string, string> = {
+  status: "Status",
+  kategorie: "Art",
+  zustaendig: "Zuständig",
+  dringend: "Dringend",
+  faellig: "Wiedervorlage",
+};
+
+/** Ändert Eigenschaften eines Tickets und schreibt jede Änderung in den Verlauf. */
+export async function aendereAnfrage(
+  id: string,
+  p: { status?: AnfrageStatus; kategorie?: string; zustaendig?: string | null; dringend?: boolean; faellig?: string | null },
+  wer: string,
+) {
+  const alt = await getAnfrage(id);
+  if (!alt) return;
+  const sets: string[] = [];
+  const args: (string | number | null)[] = [];
+  const eintraege: string[] = [];
+  for (const [k, v] of Object.entries(p)) {
+    if (v === undefined) continue;
+    const vorher = (alt as Record<string, unknown>)[k];
+    if (vorher === v) continue;
+    sets.push(`${k}=?`);
+    args.push(typeof v === "boolean" ? (v ? 1 : 0) : v);
+    const zeig = (x: unknown) =>
+      x == null || x === "" ? "–" : k === "faellig" ? String(x).split("-").reverse().join(".") : k === "status" ? ANFRAGE_STATUS[x as AnfrageStatus] : typeof x === "boolean" ? (x ? "ja" : "nein") : String(x);
+    eintraege.push(`${FELD_TEXT[k] ?? k}: ${zeig(vorher)} → ${zeig(v)}`);
+  }
+  if (!sets.length) return;
+  await (await db()).execute({ sql: `UPDATE crm_anfragen SET ${sets.join(",")}, wer=? WHERE id=?`, args: [...args, wer, id] });
+  for (const t of eintraege) await anfrageLog(id, wer, t);
+}
+
+export async function anfrageLog(id: string, wer: string, text: string, art: "notiz" | "system" = "system") {
   await (await db()).execute({
-    sql: "UPDATE crm_anfragen SET status=?, wer=? WHERE id=?",
-    args: [status, wer, id],
+    sql: "INSERT INTO crm_anfrage_log (id,anfrage_id,at,wer,art,text) VALUES (?,?,?,?,?,?)",
+    args: [randomUUID(), id, Date.now(), wer, art, text],
   });
+}
+
+export async function listAnfrageLog(id: string): Promise<AnfrageLog[]> {
+  const r = await (await db()).execute({
+    sql: "SELECT * FROM crm_anfrage_log WHERE anfrage_id=? ORDER BY at DESC",
+    args: [id],
+  });
+  return r.rows.map((x) => ({
+    id: String(x.id),
+    at: Number(x.at),
+    wer: String(x.wer),
+    art: x.art === "notiz" ? "notiz" : "system",
+    text: String(x.text),
+  }));
+}
+
+/** Andere Tickets desselben Absenders (neueste zuerst). */
+export async function weitereVomAbsender(a: Anfrage): Promise<Anfrage[]> {
+  if (!a.email) return [];
+  const r = await (await db()).execute({
+    sql: "SELECT * FROM crm_anfragen WHERE lower(email)=lower(?) AND id<>? ORDER BY at DESC LIMIT 20",
+    args: [a.email, a.id],
+  });
+  return r.rows.map((x) => zu(x as unknown as Record<string, unknown>));
+}
+
+export async function setEntwurf(id: string, entwurf: string) {
+  await (await db()).execute({ sql: "UPDATE crm_anfragen SET entwurf=? WHERE id=?", args: [entwurf, id] });
+}
+
+/** Ticket einer bestehenden Feier zuordnen (oder loesen mit null). */
+export async function ordneFeierZu(id: string, eventId: string | null, wer: string) {
+  await (await db()).execute({ sql: "UPDATE crm_anfragen SET event_id=?, wer=? WHERE id=?", args: [eventId, wer, id] });
+  await anfrageLog(id, wer, eventId ? "Einer Feier zugeordnet" : "Zuordnung zur Feier gelöst");
+  if (eventId) await log(eventId, wer, "Ticket aus dem Eingang zugeordnet");
+}
+
+/** Mehrere Tickets auf einmal auf einen Status setzen. */
+export async function statusFuerViele(ids: string[], status: AnfrageStatus, wer: string) {
+  for (const id of ids.slice(0, 500)) await aendereAnfrage(id, { status }, wer);
 }
 
 /** Macht aus einer Anfrage einen Kontakt + eine neue Feier und verknuepft beides. */
@@ -328,6 +422,7 @@ export async function antwortSenden(
     }
   }
   await markiereBeantwortet(id, wer);
+  await anfrageLog(id, wer, `Antwort gesendet an ${e.an.trim()}: „${e.betreff.trim()}“`);
   return null;
 }
 
