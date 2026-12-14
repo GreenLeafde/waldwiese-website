@@ -9,6 +9,7 @@ import {
   createSessionToken,
   verifyPassword,
 } from "@/lib/admin-auth";
+import { loginUser } from "@/lib/crm-users";
 
 export type LoginState = { error: string };
 
@@ -18,20 +19,30 @@ export async function loginAction(
 ): Promise<LoginState> {
   if (!adminConfigured()) {
     return {
-      error:
-        "Login ist noch nicht eingerichtet (ADMIN_PASSWORD / ADMIN_SESSION_SECRET fehlen).",
+      error: "Login ist noch nicht eingerichtet (ADMIN_SESSION_SECRET fehlt).",
     };
   }
 
+  const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  if (!verifyPassword(password)) {
-    // Brute-Force ausbremsen.
+  let uid: string | undefined;
+
+  if (email) {
+    // Persönlicher Zugang: E-Mail + eigenes Passwort.
+    const user = await loginUser(email, password).catch(() => null);
+    if (!user) {
+      await new Promise((r) => setTimeout(r, 600));
+      return { error: "E-Mail oder Passwort stimmt nicht." };
+    }
+    uid = user.id;
+  } else if (!verifyPassword(password)) {
+    // Ohne E-Mail: das gemeinsame Team-Passwort. Brute-Force ausbremsen.
     await new Promise((r) => setTimeout(r, 600));
     return { error: "Falsches Passwort." };
   }
 
   const store = await cookies();
-  store.set(ADMIN_COOKIE, createSessionToken(), {
+  store.set(ADMIN_COOKIE, createSessionToken(uid), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

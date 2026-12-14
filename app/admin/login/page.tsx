@@ -11,21 +11,32 @@ export default async function AdminLoginPage() {
   if (await isAuthed()) redirect("/admin");
 
   return (
-    <main className="min-h-svh grid place-items-center bg-waldgruen px-6 py-16">
-      <div className="w-full max-w-sm">
-        <p className="eyebrow no-line justify-center text-tonwarm text-center">
-          Wald &amp; Wiese
-        </p>
-        <h1 className="mt-4 text-center text-3xl font-display font-normal text-mehlcreme">
-          Team-Login
-        </h1>
-        <p className="mt-3 text-center text-sm text-mehlcreme/60">
-          Nur für das Wald-&-Wiese-Team.
-        </p>
-        <div className="mt-8 rounded-2xl bg-mehlcreme p-6 shadow-lg">
-          <LoginForm />
+    <main className="grid min-h-svh bg-white text-waldgruen lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <aside className="hidden flex-col justify-between bg-waldgruen p-12 text-mehlcreme lg:flex">
+        <p className="font-display text-xl tracking-[0.14em]">WALD &amp; WIESE</p>
+        <div>
+          <p className="font-display text-4xl leading-tight">
+            Alles zu jeder Feier.
+            <br />
+            An einem Ort.
+          </p>
+          <p className="mt-4 max-w-xs text-sm text-mehlcreme/60">
+            Anfragen, Termine, Bestellungen und Laufzettel für Küche und Service.
+          </p>
         </div>
-      </div>
+        <p className="text-xs text-mehlcreme/40">Interner Bereich</p>
+      </aside>
+
+      <section className="flex items-center px-6 py-16 sm:px-16">
+        <div className="w-full max-w-sm">
+          <p className="font-display text-lg tracking-[0.14em] lg:hidden">WALD &amp; WIESE</p>
+          <h1 className="mt-8 font-display text-3xl lg:mt-0">Anmelden</h1>
+          <p className="mt-2 text-sm text-waldgruen/60">Nur für das Team von Wald &amp; Wiese.</p>
+          <div className="mt-8">
+            <LoginForm />
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

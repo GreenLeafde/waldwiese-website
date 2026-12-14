@@ -1,5 +1,8 @@
-import { requireAdmin } from "@/lib/admin-auth";
+import { Inter } from "next/font/google";
+import { requireViewer } from "@/lib/admin-auth";
 import { AdminShell } from "@/components/admin/admin-shell";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-crm", display: "swap" });
 
 export const metadata = {
   title: "Admin",
@@ -11,6 +14,12 @@ export default async function DashLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireAdmin();
-  return <AdminShell>{children}</AdminShell>;
+  const sess = await requireViewer();
+  return (
+    <div className={`${inter.variable} crm`}>
+      <AdminShell name={sess.name} rolle={sess.rolle}>
+        {children}
+      </AdminShell>
+    </div>
+  );
 }

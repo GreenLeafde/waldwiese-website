@@ -1,0 +1,371 @@
+/**
+ * Anfragen-Eingang ("Tickets"): alles, was von aussen hereinkommt und noch
+ * keine Feier ist. Heute: das Kontaktformular der Website. Spaeter (Stufe 2)
+ * auch Mails aus dem Postfach, die die KI vorsortiert.
+ *
+ * NUR server-seitig importieren.
+ */
+
+import { randomUUID } from "node:crypto";
+import { Resend } from "resend";
+import { getDb } from "@/lib/db";
+import { CONTACT } from "@/lib/site";
+import { createFeier, createKontakt, ensureCrmSchema, log } from "@/lib/crm";
+import { mailBereit } from "@/lib/crm-post";
+import { ANLAESSE, type Anlass } from "@/lib/crm-typen";
+
+export type Anfrage = {
+  id: string;
+  quelle: string;
+  name: string;
+  email: string | null;
+  telefon: string | null;
+  betreff: string | null;
+  text: string;
+  status: "offen" | "erledigt";
+  eventId: string | null;
+  bestaetigtAm: number | null;
+  at: number;
+  messageId: string | null;
+  kategorie: string | null;
+  zusammenfassung: string | null;
+  dringend: boolean;
+  entwurf: string | null;
+  eckdaten: { datum: string | null; personen: number | null; anlass: string | null } | null;
+  beantwortetAm: number | null;
+};
+
+let _schema: Promise<void> | null = null;
+async function db() {
+  await ensureCrmSchema();
+  if (!_schema)
+    _schema = getDb()
+      .execute(
+        `CREATE TABLE IF NOT EXISTS crm_anfragen (
+          id TEXT PRIMARY KEY,
+          quelle TEXT NOT NULL,
+          name TEXT NOT NULL,
+          email TEXT,
+          telefon TEXT,
+          betreff TEXT,
+          text TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'offen',
+          event_id TEXT,
+          bestaetigt_am INTEGER,
+          wer TEXT,
+          at INTEGER NOT NULL
+        )`,
+      )
+      .then(async () => {
+        // Felder fuer Postfach + KI (nachtraeglich).
+        for (const sql of [
+          "ALTER TABLE crm_anfragen ADD COLUMN message_id TEXT",
+          "ALTER TABLE crm_anfragen ADD COLUMN kategorie TEXT",
+          "ALTER TABLE crm_anfragen ADD COLUMN zusammenfassung TEXT",
+          "ALTER TABLE crm_anfragen ADD COLUMN dringend INTEGER",
+          "ALTER TABLE crm_anfragen ADD COLUMN entwurf TEXT",
+          "ALTER TABLE crm_anfragen ADD COLUMN eckdaten TEXT",
+          "ALTER TABLE crm_anfragen ADD COLUMN beantwortet_am INTEGER",
+          "CREATE UNIQUE INDEX IF NOT EXISTS crm_anfragen_msgid ON crm_anfragen(message_id)",
+        ]) {
+          try {
+            await getDb().execute(sql);
+          } catch (e) {
+            if (!String(e).includes("duplicate column")) throw e;
+          }
+        }
+      });
+  await _schema;
+  return getDb();
+}
+
+const zu = (r: Record<string, unknown>): Anfrage => ({
+  id: String(r.id),
+  quelle: String(r.quelle),
+  name: String(r.name),
+  email: r.email ? String(r.email) : null,
+  telefon: r.telefon ? String(r.telefon) : null,
+  betreff: r.betreff ? String(r.betreff) : null,
+  text: String(r.text),
+  status: r.status === "erledigt" ? "erledigt" : "offen",
+  eventId: r.event_id ? String(r.event_id) : null,
+  bestaetigtAm: r.bestaetigt_am == null ? null : Number(r.bestaetigt_am),
+  at: Number(r.at),
+  messageId: r.message_id ? String(r.message_id) : null,
+  kategorie: r.kategorie ? String(r.kategorie) : null,
+  zusammenfassung: r.zusammenfassung ? String(r.zusammenfassung) : null,
+  dringend: Number(r.dringend ?? 0) === 1,
+  entwurf: r.entwurf ? String(r.entwurf) : null,
+  eckdaten: r.eckdaten ? (JSON.parse(String(r.eckdaten)) as Anfrage["eckdaten"]) : null,
+  beantwortetAm: r.beantwortet_am == null ? null : Number(r.beantwortet_am),
+});
+
+export async function addAnfrage(a: {
+  quelle: string;
+  name: string;
+  email: string | null;
+  telefon: string | null;
+  betreff: string | null;
+  text: string;
+  messageId?: string | null;
+  at?: number;
+}): Promise<string> {
+  const id = randomUUID();
+  await (await db()).execute({
+    sql: `INSERT INTO crm_anfragen (id,quelle,name,email,telefon,betreff,text,status,at,message_id)
+          VALUES (?,?,?,?,?,?,?,'offen',?,?)`,
+    args: [id, a.quelle, a.name, a.email, a.telefon, a.betreff, a.text, a.at ?? Date.now(), a.messageId ?? null],
+  });
+  return id;
+}
+
+export async function gibtMessageId(messageId: string): Promise<boolean> {
+  const r = await (await db()).execute({ sql: "SELECT 1 FROM crm_anfragen WHERE message_id=?", args: [messageId] });
+  return r.rows.length > 0;
+}
+
+/** Ergebnis der KI-Sortierung speichern. Werbung/Spam wird direkt erledigt. */
+export async function setKiErgebnis(
+  id: string,
+  k: {
+    kategorie: string;
+    zusammenfassung: string;
+    dringend: boolean;
+    entwurf: string | null;
+    eventId: string | null;
+    eckdaten: Anfrage["eckdaten"];
+  },
+) {
+  await (await db()).execute({
+    sql: `UPDATE crm_anfragen SET kategorie=?, zusammenfassung=?, dringend=?, entwurf=?, eckdaten=?,
+            event_id=COALESCE(event_id, ?), status=CASE WHEN ?='werbung' THEN 'erledigt' ELSE status END
+          WHERE id=?`,
+    args: [k.kategorie, k.zusammenfassung, k.dringend ? 1 : 0, k.entwurf, JSON.stringify(k.eckdaten), k.eventId, k.kategorie, id],
+  });
+}
+
+export async function ohneKi(limit = 20): Promise<Anfrage[]> {
+  const r = await (await db()).execute({
+    sql: "SELECT * FROM crm_anfragen WHERE kategorie IS NULL ORDER BY at DESC LIMIT ?",
+    args: [limit],
+  });
+  return r.rows.map((x) => zu(x as unknown as Record<string, unknown>));
+}
+
+export async function markiereBeantwortet(id: string, wer: string) {
+  await (await db()).execute({
+    sql: "UPDATE crm_anfragen SET beantwortet_am=?, status='erledigt', wer=? WHERE id=?",
+    args: [Date.now(), wer, id],
+  });
+}
+
+export async function listAnfragen(): Promise<Anfrage[]> {
+  const r = await (await db()).execute(
+    "SELECT * FROM crm_anfragen ORDER BY status = 'erledigt', at DESC LIMIT 300",
+  );
+  return r.rows.map((x) => zu(x as unknown as Record<string, unknown>));
+}
+
+export async function zaehleOffeneAnfragen(): Promise<number> {
+  const r = await (await db()).execute("SELECT COUNT(*) AS n FROM crm_anfragen WHERE status='offen'");
+  return Number(r.rows[0]?.n ?? 0);
+}
+
+export async function getAnfrage(id: string): Promise<Anfrage | null> {
+  const r = await (await db()).execute({ sql: "SELECT * FROM crm_anfragen WHERE id=?", args: [id] });
+  return r.rows[0] ? zu(r.rows[0] as unknown as Record<string, unknown>) : null;
+}
+
+export async function setAnfrageStatus(id: string, status: "offen" | "erledigt", wer: string) {
+  await (await db()).execute({
+    sql: "UPDATE crm_anfragen SET status=?, wer=? WHERE id=?",
+    args: [status, wer, id],
+  });
+}
+
+/** Macht aus einer Anfrage einen Kontakt + eine neue Feier und verknuepft beides. */
+export async function anfrageZuFeier(id: string, wer: string): Promise<string | null> {
+  const a = await getAnfrage(id);
+  if (!a) return null;
+  if (a.eventId) return a.eventId;
+  const kontaktId = await createKontakt({
+    name: a.name,
+    firma: null,
+    email: a.email,
+    telefon: a.telefon,
+    adresse: null,
+    notiz: null,
+  });
+  const eventId = await createFeier(
+    {
+      titel: feierTitel(a),
+      anlass: a.eckdaten?.anlass && a.eckdaten.anlass in ANLAESSE ? (a.eckdaten.anlass as Anlass) : "sonstiges",
+      datum: a.eckdaten?.datum && /^\d{4}-\d{2}-\d{2}$/.test(a.eckdaten.datum) ? a.eckdaten.datum : null,
+      zeitEinlass: null,
+      zeitBeginn: null,
+      zeitEssen: null,
+      zeitEnde: null,
+      personen: a.eckdaten?.personen ?? null,
+      kinder: null,
+      raum: null,
+      kontaktId,
+      zustaendig: wer,
+      menueNotiz: null,
+      allergien: null,
+      notiz: `Anfrage über ${a.quelle}:\n\n${a.text}`,
+      quelle: a.quelle,
+      fristPersonen: null,
+      schicht: null,
+    },
+    wer,
+  );
+  await (await db()).execute({
+    sql: "UPDATE crm_anfragen SET event_id=?, status='erledigt', wer=? WHERE id=?",
+    args: [eventId, wer, id],
+  });
+  await log(eventId, wer, "Aus Anfrage im Eingang angelegt");
+  return eventId;
+}
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** Automatische Eingangsbestaetigung an den Absender. Gibt true zurueck, wenn Resend sie angenommen hat. */
+export async function sendeEingangsbestaetigung(anfrageId: string): Promise<boolean> {
+  const a = await getAnfrage(anfrageId);
+  const zugang = mailBereit();
+  if (!a?.email || !zugang) return false;
+  const vorname = a.name.split(/\s+/)[0];
+  const text = [
+    `Hallo ${vorname},`,
+    "",
+    "danke für deine Nachricht! Sie ist gut bei uns angekommen, und wir melden uns so bald wie möglich bei dir.",
+    "",
+    `Wenn es eilt, erreichst du uns telefonisch unter ${CONTACT.phone}.`,
+    "",
+    "Das hast du uns geschrieben:",
+    "",
+    ...a.text.split("\n").map((z) => `> ${z}`),
+    "",
+    "Herzliche Grüße",
+    "dein Team von Wald & Wiese",
+    `${CONTACT.street} · ${CONTACT.postalCode} ${CONTACT.city}`,
+    "restaurant-waldwiese.de",
+  ].join("\n");
+  const html = `<div style="font-family:system-ui,sans-serif;color:#1a1a1a;line-height:1.6;max-width:560px">
+    ${text
+      .split("\n\n")
+      .map((absatz) =>
+        absatz.startsWith("> ")
+          ? `<blockquote style="margin:0 0 16px;padding:10px 14px;border-left:3px solid #ccc;color:#555;white-space:pre-wrap">${esc(absatz.replace(/^> ?/gm, ""))}</blockquote>`
+          : `<p style="margin:0 0 16px;white-space:pre-line">${esc(absatz)}</p>`,
+      )
+      .join("")}
+  </div>`;
+  try {
+    const { error } = await new Resend(zugang.apiKey).emails.send({
+      from: zugang.from,
+      to: a.email,
+      replyTo: CONTACT.email,
+      subject: "Deine Nachricht an Wald & Wiese ist angekommen",
+      text,
+      html,
+      tags: [{ name: "mail_type", value: "eingangsbestaetigung" }],
+    });
+    if (error) {
+      console.error("[anfragen] Eingangsbestaetigung:", error);
+      return false;
+    }
+    await (await db()).execute({
+      sql: "UPDATE crm_anfragen SET bestaetigt_am=? WHERE id=?",
+      args: [Date.now(), anfrageId],
+    });
+    return true;
+  } catch (e) {
+    console.error("[anfragen] Eingangsbestaetigung:", e);
+    return false;
+  }
+}
+
+/**
+ * Antwort auf eine Anfrage senden (von info@, Kopie ins eigene Postfach).
+ * Gehoert die Anfrage zu einer Feier, laeuft der Versand ueber die Akte und
+ * steht dort im Verlauf.
+ */
+export async function antwortSenden(
+  id: string,
+  e: { an: string; betreff: string; text: string },
+  wer: string,
+): Promise<string | null> {
+  const a = await getAnfrage(id);
+  if (!a) return "Anfrage nicht gefunden.";
+  if (a.eventId) {
+    const { sendeMail } = await import("@/lib/crm-post");
+    const f = await sendeMail(a.eventId, { ...e, dateiIds: [] }, wer);
+    if (f) return f;
+  } else {
+    const zugang = mailBereit();
+    if (!zugang) return "Der Mailversand ist nicht eingerichtet.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.an.trim())) return "Bitte eine gültige Empfänger-Adresse eintragen.";
+    if (e.text.trim().length < 10) return "Der Text fehlt.";
+    const { error } = await new Resend(zugang.apiKey).emails.send({
+      from: zugang.from,
+      to: e.an.trim(),
+      bcc: CONTACT.email,
+      replyTo: CONTACT.email,
+      subject: e.betreff.trim(),
+      text: e.text.trim(),
+      html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#12201a">${esc(e.text.trim())
+        .split(/\n{2,}/)
+        .map((x) => `<p style="margin:0 0 14px">${x.replace(/\n/g, "<br>")}</p>`)
+        .join("")}</div>`,
+      tags: [{ name: "mail_type", value: "crm_antwort" }],
+    });
+    if (error) {
+      console.error("[anfragen] Antwort:", error);
+      return error.name === "daily_quota_exceeded"
+        ? "Das Tageslimit des Mailversands ist erreicht. Bitte morgen senden oder den Resend-Tarif erhöhen."
+        : "Senden hat nicht geklappt: " + error.message;
+    }
+  }
+  await markiereBeantwortet(id, wer);
+  return null;
+}
+
+function feierTitel(a: Anfrage): string {
+  const wer = a.name.includes("@") ? a.name.split("@")[0] : a.name;
+  if (a.eckdaten?.anlass && a.eckdaten.anlass in ANLAESSE && a.eckdaten.anlass !== "sonstiges")
+    return `${ANLAESSE[a.eckdaten.anlass as Anlass]} ${wer}`.slice(0, 160);
+  const b = (a.betreff ?? "").replace(/^((re|aw|wg|fwd?)\s*:\s*)+/i, "").trim();
+  return (b || `Anfrage ${wer}`).slice(0, 160);
+}
+
+/**
+ * Legt fuer alle offenen Feier-Anfragen ohne Feier je Absender EINE Feier an
+ * (mehrere Mails derselben Person landen an derselben Feier).
+ */
+export async function feierAnfragenAnlegen(wer: string): Promise<number> {
+  const offen = (await listAnfragen()).filter(
+    (a) => a.status === "offen" && !a.eventId && a.kategorie === "feier_anfrage",
+  );
+  const gruppen = new Map<string, Anfrage[]>();
+  for (const a of offen) {
+    const k = (a.email ?? a.id).toLowerCase();
+    gruppen.set(k, [...(gruppen.get(k) ?? []), a]);
+  }
+  let n = 0;
+  for (const g of gruppen.values()) {
+    g.sort((x, y) => y.at - x.at);
+    const haupt = g.find((x) => x.eckdaten?.datum) ?? g[0];
+    const eventId = await anfrageZuFeier(haupt.id, wer);
+    if (!eventId) continue;
+    n++;
+    for (const x of g) {
+      if (x.id === haupt.id) continue;
+      await (await db()).execute({
+        sql: "UPDATE crm_anfragen SET event_id=?, status='erledigt', wer=? WHERE id=?",
+        args: [eventId, wer, x.id],
+      });
+    }
+  }
+  return n;
+}

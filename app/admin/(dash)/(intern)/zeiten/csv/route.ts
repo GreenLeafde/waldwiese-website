@@ -1,4 +1,4 @@
-import { isAuthed } from "@/lib/admin-auth";
+import { getSession } from "@/lib/admin-auth";
 import { alsCsvDatei, csvDateiname, ladeZeiten, type Zeitraum } from "@/lib/zeiten";
 import { stempelKonfiguriert } from "@/lib/stempel";
 
@@ -10,7 +10,8 @@ import { stempelKonfiguriert } from "@/lib/stempel";
  * stehen aber dezimal.
  */
 export async function GET(request: Request): Promise<Response> {
-  if (!(await isAuthed())) {
+  const sess = await getSession();
+  if (!sess || sess.rolle === "kueche") {
     return new Response("Nicht angemeldet.", { status: 401 });
   }
   if (!stempelKonfiguriert()) {

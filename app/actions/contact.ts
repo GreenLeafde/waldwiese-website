@@ -3,6 +3,7 @@
 import { Resend } from "resend";
 import { CONTACT } from "@/lib/site";
 import { recordEvent } from "@/lib/analytics";
+import { addAnfrage, sendeEingangsbestaetigung } from "@/lib/crm-anfragen";
 import type { ContactState } from "@/lib/contact";
 
 /**
@@ -58,6 +59,22 @@ export async function sendContactMessage(
       message: "Bitte schau nochmal über die markierten Felder.",
       errors,
     };
+  }
+
+  // 2b) Zuerst im CRM-Eingang speichern — so geht keine Anfrage verloren,
+  //     auch wenn der Mailversand gleich scheitert.
+  let anfrageId: string | null = null;
+  try {
+    anfrageId = await addAnfrage({
+      quelle: "Website",
+      name,
+      email,
+      telefon: phone || null,
+      betreff: subject || null,
+      text: message,
+    });
+  } catch (e) {
+    console.error("[contact] Anfrage nicht gespeichert:", e);
   }
 
   // 3) Konfiguration prüfen — solange kein Key gesetzt ist, freundlich auf die
@@ -124,9 +141,13 @@ export async function sendContactMessage(
     }
 
     await recordEvent({ type: "contact_submit", path: "/kontakt" }).catch(() => {});
+
+    // Anfrage in den CRM-Eingang legen und dem Absender den Eingang bestaetigen.
+    // Beides darf die Antwort ans Formular nicht kaputt machen.
+    if (anfrageId) await sendeEingangsbestaetigung(anfrageId).catch(() => false);
     return {
       status: "success",
-      message: "Danke! Deine Nachricht ist bei uns — wir melden uns zeitnah.",
+      message: "Danke! Deine Nachricht ist bei uns — du bekommst gleich eine Bestätigung per Mail, und wir melden uns zeitnah.",
     };
   } catch (err) {
     console.error("[contact] Unerwarteter Fehler:", err);

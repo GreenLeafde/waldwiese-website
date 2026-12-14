@@ -1,98 +1,220 @@
 import Link from "next/link";
-import { countByStatus } from "@/lib/contacts";
+import { zaehleOffeneAnfragen } from "@/lib/crm-anfragen";
+import { requireAdmin } from "@/lib/admin-auth";
 import { cutoffMs, eventCounts } from "@/lib/analytics";
 import { dbReachable } from "@/lib/db";
+import {
+  TERMIN_ARTEN,
+  datumKurz,
+  euro,
+  feiernZwischen,
+  heute,
+  hinweise,
+  offeneAufgaben,
+  plusTage,
+  termineZwischen,
+} from "@/lib/crm";
+import { aufgabeUmschalten } from "@/app/actions/crm";
 import { DbNotice } from "@/components/admin/db-notice";
+import { Seitenkopf } from "@/components/admin/crm/ui";
+import { DatumBlock, Kennzahl, StatusMarke } from "@/components/admin/crm/marke";
+import { flaeche } from "@/components/admin/crm/stil";
 
-export default async function AdminHome() {
+export const metadata = { title: "Heute" };
+
+function Kasten({ titel, zahl, children }: { titel: string; zahl?: number; children: React.ReactNode }) {
+  return (
+    <section className={flaeche}>
+      <h2 className="flex h-10 items-center gap-2 border-b border-zinc-200 px-4 text-[13px] font-semibold">
+        {titel}
+        {zahl != null && zahl > 0 && (
+          <span className="text-xs font-normal text-zinc-400">{zahl}</span>
+        )}
+      </h2>
+      <div className="px-4 py-1">{children}</div>
+    </section>
+  );
+}
+
+export default async function Heute() {
+  const sess = await requireAdmin();
+
   if (!(await dbReachable())) {
     return (
       <div>
-        <h1 className="text-3xl font-display font-normal text-waldgruen">
-          Übersicht
-        </h1>
-        <div className="mt-6">
-          <DbNotice />
-        </div>
+        <Seitenkopf titel="Heute" />
+        <DbNotice />
       </div>
     );
   }
 
-  const [counts, events] = await Promise.all([
-    countByStatus(),
+  const t = heute();
+  const [feiern, termine, aufgaben, offen, web, kommend] = await Promise.all([
+    feiernZwischen(t, plusTage(t, 14)),
+    termineZwischen(t, plusTage(t, 14)),
+    offeneAufgaben(),
+    hinweise(),
     eventCounts(cutoffMs(7)),
+    feiernZwischen(t, plusTage(t, 365)),
   ]);
-
-  const activity = [
-    { label: "Seitenaufrufe", value: events.pageview ?? 0 },
-    { label: "Reservierungs-Öffnungen", value: events.reservation_open ?? 0 },
-    { label: "Sommelier-Abschlüsse", value: events.sommelier_complete ?? 0 },
-    { label: "Newsletter-Anmeldungen", value: events.newsletter_signup ?? 0 },
-  ];
-
-  const stats = [
-    { label: "Angemeldet", value: counts.subscribed, tone: "text-waldgruen" },
-    { label: "Ausstehend", value: counts.pending, tone: "text-tonwarm" },
-    { label: "Abgemeldet", value: counts.unsubscribed, tone: "text-stone-400" },
-  ];
+  const eingang = await zaehleOffeneAnfragen();
+  const anfragen = kommend.filter((f) => f.status === "neu" || f.status === "angebot");
+  const fest = kommend.filter((f) => f.status === "bestaetigt" || f.status === "anzahlung");
+  const dringend = offen.filter((h) => h.dringend).length;
+  const offeneTermine = termine.filter((x) => !x.erledigt);
+  const tagText = new Intl.DateTimeFormat("de-DE", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "Europe/Berlin",
+  }).format(new Date());
 
   return (
     <div>
-      <h1 className="text-3xl font-display font-normal text-waldgruen">
-        Übersicht
-      </h1>
-      <p className="mt-2 text-waldgruen/55">
-        Willkommen im Backend. Hier verwaltest du die Newsletter-Liste und
-        siehst, was auf der Website passiert.
-      </p>
+      <Seitenkopf
+        titel={`Guten Tag, ${sess.name.split(" ")[0]}`}
+        unter={tagText}
+      />
 
-      <section className="mt-8">
-        <h2 className="text-sm tracking-[0.18em] uppercase text-waldgruen/45 font-medium">
-          Newsletter-Liste
-        </h2>
-        <div className="mt-4 grid grid-cols-3 gap-4 max-w-2xl">
-          {stats.map((s) => (
-            <div
-              key={s.label}
-              className="rounded-2xl bg-white ring-1 ring-waldgruen/10 px-5 py-6"
-            >
-              <p className={`font-display text-4xl ${s.tone}`}>{s.value}</p>
-              <p className="mt-1 text-sm text-waldgruen/50">{s.label}</p>
+      <div className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-zinc-200 bg-zinc-200 lg:grid-cols-4">
+        <Kennzahl label="Feiern in 14 Tagen" wert={feiern.length} zusatz={`${feiern.filter((f) => f.datum === t).length} davon heute`} />
+        <Link href="/admin/anfragen" className="contents"><Kennzahl label="Neue Anfragen" wert={eingang} zusatz={eingang ? "im Eingang, noch offen" : `${anfragen.length} Feier(n) im Angebot`} warn={eingang > 0} /></Link>
+        <Kennzahl label="Fest gebucht, kommend" wert={euro(fest.reduce((n, f) => n + f.summeCents, 0))} zusatz={`${fest.length} Feier(n)`} />
+        <Kennzahl label="Braucht Aufmerksamkeit" wert={offen.length} warn={dringend > 0} zusatz={dringend ? `${dringend} dringend` : "nichts Dringendes"} />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Kasten titel="Braucht Aufmerksamkeit" zahl={offen.length}>
+          {offen.length === 0 ? (
+            <p className="py-3 text-[13px] text-zinc-500">Nichts offen. Alles im Griff.</p>
+          ) : (
+            <ul className="divide-y divide-zinc-100 text-[13px]">
+              {offen.slice(0, 12).map((h, i) => (
+                <li key={i} className="flex gap-2.5 py-2.5">
+                  <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${h.dringend ? "bg-rose-500" : "bg-zinc-300"}`} />
+                  <span>
+                  <Link href={`/admin/events/${h.eventId}`} className="font-medium hover:text-zinc-900 hover:underline">
+                    {h.titel}
+                  </Link>
+                  <span className={h.dringend ? " text-rose-600" : " text-zinc-500"}> – {h.text}</span>
+                  </span>
+                </li>
+              ))}
+              {offen.length > 12 && (
+                <li className="py-2 text-zinc-500">und {offen.length - 12} weitere</li>
+              )}
+            </ul>
+          )}
+        </Kasten>
+
+        <Kasten titel="Feiern in den nächsten 14 Tagen" zahl={feiern.length}>
+          {feiern.length === 0 ? (
+            <p className="py-3 text-[13px] text-zinc-500">Keine Feier eingetragen.</p>
+          ) : (
+            <ul className="divide-y divide-zinc-100 text-[13px]">
+              {feiern.map((f) => (
+                <li key={f.id}>
+                  <Link href={`/admin/events/${f.id}`} className="group flex h-9 items-center gap-3">
+                    <DatumBlock datum={f.datum} heute={f.datum === t} />
+                    <span className="min-w-0 flex-1 truncate">
+                      <span className="font-medium group-hover:underline">{f.titel}</span>
+                      <span className="text-zinc-400">
+                        {f.zeitBeginn && ` · ${f.zeitBeginn}`}
+                        {f.personen != null && ` · ${f.personen} Pers.`}
+                      </span>
+                    </span>
+                    <StatusMarke status={f.status} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Kasten>
+
+        <Kasten titel="Offene Aufgaben" zahl={aufgaben.length}>
+          {aufgaben.length === 0 ? (
+            <p className="py-3 text-[13px] text-zinc-500">Keine offenen Aufgaben zu Feiern.</p>
+          ) : (
+            <ul className="divide-y divide-zinc-100 text-[13px]">
+              {aufgaben.slice(0, 12).map((a) => (
+                <li key={a.id} className="flex items-baseline gap-3 py-2">
+                  <form action={aufgabeUmschalten}>
+                    <input type="hidden" name="id" value={a.id} />
+                    <button
+                      type="submit"
+                      aria-label="Als erledigt markieren"
+                      className="h-4 w-4 translate-y-0.5 rounded-sm border border-zinc-300 hover:border-waldgruen"
+                    />
+                  </form>
+                  <span className="flex-1">
+                    {a.titel}
+                    {a.eventId && (
+                      <Link href={`/admin/events/${a.eventId}`} className="text-zinc-500 hover:text-zinc-900 hover:underline">
+                        {" "}
+                        · {a.eventTitel}
+                      </Link>
+                    )}
+                    {a.zustaendig && <span className="text-zinc-500"> · {a.zustaendig}</span>}
+                  </span>
+                  {a.faellig && (
+                    <span className={a.faellig < t ? "font-medium text-tonwarm-dark" : "text-zinc-500"}>
+                      {a.faellig < t ? "überfällig " : "bis "}
+                      {datumKurz(a.faellig)}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Kasten>
+
+        <Kasten titel="Besprechungen & Fristen" zahl={offeneTermine.length}>
+          {offeneTermine.length === 0 ? (
+            <p className="py-3 text-[13px] text-zinc-500">Nichts in den nächsten 14 Tagen.</p>
+          ) : (
+            <ul className="divide-y divide-zinc-100 text-[13px]">
+              {offeneTermine.map((x) => (
+                <li key={x.id} className="flex items-baseline gap-4 py-2">
+                  <span className="w-28 shrink-0 tabular-nums">
+                    {x.datum === t ? "Heute" : datumKurz(x.datum)}
+                    {x.zeit && ` ${x.zeit}`}
+                  </span>
+                  <span className="flex-1">
+                    <span className="text-zinc-500">{TERMIN_ARTEN[x.art]}: </span>
+                    {x.titel}
+                    {x.eventId && (
+                      <Link href={`/admin/events/${x.eventId}`} className="text-zinc-500 hover:text-zinc-900 hover:underline">
+                        {" "}
+                        · {x.eventTitel}
+                      </Link>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Kasten>
+      </div>
+
+      <div className="mt-4">
+        <Kasten titel="Website, letzte 7 Tage">
+        <dl className="flex flex-wrap gap-x-12 gap-y-3 py-2 text-[13px]">
+          {[
+            ["Seitenaufrufe", web.pageview ?? 0],
+            ["Reservierung geöffnet", web.reservation_open ?? 0],
+            ["Newsletter-Anmeldungen", web.newsletter_signup ?? 0],
+          ].map(([l, v]) => (
+            <div key={l}>
+              <dd className="text-lg font-semibold tabular-nums text-zinc-900">{v}</dd>
+              <dt className="text-zinc-500">{l}</dt>
             </div>
           ))}
-        </div>
-        <Link
-          href="/admin/newsletter"
-          className="mt-5 inline-flex items-center gap-2 text-waldgruen font-medium border-b border-waldgruen/30 hover:border-tonwarm hover:text-tonwarm pb-1 transition-colors"
-        >
-          Kontakte verwalten &amp; Newsletter senden →
-        </Link>
-      </section>
-
-      <section className="mt-12">
-        <h2 className="text-sm tracking-[0.18em] uppercase text-waldgruen/45 font-medium">
-          Letzte 7 Tage
-        </h2>
-        <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-3xl">
-          {activity.map((a) => (
-            <div
-              key={a.label}
-              className="rounded-2xl bg-white ring-1 ring-waldgruen/10 px-5 py-5"
-            >
-              <p className="font-display text-3xl text-waldgruen">{a.value}</p>
-              <p className="mt-1 text-xs text-waldgruen/50 leading-snug">
-                {a.label}
-              </p>
-            </div>
-          ))}
-        </div>
-        <Link
-          href="/admin/analytics"
-          className="mt-5 inline-flex items-center gap-2 text-waldgruen font-medium border-b border-waldgruen/30 hover:border-tonwarm hover:text-tonwarm pb-1 transition-colors"
-        >
-          Alle Auswertungen ansehen →
-        </Link>
-      </section>
+          <Link href="/admin/analytics" className="self-end pb-1 text-zinc-500 underline underline-offset-2 hover:text-zinc-900 hover:underline">
+            Alle Auswertungen
+          </Link>
+        </dl>
+      </Kasten>
+      </div>
     </div>
   );
 }

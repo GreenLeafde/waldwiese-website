@@ -434,3 +434,20 @@ html[data-tone="dunkel"] .cat-tabs { color: var(--color-creme); --linie: rgba(24
     }
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Admin / CRM: eigenes, nuechternes Erscheinungsbild (Inter, Grautoene).
+ * Ueberschriften erben hier die Schrift, statt die Zierschrift der Website.
+ * --------------------------------------------------------------------------*/
+.crm {
+  font-family: var(--font-crm), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  color: #18181b;
+}
+.crm h1, .crm h2, .crm h3, .crm h4, .crm h5 {
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: -0.011em;
+}
+.crm ::selection { background: rgba(2, 41, 20, 0.14); }
