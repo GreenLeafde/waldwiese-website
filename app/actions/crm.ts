@@ -78,6 +78,7 @@ import {
 import { standErstellen, staendeAktualisieren } from "@/lib/crm-stand";
 import { aendereZahlung, ibanNormal, setZahlungStatus, verwerfeOffeneZuAnhang, type ZahlArt, type ZahlStatus } from "@/lib/crm-zahlungen";
 import { addDatei, deleteDatei, sendeMail } from "@/lib/crm-post";
+import { GAENGE, gerichtName, gerichtVon, menueText } from "@/lib/karte";
 
 export type FormState = { error: string; ok?: string };
 
@@ -749,4 +750,89 @@ export async function feierStandAktualisieren(f: FormData): Promise<void> {
   if (!id) return;
   await standErstellen(id);
   revalidatePath("/admin", "layout");
+}
+
+/* ---------------------------- Menü-Rechner ----------------------------- */
+
+/**
+ * Übernimmt den Menü-Rechner in die Bestellung: entweder ein Menü als eine
+ * Position (Preis pro Person × Personen, Gänge als Hinweis für die Küche)
+ * oder einzelne Gerichte nach Karte mit Kartenpreis.
+ */
+export async function karteUebernehmen(f: FormData): Promise<void> {
+  const sess = await requireAdmin();
+  const id = s(f, "eventId");
+  if (!id) return;
+  let daten: unknown;
+  try {
+    daten = JSON.parse(String(f.get("daten") ?? ""));
+  } catch {
+    return;
+  }
+  const d = daten as {
+    modus?: string;
+    titel?: string;
+    preisCents?: number;
+    personen?: number;
+    gaenge?: Array<{ gang: string; wahl: Array<{ id: string; v: number; anzahl: number | null }> }>;
+    posten?: Array<{ id: string; v: number; menge: number }>;
+  };
+
+  if (d.modus === "menue") {
+    const gaenge = (d.gaenge ?? [])
+      .filter((g) => g.gang in GAENGE)
+      .map((g) => ({
+        gang: g.gang as keyof typeof GAENGE,
+        wahl: (g.wahl ?? [])
+          .filter((w) => gerichtVon(String(w.id))?.varianten[Number(w.v)])
+          .slice(0, 12)
+          .map((w) => ({
+            id: String(w.id),
+            v: Number(w.v),
+            anzahl: w.anzahl == null || !Number.isFinite(Number(w.anzahl)) ? null : Math.max(0, Math.round(Number(w.anzahl))),
+          })),
+      }))
+      .filter((g) => g.wahl.length);
+    if (!gaenge.length) return;
+    const preis = Math.round(Number(d.preisCents));
+    const personen = Math.round(Number(d.personen));
+    if (!Number.isFinite(preis) || preis < 0 || preis > 100_000_00) return;
+    if (!Number.isFinite(personen) || personen < 1 || personen > 2000) return;
+    const titel = String(d.titel ?? "").trim().slice(0, 120) || `Menü ${gaenge.length} Gänge`;
+    await addPosition(
+      id,
+      {
+        art: "menue",
+        bezeichnung: titel,
+        menge: personen,
+        einheit: "Pers.",
+        preisCents: preis,
+        ust: 7,
+        notiz: menueText(gaenge).slice(0, 1000),
+      },
+      sess.name,
+    );
+  } else if (d.modus === "karte") {
+    const posten = (d.posten ?? []).slice(0, 80);
+    for (const p of posten) {
+      const g = gerichtVon(String(p.id));
+      const v = g?.varianten[Number(p.v)];
+      const menge = Number(p.menge);
+      if (!g || !v || !Number.isFinite(menge) || menge <= 0 || menge > 5000) continue;
+      await addPosition(
+        id,
+        {
+          art: "menue",
+          bezeichnung: gerichtName(g, Number(p.v)),
+          menge,
+          einheit: null,
+          preisCents: v.cents,
+          ust: 7,
+          notiz: null,
+        },
+        sess.name,
+      );
+    }
+  }
+  revalidatePath(`/admin/events/${id}`);
 }

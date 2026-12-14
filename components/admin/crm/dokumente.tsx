@@ -111,7 +111,12 @@ export function Laufzettel({
                     </td>
                     <td className="py-1.5">
                       {p.bezeichnung}
-                      {p.notiz && <span className="block text-base text-black/65">{p.notiz}</span>}
+                      {p.notiz &&
+                        p.notiz.split(" · ").map((z, i) => (
+                          <span key={i} className="block text-base text-black/65">
+                            {z}
+                          </span>
+                        ))}
                     </td>
                   </tr>
                 ))}

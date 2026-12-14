@@ -50,6 +50,7 @@ import {
 } from "@/app/actions/crm";
 import { FeierFelder } from "@/components/admin/crm/feier-felder";
 import { Abschnitt, Feld, Mini, Senden, SpeicherForm } from "@/components/admin/crm/ui";
+import { MenueRechner } from "@/components/admin/crm/menue-rechner";
 import { STATUS_FARBE, feld, flaeche } from "@/components/admin/crm/stil";
 
 export const maxDuration = 300;
@@ -360,6 +361,8 @@ export default async function FeierPage({ params }: { params: Promise<{ id: stri
             </span>
           }
         >
+          <MenueRechner eventId={id} personen={feier.personen} muCents={mu?.cents ?? null} summeCents={feier.summeCents} />
+
           {(Object.keys(POSITION_ARTEN) as PositionArt[]).map((art) => {
             const liste = positionen.filter((p) => p.art === art);
             if (!liste.length) return null;
