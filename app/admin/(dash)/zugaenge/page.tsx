@@ -3,11 +3,12 @@ import { ROLLEN } from "@/lib/crm";
 import { listUsers } from "@/lib/crm-users";
 import { zugangAendern, zugangAnlegen } from "@/app/actions/crm";
 import { Abschnitt, Feld, Mini, Seitenkopf, Senden, SpeicherForm } from "@/components/admin/crm/ui";
-import { feld } from "@/components/admin/crm/stil";
+import { feld, knopf } from "@/components/admin/crm/stil";
 
 export const metadata = { title: "Zugänge" };
 
-export default async function ZugaengePage() {
+export default async function ZugaengePage({ searchParams }: { searchParams: Promise<{ import?: string }> }) {
+  const { import: importMeldung } = await searchParams;
   const sess = await requireInhaber();
   const users = await listUsers();
   return (
@@ -98,6 +99,16 @@ export default async function ZugaengePage() {
               </Feld>
             </div>
           </SpeicherForm>
+        </Abschnitt>
+        <Abschnitt titel="Daten importieren">
+          <p className="mb-3 text-[13px] text-zinc-600">
+            Für eine CRM-Export-Datei (.json.gz). Schon vorhandene Einträge bleiben unverändert, Zugänge werden nicht übernommen.
+          </p>
+          {importMeldung && <p className="mb-3 border-l-2 border-emerald-500 pl-3 text-[13px] text-zinc-700">{importMeldung}</p>}
+          <form action="/admin/zugaenge/import" method="post" encType="multipart/form-data" className="flex flex-wrap items-center gap-3">
+            <input type="file" name="datei" accept=".gz,.json,application/gzip,application/json" required className="text-[13px]" />
+            <button type="submit" className={knopf}>Importieren</button>
+          </form>
         </Abschnitt>
       </div>
     </div>
