@@ -8,8 +8,35 @@
 import { randomUUID } from "node:crypto";
 import { anfragenDb, anfrageLog, setAktion, setAnfrageStatus } from "@/lib/crm-anfragen";
 
-export const MAX_ANHANG = 4 * 1024 * 1024;
-const ERLAUBT = new Set(["application/pdf", "image/jpeg", "image/png"]);
+export const MAX_ANHANG = 8 * 1024 * 1024;
+const ERLAUBT = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/heic",
+  "text/calendar",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+]);
+/** Stand der Anhang-Regeln: Mails mit kleinerem Wert werden noch einmal geprüft. */
+export const ANHANG_REGEL = 2;
+
+/** Kurzes Etikett für die Anzeige. */
+export function anhangArt(mime: string): { text: string; ton: string } {
+  if (mime === "application/pdf") return { text: "PDF", ton: "bg-rose-100 text-rose-700" };
+  if (mime.startsWith("image/")) return { text: "BILD", ton: "bg-sky-100 text-sky-700" };
+  if (mime === "text/calendar") return { text: "TERMIN", ton: "bg-violet-100 text-violet-700" };
+  if (mime.includes("word")) return { text: "WORD", ton: "bg-blue-100 text-blue-700" };
+  if (mime.includes("excel") || mime.includes("sheet")) return { text: "EXCEL", ton: "bg-emerald-100 text-emerald-700" };
+  if (mime.includes("powerpoint") || mime.includes("presentation")) return { text: "FOLIEN", ton: "bg-orange-100 text-orange-700" };
+  return { text: "DATEI", ton: "bg-zinc-100 text-zinc-700" };
+}
 
 export type Anhang = { id: string; anfrageId: string; name: string; mime: string; groesse: number; createdAt: number };
 
@@ -80,7 +107,20 @@ export function anhangErlaubt(mime: string, groesse: number) {
 
 export async function anhaengeGeprueft(anfrageId: string): Promise<boolean> {
   const r = await (await db()).execute({ sql: "SELECT anhaenge_geprueft FROM crm_anfragen WHERE id=?", args: [anfrageId] });
-  return Number(r.rows[0]?.anhaenge_geprueft ?? 0) === 1;
+  return Number(r.rows[0]?.anhaenge_geprueft ?? 0) >= ANHANG_REGEL;
+}
+
+/** Anfragen aus dem Postfach, deren Anhänge noch nach alter Regel (oder gar nicht) geprüft sind. */
+export async function anhangOffeneMessageIds(): Promise<Map<string, string>> {
+  const r = await (await db()).execute({
+    sql: "SELECT id, message_id FROM crm_anfragen WHERE message_id IS NOT NULL AND COALESCE(anhaenge_geprueft,0) < ?",
+    args: [ANHANG_REGEL],
+  });
+  return new Map(r.rows.map((x) => [String(x.message_id), String(x.id)]));
+}
+
+export async function anhaengeAlsGeprueft(anfrageId: string) {
+  await (await db()).execute({ sql: "UPDATE crm_anfragen SET anhaenge_geprueft=? WHERE id=?", args: [ANHANG_REGEL, anfrageId] });
 }
 
 /** Speichert die erlaubten Anhaenge einer Mail (einmalig je Anfrage). */
@@ -90,15 +130,18 @@ export async function speichereAnhaenge(
 ): Promise<number> {
   const d = await db();
   let n = 0;
+  const da = await d.execute({ sql: "SELECT name, groesse FROM crm_anfrage_anhaenge WHERE anfrage_id=?", args: [anfrageId] });
+  const schon = new Set(da.rows.map((r) => `${r.name}|${r.groesse}`));
   for (const f of dateien) {
     if (!anhangErlaubt(f.mime, f.inhalt.length)) continue;
+    if (schon.has(`${f.name.slice(0, 200)}|${f.inhalt.length}`)) continue;
     await d.execute({
       sql: "INSERT INTO crm_anfrage_anhaenge (id,anfrage_id,name,mime,groesse,daten,created_at) VALUES (?,?,?,?,?,?,?)",
       args: [randomUUID(), anfrageId, f.name.slice(0, 200), f.mime, f.inhalt.length, f.inhalt.toString("base64"), Date.now()],
     });
     n++;
   }
-  await d.execute({ sql: "UPDATE crm_anfragen SET anhaenge_geprueft=1 WHERE id=?", args: [anfrageId] });
+  await d.execute({ sql: "UPDATE crm_anfragen SET anhaenge_geprueft=? WHERE id=?", args: [ANHANG_REGEL, anfrageId] });
   return n;
 }
 

@@ -72,6 +72,7 @@ import {
   anfragenEinordnen,
   entwurfUeberarbeiten,
   postfachAbrufen,
+  anhaengeNachtragen,
   rechnungAuslesen,
   rechnungenAuslesen,
   aufgabenBewerten,
@@ -729,6 +730,7 @@ export async function rechnungNeuAuslesen(f: FormData): Promise<void> {
 export async function rechnungenNachladen(_p: FormState): Promise<FormState> {
   await requireAdmin();
   const abruf = await postfachAbrufen(45);
+  await anhaengeNachtragen(60, 40);
   const ki = await anfragenEinordnen(20);
   const re = await rechnungenAuslesen(12);
   revalidatePath("/admin", "layout");

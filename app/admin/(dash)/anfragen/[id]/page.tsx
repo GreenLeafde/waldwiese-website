@@ -10,7 +10,7 @@ import { anfrageAlsFeier, anfrageErledigt, ticketErledigtWeiter, ticketFeierZuor
 import { AntwortEditor, ArtWahl, DringendKnopf, FaelligWahl, StatusWahl, ZustaendigWahl } from "@/components/admin/crm/tickets-ui";
 import { KAT_LEER, KAT_STIL, filterQuery, filtere, leseFilter, stichtage } from "@/components/admin/crm/tickets-meta";
 import { Mini } from "@/components/admin/crm/ui";
-import { listAnhaenge, zahlungenZuAnfrage } from "@/lib/crm-zahlungen";
+import { anhangArt, listAnhaenge, zahlungenZuAnfrage } from "@/lib/crm-zahlungen";
 import { rechnungNeuAuslesen } from "@/app/actions/crm";
 import { ZahlungKarte } from "@/components/admin/crm/zahlung-karte";
 import { feld, knopf, knopfLeise } from "@/components/admin/crm/stil";
@@ -220,9 +220,7 @@ export default async function TicketPage({
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 rounded-md border border-zinc-200 px-2.5 py-1.5 text-[13px] hover:bg-zinc-50"
                     >
-                      <span className={`rounded px-1 text-[10px] font-bold ${h.mime === "application/pdf" ? "bg-rose-100 text-rose-700" : "bg-sky-100 text-sky-700"}`}>
-                        {h.mime === "application/pdf" ? "PDF" : "BILD"}
-                      </span>
+                      <span className={`rounded px-1 text-[10px] font-bold ${anhangArt(h.mime).ton}`}>{anhangArt(h.mime).text}</span>
                       <span className="max-w-64 truncate text-zinc-800">{h.name}</span>
                       <span className="text-[11px] text-zinc-400">{kb(h.groesse)}</span>
                     </a>

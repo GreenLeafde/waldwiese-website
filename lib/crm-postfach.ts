@@ -26,6 +26,8 @@ import { CONTACT } from "@/lib/site";
 import { KONDITIONEN_TEXT } from "@/lib/konditionen";
 import { KATEGORIEN_TEXT } from "@/lib/crm-anfragen-typen";
 import {
+  anhaengeAlsGeprueft,
+  anhangOffeneMessageIds,
   anhaengeGeprueft,
   anhangErlaubt,
   getAnhangDaten,
@@ -88,9 +90,75 @@ export type AbrufErgebnis = { neu: number; uebersprungen: number; fehler: string
 type Geparst = Awaited<ReturnType<typeof simpleParser>>;
 function dateienAus(mail: Geparst) {
   return (mail.attachments ?? [])
-    .filter((a) => a.contentDisposition !== "inline" || a.contentType === "application/pdf")
+    // Eingebettete Bilder nur, wenn sie nach mehr als einem Logo/Signaturbild aussehen.
+    .filter((a) => a.contentDisposition !== "inline" || a.contentType === "application/pdf" || (a.contentType.startsWith("image/") && a.content.length > 40_000))
     .map((a) => ({ name: a.filename || "Anhang.pdf", mime: a.contentType, inhalt: a.content }))
     .filter((a) => anhangErlaubt(a.mime, a.inhalt.length));
+}
+
+/**
+ * Holt Anhänge älterer Mails nach (z. B. nachdem neue Dateitypen erlaubt wurden).
+ * Schaut erst nur in die Struktur der Mails und lädt den vollen Inhalt nur bei
+ * Mails mit Anhang — höchstens `max` pro Lauf, damit der Cron schnell bleibt.
+ */
+export async function anhaengeNachtragen(tage = 60, max = 15): Promise<{ geprueft: number; gespeichert: number; fehler: string | null }> {
+  if (!postfachBereit()) return { geprueft: 0, gespeichert: 0, fehler: null };
+  const offen = await anhangOffeneMessageIds();
+  if (!offen.size) return { geprueft: 0, gespeichert: 0, fehler: null };
+  const client = new ImapFlow({
+    host: process.env.IMAP_HOST!,
+    port: Number(process.env.IMAP_PORT ?? 993),
+    secure: true,
+    auth: { user: process.env.IMAP_USER!, pass: process.env.IMAP_PASS! },
+    logger: false,
+  });
+  let geprueft = 0;
+  let gespeichert = 0;
+  try {
+    await client.connect();
+    const lock = await client.getMailboxLock("INBOX", { readOnly: true });
+    try {
+      const mitAnhang: { uid: number; id: string }[] = [];
+      const seit = new Date(Date.now() - tage * 86_400_000);
+      for await (const msg of client.fetch({ since: seit }, { envelope: true, bodyStructure: true, uid: true })) {
+        const mid = msg.envelope?.messageId;
+        const id = mid ? offen.get(mid) : undefined;
+        if (!id) continue;
+        if (hatDateien(msg.bodyStructure)) mitAnhang.push({ uid: msg.uid, id });
+        else {
+          await anhaengeAlsGeprueft(id);
+          geprueft++;
+        }
+      }
+      for (const m of mitAnhang.slice(0, max)) {
+        const voll = await client.fetchOne(String(m.uid), { source: true }, { uid: true });
+        if (!voll || !voll.source) continue;
+        const mail = await simpleParser(voll.source);
+        gespeichert += await speichereAnhaenge(m.id, dateienAus(mail));
+        geprueft++;
+      }
+    } finally {
+      lock.release();
+    }
+    await client.logout();
+    return { geprueft, gespeichert, fehler: null };
+  } catch (e) {
+    try {
+      await client.logout();
+    } catch {}
+    return { geprueft, gespeichert, fehler: "Anhänge nachtragen: " + (e instanceof Error ? e.message : String(e)) };
+  }
+}
+
+type Teil = { type?: string; disposition?: string; size?: number; childNodes?: Teil[] };
+/** Grob: enthält die Mail einen Dateianhang oder ein größeres eingebettetes Bild? */
+function hatDateien(t: Teil | undefined): boolean {
+  if (!t) return false;
+  if (t.childNodes?.length) return t.childNodes.some(hatDateien);
+  const typ = (t.type ?? "").toLowerCase();
+  if (t.disposition === "attachment") return true;
+  if (typ === "application/pdf" || typ === "text/calendar") return true;
+  return typ.startsWith("image/") && (t.size ?? 0) > 40_000;
 }
 
 /** Holt die Mails der letzten `tage` Tage. Laeuft gefahrlos mehrfach (Dubletten werden erkannt). */
