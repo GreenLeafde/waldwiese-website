@@ -52,6 +52,7 @@ import {
   AKTIONEN,
   ANFRAGE_STATUS,
   aendereAnfrage,
+  addAnfrage,
   setAktion,
   type Aktion,
   anfrageLog,
@@ -463,7 +464,7 @@ export async function zugangAendern(f: FormData): Promise<void> {
   const sess = await requireInhaber();
   const id = s(f, "id");
   if (!id) return;
-  const aktion = s(f, "aktion");
+  const aktion = s(f, "aktion") ?? "";
   // Sich selbst nicht aussperren oder herabstufen.
   if (id === sess.uid && aktion !== "passwort") return;
   if (aktion === "aktiv") await setUserAktiv(id, s(f, "wert") === "1");
@@ -733,6 +734,29 @@ export async function rechnungenNachladen(_p: FormState): Promise<FormState> {
   revalidatePath("/admin", "layout");
   const fehler = [abruf.fehler, ki.fehler, re.fehler].filter(Boolean).join(" ");
   return { error: fehler, ok: `${abruf.anhaenge ?? 0} Anhang/Anhänge gespeichert, ${re.gelesen} Rechnung(en) ausgelesen.` };
+}
+
+/** Ticket von Hand anlegen (Anruf, Gespräch vor Ort, Notiz). */
+export async function ticketNeu(f: FormData): Promise<void> {
+  const sess = await requireAdmin();
+  const name = s(f, "name", 120);
+  const worum = s(f, "worum", 200);
+  if (!name || !worum) return;
+  const email = (s(f, "email", 200) ?? "").toLowerCase() || null;
+  const telefon = s(f, "telefon", 60) || null;
+  const wie = s(f, "wie", 40) || "Telefon";
+  const text = s(f, "text", 8000);
+  const id = await addAnfrage({ quelle: wie, name, email, telefon, betreff: worum, text: text || worum });
+  const art = s(f, "art") ?? "";
+  const aenderung: Parameters<typeof aendereAnfrage>[1] = { status: "in_arbeit", zustaendig: sess.name !== "Team" ? sess.name : null };
+  if (art in KATEGORIEN) aenderung.kategorie = art;
+  if (s(f, "dringend") === "1") aenderung.dringend = true;
+  await aendereAnfrage(id, aenderung, sess.name);
+  const aktion = s(f, "aktion") ?? "";
+  await setAktion(id, (aktion in AKTIONEN ? aktion : "antworten") as Aktion, s(f, "aufgabe", 120) || null, sess.name);
+  await anfrageLog(id, sess.name, `Ticket angelegt (${wie})`);
+  revalidatePath("/admin/anfragen", "layout");
+  redirect(`/admin/anfragen/${id}`);
 }
 
 /** „Was ist zu tun“ von Hand setzen (z. B. Ablegen = nur Info). */

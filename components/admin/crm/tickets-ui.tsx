@@ -197,8 +197,12 @@ export function AntwortEditor({
   return (
     <div className="space-y-3">
       {kiBereit && (
-        <div className="rounded-lg border border-violet-200 bg-violet-50/50 p-3">
-          <div className="flex flex-wrap gap-1.5">
+        <details open={!kern} className="group/ki rounded-lg border border-violet-200 bg-violet-50/50 p-3">
+          <summary className="cursor-pointer list-none text-[13px] font-medium text-violet-800">
+            <span className="mr-1 inline-block text-[10px] transition group-open/ki:rotate-90">▶</span>
+            {kern ? "Mit KI umschreiben" : "KI-Entwurf schreiben lassen"}
+          </summary>
+          <div className="mt-2 flex flex-wrap gap-1.5">
             {SCHNELL.map((s) => (
               <button key={s} type="button" disabled={kiLaeuft} onClick={() => ki(s)} className="rounded-full bg-white px-2.5 py-1 text-[12px] text-violet-900 ring-1 ring-inset ring-violet-200 hover:bg-violet-100 disabled:opacity-50">
                 {s}
@@ -223,7 +227,7 @@ export function AntwortEditor({
             </button>
           </div>
           {kiFehler && <p className="mt-2 text-[12px] text-rose-700">{kiFehler}</p>}
-        </div>
+        </details>
       )}
 
       <form action={action} className="space-y-3">

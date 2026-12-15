@@ -5,6 +5,7 @@ import { kiBereit, postfachBereit } from "@/lib/crm-postfach";
 import { listFeiern } from "@/lib/crm";
 import { anhangZaehler } from "@/lib/crm-zahlungen";
 import { PostfachKnopf } from "@/components/admin/crm/anfragen-ui";
+import { NeuesTicket } from "@/components/admin/crm/neues-ticket";
 import { TicketListe } from "@/components/admin/crm/ticket-liste";
 import { ANSICHTEN, filterQuery, filtere, leseFilter, passtAnsicht, stichtage, type Ansicht, type TicketZeile } from "@/components/admin/crm/tickets-meta";
 import { ANLAESSE, datumKurz } from "@/lib/crm-typen";
@@ -22,13 +23,6 @@ function eck(a: Anfrage): string | null {
   return t.length ? t.join(" · ") : null;
 }
 
-const KACHELN = [
-  { key: "antworten", label: "antworten", farbe: "bg-emerald-50 text-emerald-900 ring-emerald-200", zahl: "text-emerald-700" },
-  { key: "bezahlen", label: "bezahlen", farbe: "bg-amber-50 text-amber-900 ring-amber-200", zahl: "text-amber-700" },
-  { key: "pruefen", label: "prüfen", farbe: "bg-sky-50 text-sky-900 ring-sky-200", zahl: "text-sky-700" },
-  { key: "bewerbung", label: "Bewerbungen", farbe: "bg-fuchsia-50 text-fuchsia-900 ring-fuchsia-200", zahl: "text-fuchsia-700" },
-] as const;
-
 export default async function AnfragenPage({
   searchParams,
 }: {
@@ -42,7 +36,6 @@ export default async function AnfragenPage({
   const zaehler = Object.fromEntries(
     (Object.keys(ANSICHTEN) as Ansicht[]).map((k) => [k, alle.filter((a) => passtAnsicht(a, k, sess.name)).length]),
   ) as Record<Ansicht, number>;
-  const zuTun = alle.filter((a) => passtAnsicht(a, "offen", sess.name));
 
   const zeilen: TicketZeile[] = liste.slice(0, 300).map((a) => ({
     id: a.id,
@@ -70,7 +63,7 @@ export default async function AnfragenPage({
   const tab = (k: Ansicht) => `/admin/anfragen${filterQuery({ ...f, ansicht: k })}`;
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-5xl">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold text-zinc-900">Anfragen</h1>
         <div className="flex items-center gap-2">
@@ -84,6 +77,7 @@ export default async function AnfragenPage({
             />
           </form>
           <PostfachKnopf bereit={pBereit} />
+          <NeuesTicket />
         </div>
       </div>
 
@@ -94,28 +88,14 @@ export default async function AnfragenPage({
         </p>
       )}
 
-      {f.ansicht === "offen" && !f.q && (
-        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {KACHELN.map((k) => {
-            const n = zuTun.filter((a) => (a.kategorie === "bewerbung" ? "bewerbung" : a.aktion) === k.key).length;
-            return (
-              <div key={k.key} className={`rounded-2xl px-4 py-3 ring-1 ring-inset ${k.farbe}`}>
-                <p className={`text-3xl font-semibold tabular-nums ${n ? k.zahl : "text-zinc-300"}`}>{n}</p>
-                <p className="text-[13px]">{k.label}</p>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      <nav className="mb-5 flex flex-wrap gap-1 rounded-full bg-zinc-100 p-1 text-[13px]">
+      <nav className="mb-6 flex flex-wrap gap-5 border-b border-zinc-200 text-[14px]">
         {(Object.keys(ANSICHTEN) as Ansicht[]).map((k) => {
           const aktiv = f.ansicht === k;
           return (
             <Link
               key={k}
               href={tab(k)}
-              className={`flex-1 rounded-full px-3 py-1.5 text-center transition ${aktiv ? "bg-white font-medium text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-800"}`}
+              className={`-mb-px border-b-2 pb-2.5 transition-colors ${aktiv ? "border-zinc-900 font-medium text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-800"}`}
             >
               {ANSICHTEN[k]}
               {(k === "offen" || k === "wartet") && zaehler[k] > 0 && <span className="ml-1 text-zinc-400">{zaehler[k]}</span>}

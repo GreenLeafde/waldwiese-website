@@ -14,7 +14,7 @@ export function PostfachKnopf({ bereit }: { bereit: boolean }) {
           {state.ok} {state.error}
         </span>
       )}
-      <Senden leise={!bereit}>Postfach abrufen</Senden>
+      <Senden leise>Postfach abrufen</Senden>
     </form>
   );
 }
