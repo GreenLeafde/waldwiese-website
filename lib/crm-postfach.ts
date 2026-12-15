@@ -54,6 +54,35 @@ function istEigene(adresse: string): boolean {
   return a.endsWith("@restaurant-waldwiese.de") || a === CONTACT.email.toLowerCase();
 }
 
+/** Adressen des Teams (beide Haeuser). Von hier weitergeleitete Mails zaehlen fuer den Originalabsender. */
+function istTeam(adresse: string): boolean {
+  const a = adresse.toLowerCase();
+  return istEigene(a) || a.endsWith("@das-naturlich.de");
+}
+
+/**
+ * Weitergeleitete Mail aus dem Team (Betreff beginnt mit Fwd/Fw/WG): Originalabsender
+ * aus dem Weiterleitungs-Kopf lesen („From:“ / „Von:“). Antworten (Re/AW) zaehlen nicht,
+ * weil darin zitierte Kopfzeilen sonst falsche Tickets ergeben.
+ */
+export function originalAbsender(betreff: string, text: string): { name: string; email: string } | null {
+  if (!/^\s*(fwd?|wg|weitergeleitet)\s*:/i.test(betreff)) return null;
+  for (const zeile of text.split(/\r?\n/)) {
+    const m = zeile.match(/^[\s>*]*(?:from|von)\s*:\s*(.*)$/i);
+    if (!m) continue;
+    const mail = m[1].match(/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/);
+    if (!mail) continue;
+    const email = mail[1].toLowerCase();
+    if (istTeam(email)) continue;
+    const name = m[1]
+      .replace(/<[^>]*>|\[mailto:[^\]]*\]|\(?[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\)?/g, "")
+      .replace(/["*]/g, "")
+      .trim();
+    return { name: name || email, email };
+  }
+  return null;
+}
+
 export type AbrufErgebnis = { neu: number; uebersprungen: number; fehler: string | null; anhaenge?: number };
 
 type Geparst = Awaited<ReturnType<typeof simpleParser>>;
@@ -86,7 +115,18 @@ export async function postfachAbrufen(tage = 7): Promise<AbrufErgebnis> {
         if (!msg.source) continue;
         const mail = await simpleParser(msg.source);
         const absender = mail.from?.value[0];
-        const adresse = absender?.address ?? "";
+        let adresse = absender?.address ?? "";
+        let name = absender?.name?.trim() || adresse;
+        let quelle = "Postfach";
+        // Aus dem Team weitergeleitet (z. B. aus dem Naturlich-Postfach): als Mail des Kunden fuehren.
+        if (adresse && istTeam(adresse)) {
+          const original = originalAbsender(mail.subject ?? "", mail.text ?? "");
+          if (original) {
+            adresse = original.email;
+            name = original.name;
+            quelle = "Weitergeleitet";
+          }
+        }
         const messageId = mail.messageId ?? `uid-${msg.uid}`;
         if (!adresse || istEigene(adresse)) {
           uebersprungen++;
@@ -102,8 +142,8 @@ export async function postfachAbrufen(tage = 7): Promise<AbrufErgebnis> {
         }
         const text = (mail.text ?? "").trim() || "(ohne Text)";
         const neueId = await addAnfrage({
-          quelle: "Postfach",
-          name: absender?.name?.trim() || adresse,
+          quelle,
+          name,
           email: adresse,
           telefon: null,
           betreff: mail.subject?.slice(0, 300) ?? null,
