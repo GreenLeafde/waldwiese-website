@@ -121,10 +121,10 @@ export function AdminShell({
   const nav = (breit: boolean) => (
     <nav className={`flex-1 overflow-y-auto py-2 ${breit ? "px-2" : "px-1.5"}`}>
       {gruppen.map((g, i) => (
-        <div key={i} className={i ? "mt-4" : ""}>
+        <div key={i} className={i ? "mt-5" : ""}>
           {g.titel &&
             (breit ? (
-              <p className="px-2 pb-1 text-[11px] font-medium text-zinc-400">{g.titel}</p>
+              <p className="px-2 pb-1 text-[11.5px] font-medium text-zinc-400">{g.titel}</p>
             ) : (
               <div className="mx-2 mb-2 border-t border-zinc-200" />
             ))}
@@ -137,10 +137,11 @@ export function AdminShell({
                 title={breit ? undefined : p.label}
                 aria-label={p.label}
                 aria-current={an ? "page" : undefined}
-                className={`group flex h-7 items-center gap-2 rounded-md text-[13px] transition-colors ${
+                className={`group relative flex h-7 items-center gap-2 rounded-md text-[13px] transition-colors ${
                   breit ? "px-2" : "justify-center"
-                } ${an ? "bg-zinc-200/70 font-medium text-zinc-900" : "text-zinc-600 hover:bg-zinc-200/50 hover:text-zinc-900"}`}
+                } ${an ? "bg-white/[0.07] text-zinc-900" : "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-900"}`}
               >
+                {an && breit && <span className="absolute -left-2 top-1.5 h-4 w-[3px] rounded-r bg-[linear-gradient(#4f8cff,#9b72ff)] shadow-[0_0_10px_#7d7bff]" aria-hidden />}
                 <Icon name={p.href} an={an} />
                 {breit && p.label}
               </Link>
@@ -157,15 +158,15 @@ export function AdminShell({
     .join("")
     .toUpperCase();
   const marke = (
-    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-waldgruen text-[11px] font-semibold text-white">
+    <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[6px] bg-[#2f6f4f] text-[11px] font-semibold text-[#e8f3ec]">
       W
     </span>
   );
   const fuss = (breit: boolean) => (
-    <div className={`flex items-center gap-2 border-t border-zinc-200 py-2.5 ${breit ? "px-3" : "justify-center px-1"}`}>
+    <div className={`flex items-center gap-2 py-3 ${breit ? "px-3" : "justify-center px-1"}`}>
       <span
         title={name}
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-[10px] font-semibold text-white"
+        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-[10px] font-semibold text-zinc-700"
       >
         {initialen}
       </span>
@@ -190,15 +191,15 @@ export function AdminShell({
   return (
     <div className="min-h-svh bg-[var(--crm-bg)] text-zinc-900 sm:flex print:block print:bg-white">
       {/* Schmale Icon-Leiste (ab 640 px) bzw. volle Seitenleiste (ab 1024 px) */}
-      <aside className="sticky top-0 hidden h-svh w-12 shrink-0 flex-col border-r border-zinc-200 bg-[var(--crm-bg)] sm:flex lg:hidden print:hidden">
-        <Link href={start} className="flex h-11 items-center justify-center border-b border-zinc-200" aria-label="Start">
+      <aside className="sticky top-0 hidden h-svh w-12 shrink-0 flex-col bg-[var(--crm-bg)] sm:flex lg:hidden print:hidden">
+        <Link href={start} className="flex h-12 items-center justify-center" aria-label="Start">
           {marke}
         </Link>
         {nav(false)}
         {fuss(false)}
       </aside>
-      <aside className="sticky top-0 hidden h-svh w-[216px] shrink-0 flex-col border-r border-zinc-200 bg-[var(--crm-bg)] lg:flex print:hidden">
-        <Link href={start} className="flex h-11 items-center gap-2 border-b border-zinc-200 px-3 text-[13px] font-semibold">
+      <aside className="sticky top-0 hidden h-svh w-[220px] shrink-0 flex-col bg-[var(--crm-bg)] lg:flex print:hidden">
+        <Link href={start} className="mx-2 mt-2 flex h-9 items-center gap-2 rounded-md px-2 text-[13px] font-semibold text-zinc-900 hover:bg-white/[0.04]">
           {marke}
           Wald &amp; Wiese
         </Link>
@@ -221,8 +222,9 @@ export function AdminShell({
         </div>
       )}
 
-      <div className={`min-w-0 flex-1 transition-[padding] ${ki ? "xl:pr-[420px]" : ""}`}>
-        <header className="sticky top-0 z-10 flex h-11 items-center gap-2 border-b border-zinc-200 bg-white/90 px-3 backdrop-blur sm:px-5 print:hidden">
+      <div className={`min-w-0 flex-1 lg:py-2 lg:pr-2 print:p-0 ${ki ? "xl:pr-[436px]" : ""}`}>
+       <div className="bg-[var(--crm-panel)] lg:h-[calc(100svh-16px)] lg:overflow-y-auto lg:rounded-[10px] lg:border lg:border-white/[0.06] print:h-auto print:overflow-visible print:border-0 print:bg-white">
+        <header className="sticky top-0 z-10 flex h-12 items-center gap-2 border-b border-white/[0.06] bg-[var(--crm-panel)]/85 px-3 backdrop-blur-md sm:px-5 print:hidden">
           <button
             type="button"
             onClick={() => setMenue(true)}
@@ -237,14 +239,14 @@ export function AdminShell({
           <button
             type="button"
             onClick={() => setSuche(true)}
-            className="ml-auto flex h-7 items-center gap-2 rounded-md border border-zinc-200 bg-white pl-2 pr-1.5 text-[13px] text-zinc-500 hover:border-zinc-300 sm:w-56"
+            className="ml-auto flex h-7 items-center gap-2 rounded-md pl-2 pr-1.5 text-[13px] text-zinc-500 transition-colors hover:bg-white/[0.05] hover:text-zinc-800 sm:w-44"
           >
             <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.7">
               <circle cx="9" cy="9" r="5.5" />
               <path d="m13.5 13.5 3.5 3.5" strokeLinecap="round" />
             </svg>
             <span className="hidden sm:inline">Suchen</span>
-            <kbd className="ml-auto hidden rounded border border-zinc-200 bg-zinc-50 px-1 text-[10px] text-zinc-500 sm:inline">
+            <kbd className="ml-auto hidden rounded bg-white/[0.06] px-1.5 py-px font-sans text-[10.5px] text-zinc-500 sm:inline">
               Strg K
             </kbd>
           </button>
@@ -254,24 +256,27 @@ export function AdminShell({
               onClick={() => setKi((v) => !v)}
               aria-pressed={ki}
               title="Assistent (Strg J)"
-              className={`inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 text-[13px] font-medium transition-colors ${ki ? "border-violet-300 bg-violet-50 text-violet-800" : "border-violet-400/30 bg-gradient-to-r from-violet-500/10 to-sky-500/10 text-zinc-800 hover:border-violet-400/60 hover:text-zinc-900"}`}
+              data-aktiv={ki ? "1" : "0"}
+              className={`ki-rand inline-flex h-7 items-center gap-2 whitespace-nowrap rounded-full bg-[#131417] px-3 text-[13px] text-zinc-800 transition hover:text-zinc-900`}
             >
               <Funke className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Assistent</span>
+              <span className="hidden sm:inline">KI fragen</span>
+              <kbd className="hidden rounded bg-white/[0.06] px-1.5 py-px font-sans text-[10.5px] text-zinc-500 md:inline">Strg J</kbd>
             </button>
           )}
           {rolle !== "kueche" && (
             <Link
               href="/admin/events/neu"
-              className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md bg-waldgruen px-2.5 text-[13px] font-medium text-white hover:bg-waldgruen-dark"
+              className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md bg-zinc-900 px-2.5 text-[13px] font-medium text-[var(--crm-panel)] hover:bg-white"
             >
               <span className="text-sm leading-none">+</span> Neue Feier
             </Link>
           )}
         </header>
-        <main className="px-3 py-5 sm:px-5 lg:px-8 lg:py-6 print:p-0">
-          <div className="mx-auto max-w-[1180px] print:max-w-none">{children}</div>
+        <main className="px-3 py-6 sm:px-6 lg:px-10 lg:py-8 print:p-0">
+          <div key={echterPfad} className="crm-rein mx-auto max-w-[1160px] print:max-w-none">{children}</div>
         </main>
+       </div>
       </div>
 
       {suche && <Suche zu={() => setSuche(false)} punkte={alle} />}

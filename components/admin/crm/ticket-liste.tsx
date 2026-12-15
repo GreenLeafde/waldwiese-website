@@ -30,11 +30,11 @@ const gruppeVon = (z: TicketZeile): GruppeKey => (z.kategorie === "bewerbung" ? 
 
 /* Feste Klassen je Farbe (Tailwind braucht sie als ganzen Text). */
 const FARBE = {
-  emerald: { chipAn: "bg-emerald-600 text-white", chipAus: "bg-emerald-50 text-emerald-800 hover:bg-emerald-100", streifen: "bg-emerald-500", titel: "text-emerald-800" },
-  amber: { chipAn: "bg-amber-500 text-white", chipAus: "bg-amber-50 text-amber-800 hover:bg-amber-100", streifen: "bg-amber-400", titel: "text-amber-800" },
-  sky: { chipAn: "bg-sky-600 text-white", chipAus: "bg-sky-50 text-sky-800 hover:bg-sky-100", streifen: "bg-sky-500", titel: "text-sky-800" },
-  fuchsia: { chipAn: "bg-fuchsia-600 text-white", chipAus: "bg-fuchsia-50 text-fuchsia-800 hover:bg-fuchsia-100", streifen: "bg-fuchsia-400", titel: "text-fuchsia-800" },
-  zinc: { chipAn: "bg-zinc-700 text-white", chipAus: "bg-zinc-100 text-zinc-700 hover:bg-zinc-200", streifen: "bg-zinc-300", titel: "text-zinc-600" },
+  emerald: { chipAn: "bg-white/[0.08] text-zinc-900 ring-1 ring-inset ring-white/[0.12]", chipAus: "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-900", streifen: "bg-emerald-500", titel: "text-zinc-900" },
+  amber: { chipAn: "bg-white/[0.08] text-zinc-900 ring-1 ring-inset ring-white/[0.12]", chipAus: "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-900", streifen: "bg-amber-400", titel: "text-zinc-900" },
+  sky: { chipAn: "bg-white/[0.08] text-zinc-900 ring-1 ring-inset ring-white/[0.12]", chipAus: "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-900", streifen: "bg-sky-400", titel: "text-zinc-900" },
+  fuchsia: { chipAn: "bg-white/[0.08] text-zinc-900 ring-1 ring-inset ring-white/[0.12]", chipAus: "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-900", streifen: "bg-fuchsia-400", titel: "text-zinc-900" },
+  zinc: { chipAn: "bg-white/[0.08] text-zinc-900 ring-1 ring-inset ring-white/[0.12]", chipAus: "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-900", streifen: "bg-zinc-400", titel: "text-zinc-900" },
 } as const;
 
 /** Kleine Symbole je Art (eigene Striche, ein Stil). */
@@ -91,11 +91,11 @@ export function TicketListe({
   return (
     <div>
       {/* Was ist zu tun: Zahlen zum Antippen, filtern die Karten */}
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className="mb-6 flex flex-wrap gap-1">
         <button
           type="button"
           onClick={() => setNur(null)}
-          className={`h-9 rounded-full px-4 text-[13px] font-medium transition-colors ${nur === null ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"}`}
+          className={`h-7 rounded-md px-2.5 text-[13px] transition-colors ${nur === null ? "bg-white/[0.08] text-zinc-900 ring-1 ring-inset ring-white/[0.12]" : "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-900"}`}
         >
           Alles Wichtige
         </button>
@@ -108,8 +108,9 @@ export function TicketListe({
               key={g.key}
               type="button"
               onClick={() => setNur(nur === g.key ? null : g.key)}
-              className={`inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors ${nur === g.key ? f.chipAn : f.chipAus}`}
+              className={`inline-flex h-7 items-center gap-2 rounded-md px-2.5 text-[13px] transition-colors ${nur === g.key ? f.chipAn : f.chipAus}`}
             >
+              <span className={`h-1.5 w-1.5 rounded-full ${f.streifen}`} />
               {g.titel}
               <span className="tabular-nums opacity-70">{n}</span>
             </button>
@@ -123,7 +124,8 @@ export function TicketListe({
           return (
             <section key={g.key}>
               <div className="mb-3 flex items-baseline gap-2">
-                <h2 className={`text-[15px] font-semibold ${FARBE[g.farbe].titel}`}>{g.titel}</h2>
+                <span className={`h-1.5 w-1.5 translate-y-[-2px] rounded-full ${FARBE[g.farbe].streifen}`} />
+                <h2 className="text-[13px] font-semibold text-zinc-900">{g.titel}</h2>
                 <span className="text-[13px] text-zinc-400">{liste.length}</span>
                 {g.key === "bezahlen" && (
                   <Link href="/admin/zahlungen" className="ml-auto text-[13px] text-zinc-500 hover:text-zinc-900">
@@ -168,26 +170,26 @@ function Karte({ z, heute, gestern, href, streifen }: { z: TicketZeile; heute: s
 
   return (
     <article
-      className={`relative flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white pl-1 transition-colors hover:border-zinc-400 ${pending ? "opacity-40" : ""}`}
+      className={`relative flex flex-col overflow-hidden rounded-lg border border-white/[0.07] bg-white/[0.02] transition-colors hover:border-white/[0.14] hover:bg-white/[0.035] ${pending ? "opacity-40" : ""}`}
     >
-      <span className={`absolute inset-y-0 left-0 w-1 ${streifen}`} aria-hidden />
+      <span className={`absolute left-0 top-4 h-4 w-[2px] rounded-r ${streifen}`} aria-hidden />
       <Link href={href} className="flex flex-1 flex-col px-4 pb-2 pt-3.5">
         <div className="flex items-center gap-2 text-[12px]">
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 ring-1 ring-inset ${st.chip}`}>
+          <span className="inline-flex items-center gap-1.5 text-zinc-500">
             <ArtSymbol kat={z.kategorie} />
             {art}
           </span>
-          {z.dringend && <span className="rounded-full bg-rose-100 px-2 py-0.5 font-medium text-rose-700">dringend</span>}
-          {z.status === "wartet" && tageAlt >= 5 && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">{tageAlt} Tage keine Antwort</span>}
+          {z.dringend && <span className="font-medium text-rose-500">· dringend</span>}
+          {z.status === "wartet" && tageAlt >= 5 && <span className="text-amber-500">· {tageAlt} Tage keine Antwort</span>}
           <span className="ml-auto shrink-0 tabular-nums text-zinc-400">{wann(z.at, heute, gestern)}</span>
         </div>
 
-        <h3 className={`mt-2.5 line-clamp-2 text-[15px] font-semibold leading-snug ${erledigt ? "text-zinc-400" : "text-zinc-900"}`}>{titel}</h3>
+        <h3 className={`mt-2 line-clamp-2 text-[14px] font-medium leading-snug ${erledigt ? "text-zinc-400" : "text-zinc-900"}`}>{titel}</h3>
 
         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-zinc-600">
           <span className="font-medium text-zinc-800">{z.name}</span>
           {eck.map((e) => (
-            <span key={e} className="rounded-md bg-zinc-100 px-1.5 py-px text-[12px] text-zinc-700">
+            <span key={e} className="text-[12px] text-zinc-500 before:mr-2 before:text-zinc-300 before:content-['·']">
               {e}
             </span>
           ))}
@@ -197,13 +199,13 @@ function Karte({ z, heute, gestern, href, streifen }: { z: TicketZeile; heute: s
       </Link>
 
       {/* Fuss: immer sichtbar, feste Hoehe — nichts springt beim Drueberfahren */}
-      <div className="flex h-11 items-center gap-2 border-t border-zinc-100 px-4">
+      <div className="flex h-10 items-center gap-2 border-t border-white/[0.05] px-4">
         {z.feier ? (
           <Link
             href={`/admin/events/${z.feier.id}`}
-            className="min-w-0 truncate rounded-full bg-emerald-50 px-2.5 py-0.5 text-[12px] text-emerald-800 hover:bg-emerald-100"
+            className="min-w-0 truncate text-[12px] text-zinc-500 hover:text-zinc-900"
           >
-            {z.feier.titel}
+            ↳ {z.feier.titel}
           </Link>
         ) : z.anhaenge > 0 ? (
           <span className="text-[12px] text-zinc-400">📎 {z.anhaenge} Anhang{z.anhaenge > 1 ? "e" : ""}</span>
@@ -216,14 +218,14 @@ function Karte({ z, heute, gestern, href, streifen }: { z: TicketZeile; heute: s
               type="button"
               onClick={() => start(() => ticketAktion(z.id, "info"))}
               title="Interessiert uns nicht – ablegen"
-              className="h-7 rounded-full px-3 text-[12px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+              className="h-7 rounded-md px-2.5 text-[12px] text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-900"
             >
               Ablegen
             </button>
             <button
               type="button"
               onClick={() => start(() => ticketAendern(z.id, "status", "erledigt"))}
-              className="h-7 rounded-full border border-zinc-200 px-3 text-[12px] font-medium text-zinc-700 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white"
+              className="h-7 rounded-md px-2.5 text-[12px] font-medium text-zinc-700 ring-1 ring-inset ring-white/[0.1] hover:bg-white/[0.06] hover:text-zinc-900"
             >
               ✓ Erledigt
             </button>

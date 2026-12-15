@@ -17,6 +17,7 @@ import {
 import { aufgabeUmschalten } from "@/app/actions/crm";
 import { DbNotice } from "@/components/admin/db-notice";
 import { Seitenkopf } from "@/components/admin/crm/ui";
+import { KiZeile } from "@/components/admin/crm/assistent";
 import { DatumBlock, Kennzahl, StatusMarke } from "@/components/admin/crm/marke";
 import { flaeche } from "@/components/admin/crm/stil";
 
@@ -76,6 +77,10 @@ export default async function Heute() {
         unter={tagText}
       />
 
+      <div className="mb-6">
+        <KiZeile vorschlaege={["Was steht heute an?", "Was bleibt gerade liegen?", "Welche Feiern haben noch keine Bestellung?"]} />
+      </div>
+
       <div className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-zinc-200 bg-zinc-200 lg:grid-cols-4">
         <Kennzahl label="Feiern in 14 Tagen" wert={feiern.length} zusatz={`${feiern.filter((f) => f.datum === t).length} davon heute`} />
         <Link href="/admin/anfragen" className="contents"><Kennzahl label="Neue Anfragen" wert={eingang} zusatz={eingang ? "im Eingang, noch offen" : `${anfragen.length} Feier(n) im Angebot`} warn={eingang > 0} /></Link>
@@ -91,12 +96,12 @@ export default async function Heute() {
             <ul className="divide-y divide-zinc-100 text-[13px]">
               {offen.slice(0, 12).map((h, i) => (
                 <li key={i} className="flex gap-2.5 py-2.5">
-                  <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${h.dringend ? "bg-rose-500" : "bg-zinc-300"}`} />
+                  <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${h.dringend ? "bg-rose-500" : "bg-zinc-400"}`} />
                   <span>
                   <Link href={h.href} className="font-medium hover:text-zinc-900 hover:underline">
                     {h.titel}
                   </Link>
-                  <span className={h.dringend ? " text-rose-600" : " text-zinc-500"}> – {h.text}</span>
+                  <span className="text-zinc-500"> · {h.text}</span>
                   </span>
                 </li>
               ))}

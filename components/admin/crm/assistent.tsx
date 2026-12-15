@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ChatNachricht } from "@/lib/crm-assistent";
 
 type Zeile = { von: "ich" | "ki"; text: string; aenderungen?: string[]; fehler?: boolean; schritte?: string[] };
@@ -97,35 +97,40 @@ function Text({ text }: { text: string }) {
 
 type Wichtig = { href: string; titel: string; text: string; dringend: boolean };
 
-/** KI-Funke: zwei Sterne im Verlauf violett → himmelblau. */
-export function Funke({ className = "h-4 w-4" }: { className?: string }) {
+/** KI-Zeichen: Vierzack mit Blau-Violett-Rosa-Verlauf; `aktiv` lässt ihn schneller funkeln. */
+export function Funke({ className = "h-4 w-4", aktiv = false }: { className?: string; aktiv?: boolean }) {
+  const id = useId().replace(/:/g, "");
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+    <svg viewBox="0 0 24 24" className={`ki-funke ${aktiv ? "ki-funke-schnell" : ""} ${className}`} aria-hidden>
       <defs>
-        <linearGradient id="ki-verlauf" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#a78bfa" />
-          <stop offset="1" stopColor="#38bdf8" />
+        <linearGradient id={`kf${id}`} x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#4f8cff" />
+          <stop offset=".5" stopColor="#9b72ff" />
+          <stop offset="1" stopColor="#e86bb4" />
         </linearGradient>
       </defs>
-      <path fill="url(#ki-verlauf)" d="M10 2.5c.5 3.9 2.6 6 6.5 6.5-3.9.5-6 2.6-6.5 6.5-.5-3.9-2.6-6-6.5-6.5 3.9-.5 6-2.6 6.5-6.5Z" />
-      <path fill="url(#ki-verlauf)" d="M18 13c.3 2.2 1.5 3.4 3.7 3.7-2.2.3-3.4 1.5-3.7 3.7-.3-2.2-1.5-3.4-3.7-3.7 2.2-.3 3.4-1.5 3.7-3.7Z" />
+      <path fill={`url(#kf${id})`} d="M12 1.5c.55 5.6 4.9 9.95 10.5 10.5-5.6.55-9.95 4.9-10.5 10.5C11.45 16.9 7.1 12.55 1.5 12 7.1 11.45 11.45 7.1 12 1.5Z" />
     </svg>
   );
 }
 
+const Pfeil = () => (
+  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M3 8h10M9 4l4 4-4 4" />
+  </svg>
+);
+
 function Schritte({ liste, aktiv }: { liste: string[]; aktiv?: boolean }) {
   if (!liste.length) return null;
   return (
-    <div className="mb-2 flex flex-wrap gap-1.5">
+    <div className="mb-1.5 flex flex-wrap items-center gap-x-1.5 text-[12px] text-zinc-400">
       {liste.map((t, j) => {
         const laeuft = aktiv && j === liste.length - 1;
         return (
-          <span
-            key={j}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] ${laeuft ? "border-violet-200 bg-violet-50 text-violet-700" : "border-zinc-200 text-zinc-500"}`}
-          >
-            {laeuft ? <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-violet-400" /> : <span className="text-emerald-500">✓</span>}
-            {t}
+          <span key={j} className="inline-flex items-center gap-1.5">
+            {j > 0 && <span className="text-zinc-300">·</span>}
+            {laeuft ? null : <span className="text-[#4cb782]">✓</span>}
+            <span className={laeuft ? "ki-text font-medium" : ""}>{t}</span>
           </span>
         );
       })}
@@ -144,12 +149,18 @@ function Kopieren({ text }: { text: string }) {
           setTimeout(() => setOk(false), 1500);
         });
       }}
-      className="rounded px-1.5 py-0.5 text-[11px] text-zinc-400 opacity-0 transition-opacity hover:bg-zinc-100 hover:text-zinc-800 group-hover:opacity-100"
+      className="rounded px-1.5 py-0.5 text-[11.5px] text-zinc-400 opacity-0 transition-opacity hover:bg-white/[0.05] hover:text-zinc-800 group-hover:opacity-100"
     >
-      {ok ? "Kopiert ✓" : "Kopieren"}
+      {ok ? "Kopiert" : "Kopieren"}
     </button>
   );
 }
+
+const IconKnopf = ({ titel, onClick, children }: { titel: string; onClick?: () => void; children: React.ReactNode }) => (
+  <button type="button" onClick={onClick} title={titel} aria-label={titel} className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-white/[0.06] hover:text-zinc-900">
+    {children}
+  </button>
+);
 
 /** Der eigentliche Chat – in der Seitenleiste (Drawer) und auf /admin/assistent. */
 export function Chat({ vollbild = false, zu }: { vollbild?: boolean; zu?: () => void }) {
@@ -189,6 +200,16 @@ export function Chat({ vollbild = false, zu }: { vollbild?: boolean; zu?: () => 
       sessionStorage.setItem(SPEICHER, JSON.stringify({ verlauf, zeilen }));
     } catch {}
   }, [verlauf, zeilen, bereit]);
+
+  // Frage, die auf einer anderen Seite (z. B. „Heute“) eingetippt wurde.
+  useEffect(() => {
+    if (!bereit) return;
+    const start = sessionStorage.getItem("ww-frage-start");
+    if (!start) return;
+    sessionStorage.removeItem("ww-frage-start");
+    fragen(start);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bereit]);
 
   useEffect(() => {
     if (vollbild) return;
@@ -261,141 +282,133 @@ export function Chat({ vollbild = false, zu }: { vollbild?: boolean; zu?: () => 
     }
   }
 
+
   const vorschlaege = bezug?.art === "feier" ? VORSCHLAEGE_FEIER : bezug?.art === "ticket" ? VORSCHLAEGE_TICKET : VORSCHLAEGE;
-  const breite = vollbild ? "mx-auto w-full max-w-3xl" : "";
-  const schrift = vollbild ? "text-[14.5px]" : "text-[13.5px]";
+  const breite = vollbild ? "mx-auto w-full max-w-[680px]" : "";
+  const neu = () => {
+    setVerlauf([]);
+    setZeilen([]);
+  };
+  const Zeile = ({ onClick, children }: { onClick: () => void; children: React.ReactNode }) => (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group -mx-2 flex w-[calc(100%+1rem)] items-start gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
+    >
+      {children}
+      <span className="ml-auto mt-0.5 shrink-0 text-zinc-400 opacity-0 transition-opacity group-hover:opacity-100">
+        <Pfeil />
+      </span>
+    </button>
+  );
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="relative flex h-full min-h-0 flex-col">
+      {vollbild && (
+        <div className="ki-aura" aria-hidden>
+          <span className="left-[18%] top-[-12%] h-[340px] w-[420px] bg-[#4f8cff]/25" />
+          <span className="right-[12%] top-[2%] h-[300px] w-[380px] bg-[#9b72ff]/25 [animation-delay:-3s]" />
+          <span className="bottom-[-18%] left-[38%] h-[260px] w-[360px] bg-[#e86bb4]/15 [animation-delay:-6s]" />
+        </div>
+      )}
       {!vollbild && (
-        <div className="flex h-11 shrink-0 items-center gap-2 border-b border-zinc-200 px-4">
-          <Funke />
-          <p className="text-[13px] font-semibold text-zinc-900">Assistent</p>
-          <span className="text-[11px] text-zinc-400">Strg J</span>
-          <div className="ml-auto flex items-center gap-1">
+        <div className="flex h-12 shrink-0 items-center gap-1 border-b border-white/[0.06] pl-4 pr-2">
+          <Funke className="mr-1 h-4 w-4" aktiv={laeuft} />
+          <p className="text-[13px] font-medium text-zinc-900">Assistent</p>
+          <div className="ml-auto flex items-center">
             {zeilen.length > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  setVerlauf([]);
-                  setZeilen([]);
-                }}
-                className="rounded-md px-2 py-1 text-[12px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
-              >
-                Neu
-              </button>
+              <IconKnopf titel="Neues Gespräch" onClick={neu}>
+                <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M8 3.5v9M3.5 8h9" /></svg>
+              </IconKnopf>
             )}
-            <Link href="/admin/assistent" onClick={zu} title="Als eigene Seite öffnen" className="rounded-md px-2 py-1 text-[12px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900">
-              Groß ↗
+            <Link href="/admin/assistent" onClick={zu} title="Als Seite öffnen" aria-label="Als Seite öffnen" className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-white/[0.06] hover:text-zinc-900">
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" /></svg>
             </Link>
-            <button type="button" onClick={zu} aria-label="Schließen" className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900">
-              ✕
-            </button>
+            <IconKnopf titel="Schließen" onClick={zu}>
+              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+            </IconKnopf>
           </div>
         </div>
       )}
 
-      <div className={`min-h-0 flex-1 overflow-y-auto ${vollbild ? "px-2 py-6" : "px-4 py-4"} ${schrift} leading-relaxed text-zinc-700`}>
+      <div className={`relative min-h-0 flex-1 overflow-y-auto ${vollbild ? "px-4 pb-6 pt-10" : "px-4 py-5"} text-[13.5px] leading-[1.6] text-zinc-700`}>
         <div className={breite}>
           {zeilen.length === 0 && (
             <div>
-              <div className={`mb-5 flex items-center gap-3 ${vollbild ? "mt-6" : ""}`}>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/25 to-sky-500/25 ring-1 ring-inset ring-violet-400/30">
-                  <Funke className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className={`font-semibold text-zinc-900 ${vollbild ? "text-lg" : "text-[14px]"}`}>Was soll ich erledigen?</p>
-                  <p className="text-[12px] text-zinc-500">Ich lese Feiern, Tickets und Termine, lege an, ändere und hake ab. Mails schicke ich nie selbst.</p>
-                </div>
-              </div>
+              <div className={`mb-4 ${vollbild ? "" : "hidden"}`}><Funke className="h-9 w-9" /></div>
+              <h2 className={`ki-text font-semibold tracking-[-0.02em] ${vollbild ? "text-[32px] leading-tight" : "text-[18px]"}`}>
+                {bezug ? (bezug.art === "feier" ? "Was soll ich bei dieser Feier tun?" : "Was soll ich mit diesem Ticket tun?") : "Wie kann ich helfen?"}
+              </h2>
+              <p className="mt-1 text-[12.5px] text-zinc-500">Liest Feiern, Tickets und Termine. Legt an, ändert und hakt ab. Mails verschickst du selbst.</p>
 
               {wichtig && wichtig.length > 0 && !bezug && (
-                <div className="mb-5">
-                  <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-zinc-400">Gerade wichtig</p>
-                  <div className={`grid gap-1.5 ${vollbild ? "sm:grid-cols-2" : ""}`}>
-                    {wichtig.map((w, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => fragen(`Hilf mir bei: ${w.titel} – ${w.text}. Was ist zu tun? Wenn du es selbst erledigen kannst, schlag es vor.`)}
-                        className="group flex items-start gap-2.5 rounded-lg border border-zinc-200 px-3 py-2 text-left hover:border-violet-300 hover:bg-violet-50"
-                      >
-                        <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${w.dringend ? "bg-rose-500" : "bg-zinc-400"}`} />
-                        <span className="min-w-0 text-[12.5px] leading-snug">
-                          <span className="font-medium text-zinc-900">{w.titel}</span>
-                          <span className={w.dringend ? " text-rose-600" : " text-zinc-500"}> – {w.text}</span>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
+                <div className="ki-auf mt-7" style={{ animationDelay: "80ms" }}>
+                  <p className="mb-1 text-[11.5px] font-medium text-zinc-400">Gerade wichtig</p>
+                  {wichtig.map((w, i) => (
+                    <Zeile key={i} onClick={() => fragen(`Hilf mir bei: ${w.titel} – ${w.text}. Was ist zu tun? Wenn du es selbst erledigen kannst, schlag es vor.`)}>
+                      <span className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${w.dringend ? "bg-[#eb5757]" : "bg-zinc-400"}`} />
+                      <span className="min-w-0 text-[13px] leading-snug">
+                        <span className="text-zinc-900">{w.titel}</span>
+                        <span className="text-zinc-500"> · {w.text}</span>
+                      </span>
+                    </Zeile>
+                  ))}
                 </div>
               )}
 
-              <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-zinc-400">{bezug ? (bezug.art === "feier" ? "Zu dieser Feier" : "Zu diesem Ticket") : "Frag zum Beispiel"}</p>
-              <div className={`grid gap-1.5 ${vollbild ? "sm:grid-cols-2" : ""}`}>
+              <div className="ki-auf mt-6" style={{ animationDelay: "160ms" }}>
+                <p className="mb-1 text-[11.5px] font-medium text-zinc-400">Vorschläge</p>
                 {vorschlaege.map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => fragen(v)}
-                    className="rounded-lg border border-zinc-200 px-3 py-2 text-left text-[13px] text-zinc-800 hover:border-violet-300 hover:bg-violet-50"
-                  >
-                    {v}
-                  </button>
+                  <Zeile key={v} onClick={() => fragen(v)}>
+                    <span className="text-[13px] text-zinc-700 group-hover:text-zinc-900">{v}</span>
+                  </Zeile>
                 ))}
               </div>
-              <p className="mt-4 text-[12px] text-zinc-400">Auch Aufträge gehen: „Setz bei Meisl Beginn auf 18 Uhr und Sven als zuständig“ · „Erinner mich Dienstag an die Menüprobe“ · „Mach aus dem Funkhaus-Ticket eine Feier“</p>
             </div>
           )}
 
-          <div className="space-y-5">
+          <div className="space-y-6">
             {zeilen.map((z, i) =>
               z.von === "ich" ? (
-                <div key={i} className="flex justify-end">
-                  <div className="max-w-[85%] rounded-2xl rounded-br-md bg-zinc-100 px-3.5 py-2 text-zinc-900">{z.text}</div>
+                <div key={i} className="ki-auf flex justify-end">
+                  <div className="max-w-[85%] whitespace-pre-line rounded-lg bg-white/[0.06] px-3 py-1.5 text-zinc-900">{z.text}</div>
                 </div>
               ) : (
-                <div key={i} className="group flex gap-2.5">
-                  <span className="mt-0.5 shrink-0">
-                    <Funke className="h-4 w-4" />
-                  </span>
-                  <div className={`min-w-0 flex-1 ${z.fehler ? "text-rose-700" : ""}`}>
-                    <Schritte liste={z.schritte ?? []} />
-                    <Text text={z.text} />
-                    {z.aenderungen && z.aenderungen.length > 0 && (
-                      <ul className="mt-2 space-y-1">
-                        {z.aenderungen.map((a, j) => (
-                          <li key={j} className="flex items-center gap-2 rounded-md bg-emerald-50 px-2.5 py-1.5 text-[12px] text-emerald-800">
-                            <span>✓</span> {a}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {!z.fehler && (
-                      <div className="mt-1 -ml-1.5">
-                        <Kopieren text={z.text} />
-                      </div>
-                    )}
+                <div key={i} className={`ki-auf group flex gap-3 ${z.fehler ? "text-[#eb5757]" : ""}`}>
+                  <Funke className="mt-1 h-4 w-4 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                  <Schritte liste={z.schritte ?? []} />
+                  <Text text={z.text} />
+                  {z.aenderungen && z.aenderungen.length > 0 && (
+                    <ul className="mt-2.5 space-y-1 border-l border-[#4cb782]/50 pl-3">
+                      {z.aenderungen.map((a, j) => (
+                        <li key={j} className="text-[12.5px] text-zinc-600">
+                          <span className="text-[#4cb782]">✓</span> {a}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {!z.fehler && (
+                    <div className="-ml-1.5 mt-1">
+                      <Kopieren text={z.text} />
+                    </div>
+                  )}
                   </div>
                 </div>
               ),
             )}
             {laeuft && (
-              <div className="flex gap-2.5">
-                <span className="mt-0.5 shrink-0 animate-pulse">
-                  <Funke className="h-4 w-4" />
-                </span>
+              <div className="ki-auf flex gap-3">
+                <Funke className="mt-1 h-4 w-4 shrink-0" aktiv />
                 <div className="min-w-0 flex-1">
-                  <Schritte liste={live.schritte} aktiv={!live.text} />
-                  {live.text ? (
-                    <Text text={live.text} />
-                  ) : (
-                    live.schritte.length === 0 && (
-                      <span className="bg-gradient-to-r from-violet-400 via-sky-400 to-violet-400 bg-[length:200%_100%] bg-clip-text text-[13px] text-transparent animate-[ki-schimmer_1.6s_linear_infinite]">
-                        denkt nach …
-                      </span>
-                    )
-                  )}
+                <Schritte liste={live.schritte} aktiv={!live.text} />
+                {live.text ? (
+                  <Text text={live.text} />
+                ) : (
+                  live.schritte.length === 0 && (
+                    <span className="ki-text text-[13px] font-medium">denkt nach …</span>
+                  )
+                )}
                 </div>
               </div>
             )}
@@ -405,66 +418,59 @@ export function Chat({ vollbild = false, zu }: { vollbild?: boolean; zu?: () => 
       </div>
 
       <form
-        className={`shrink-0 ${vollbild ? "px-2 pb-4 pt-2" : "border-t border-zinc-200 p-3"}`}
+        className={`relative shrink-0 ${vollbild ? "px-4 pb-6" : "px-3 pb-3"}`}
         onSubmit={(e) => {
           e.preventDefault();
           fragen(eingabe);
         }}
       >
         <div className={breite}>
-          {bezug && (
-            <div className="mb-2 flex items-center gap-2 text-[12px]">
-              <button
-                type="button"
-                onClick={() => setMitBezug((v) => !v)}
-                title={mitBezug ? "Bezug weglassen" : "Bezug zur offenen Seite herstellen"}
-                className={`inline-flex max-w-full items-center gap-1.5 truncate rounded-md border px-2 py-0.5 ${mitBezug ? "border-violet-200 bg-violet-50 text-violet-800" : "border-zinc-200 text-zinc-400 line-through"}`}
-              >
-                <span className="text-[10px] uppercase tracking-wide opacity-70">{bezug.art === "feier" ? "Feier" : "Ticket"}</span>
-                <span className="truncate">{bezug.titel}</span>
-              </button>
-            </div>
-          )}
-          <div className="rounded-xl bg-gradient-to-r from-violet-500/50 via-sky-500/40 to-violet-500/50 p-px">
-            <div className="flex items-end gap-2 rounded-[11px] bg-zinc-50 p-1.5">
-              <textarea
-                ref={feld}
-                value={eingabe}
-                onChange={(e) => setEingabe(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    fragen(eingabe);
-                  }
-                }}
-                rows={vollbild ? 3 : 2}
-                maxLength={4000}
-                placeholder="Frag etwas oder gib einen Auftrag …"
-                className="min-h-10 flex-1 resize-none bg-transparent px-1.5 py-1 text-[13.5px] text-zinc-900 outline-none placeholder:text-zinc-400"
-              />
+          <div data-aktiv={laeuft ? "1" : "0"} className="ki-rand rounded-xl bg-[#131417]">
+            {bezug && (
+              <div className="px-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setMitBezug((v) => !v)}
+                  title={mitBezug ? "Bezug weglassen" : "Bezug herstellen"}
+                  className={`inline-flex max-w-full items-center gap-1.5 truncate rounded px-1.5 py-0.5 text-[12px] transition-colors ${mitBezug ? "bg-white/[0.06] text-zinc-700" : "text-zinc-400 line-through"}`}
+                >
+                  <span className="text-zinc-400">{bezug.art === "feier" ? "Feier" : "Ticket"}</span>
+                  <span className="truncate">{bezug.titel}</span>
+                </button>
+              </div>
+            )}
+            <textarea
+              ref={feld}
+              value={eingabe}
+              onChange={(e) => setEingabe(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  fragen(eingabe);
+                }
+              }}
+              rows={vollbild ? 3 : 2}
+              maxLength={4000}
+              placeholder={bezug && mitBezug ? "Frag zu dieser Seite oder gib einen Auftrag …" : "Frag etwas oder gib einen Auftrag …"}
+              className="block w-full resize-none bg-transparent px-3 pt-2.5 text-[13.5px] text-zinc-900 outline-none placeholder:text-zinc-400"
+            />
+            <div className="flex items-center gap-2 px-2.5 pb-2">
+              <span className="text-[11.5px] text-zinc-400">Enter senden · Shift+Enter neue Zeile</span>
+              {vollbild && zeilen.length > 0 && (
+                <button type="button" onClick={neu} className="ml-auto rounded px-1.5 py-0.5 text-[11.5px] text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-900">
+                  Neues Gespräch
+                </button>
+              )}
               <button
                 type="submit"
                 disabled={laeuft || !eingabe.trim()}
-                className="h-8 shrink-0 rounded-lg bg-gradient-to-r from-violet-400 to-sky-400 px-3 text-[13px] font-semibold text-white hover:brightness-110 disabled:opacity-40"
+                aria-label="Senden"
+                className={`${vollbild && zeilen.length > 0 ? "" : "ml-auto"} flex h-8 w-8 items-center justify-center rounded-full bg-[linear-gradient(135deg,#4f8cff,#9b72ff_55%,#e86bb4)] text-white shadow-[0_0_20px_-4px_rgba(155,114,255,.7)] transition hover:brightness-110 disabled:opacity-30 disabled:shadow-none`}
               >
-                Senden
+                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg>
               </button>
             </div>
           </div>
-          {vollbild && zeilen.length > 0 && (
-            <div className="mt-2 flex justify-end">
-              <button
-                type="button"
-                onClick={() => {
-                  setVerlauf([]);
-                  setZeilen([]);
-                }}
-                className="rounded-md px-2 py-1 text-[12px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
-              >
-                Neues Gespräch
-              </button>
-            </div>
-          )}
         </div>
       </form>
     </div>
@@ -474,8 +480,61 @@ export function Chat({ vollbild = false, zu }: { vollbild?: boolean; zu?: () => 
 export function Assistent({ offen, zu }: { offen: boolean; zu: () => void }) {
   if (!offen) return null;
   return (
-    <aside className="fixed inset-y-0 right-0 z-40 w-full border-l border-zinc-200 bg-white shadow-[-24px_0_48px_-24px_rgba(139,92,246,0.25)] sm:w-[420px] print:hidden">
+    <aside className="fixed inset-0 z-40 bg-[var(--crm-panel)] sm:inset-auto sm:bottom-2 sm:right-2 sm:top-2 sm:w-[420px] sm:rounded-[10px] sm:border sm:border-white/[0.08] sm:shadow-[0_8px_40px_rgba(0,0,0,0.5),0_0_80px_-20px_rgba(155,114,255,0.35)] ki-auf print:hidden">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,#4f8cff,#9b72ff,#e86bb4,transparent)] opacity-70" aria-hidden />
       <Chat zu={zu} />
     </aside>
+  );
+}
+
+/** Eingabezeile mit KI-Leuchtrand für andere Seiten: schickt die Frage an die Assistent-Seite. */
+export function KiZeile({ vorschlaege = [] }: { vorschlaege?: string[] }) {
+  const router = useRouter();
+  const [text, setText] = useState("");
+  const los = (f: string) => {
+    const q = f.trim();
+    if (!q) return;
+    sessionStorage.setItem("ww-frage-start", q);
+    router.push("/admin/assistent");
+  };
+  return (
+    <div className="ki-auf">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          los(text);
+        }}
+        className="ki-rand flex items-center gap-3 rounded-xl bg-[#131417] py-2 pl-4 pr-2"
+      >
+        <Funke className="h-5 w-5 shrink-0" />
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Frag die KI oder gib ihr einen Auftrag …"
+          className="min-w-0 flex-1 bg-transparent text-[14px] text-zinc-900 outline-none placeholder:text-zinc-400"
+        />
+        <button
+          type="submit"
+          aria-label="Fragen"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#4f8cff,#9b72ff_55%,#e86bb4)] text-white shadow-[0_0_20px_-4px_rgba(155,114,255,.7)] hover:brightness-110"
+        >
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg>
+        </button>
+      </form>
+      {vorschlaege.length > 0 && (
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {vorschlaege.map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => los(v)}
+              className="rounded-full border border-white/[0.07] px-3 py-1 text-[12px] text-zinc-500 hover:border-[#9b72ff]/50 hover:bg-[#9b72ff]/10 hover:text-zinc-900"
+            >
+              {v}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
