@@ -48,14 +48,14 @@ export function EintragLoeschen({
         type="button"
         onClick={() => setOffen(true)}
         aria-label={`Eintrag von ${name} am ${datum} löschen`}
-        className="px-1 text-lg leading-none text-waldgruen/25 transition-colors hover:text-tonwarm-dark"
+        className="px-1 text-lg leading-none text-zinc-400 transition-colors hover:text-tonwarm-dark"
       >
         ×
       </button>
 
       {offen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-waldgruen/45 px-5"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-5"
           onClick={() => setOffen(false)}
         >
           <div
@@ -64,31 +64,31 @@ export function EintragLoeschen({
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-sm rounded-3xl bg-stone-soft p-6 text-left"
           >
-            <h2 className="font-display text-2xl leading-tight text-waldgruen">
+            <h2 className="text-2xl leading-tight text-zinc-900">
               Zeit löschen?
             </h2>
-            <p className="mt-2 text-sm text-waldgruen/60">
+            <p className="mt-2 text-sm text-zinc-600">
               Die Buchung verschwindet aus der Auswertung und dem CSV-Export.
             </p>
 
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between gap-4">
-                <dt className="text-waldgruen/50">Wer</dt>
-                <dd className="font-medium text-waldgruen">{name}</dd>
+                <dt className="text-zinc-500">Wer</dt>
+                <dd className="font-medium text-zinc-900">{name}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-waldgruen/50">Tag</dt>
-                <dd className="tabular-nums text-waldgruen">{datum}</dd>
+                <dt className="text-zinc-500">Tag</dt>
+                <dd className="tabular-nums text-zinc-900">{datum}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-waldgruen/50">Zeit</dt>
-                <dd className="tabular-nums text-waldgruen">
+                <dt className="text-zinc-500">Zeit</dt>
+                <dd className="tabular-nums text-zinc-900">
                   {von}–{bis}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 border-t border-waldgruen/10 pt-2">
-                <dt className="text-waldgruen/50">Entfällt</dt>
-                <dd className="font-medium tabular-nums text-waldgruen">{stunden} Std.</dd>
+              <div className="flex justify-between gap-4 border-t border-zinc-200 pt-2">
+                <dt className="text-zinc-500">Entfällt</dt>
+                <dd className="font-medium tabular-nums text-zinc-900">{stunden} Std.</dd>
               </div>
             </dl>
 
@@ -103,14 +103,14 @@ export function EintragLoeschen({
               <button
                 type="button"
                 onClick={() => setOffen(false)}
-                className="flex-1 rounded-full border border-waldgruen/25 px-5 py-3 text-sm font-medium text-waldgruen/70 transition-colors hover:border-waldgruen hover:text-waldgruen"
+                className="flex-1 rounded-full border border-zinc-300 px-5 py-3 text-sm font-medium text-zinc-600 transition-colors hover:border-waldgruen hover:text-zinc-900"
               >
                 Abbrechen
               </button>
               <button
                 type="submit"
                 disabled={pending}
-                className="flex-1 rounded-full bg-tonwarm-dark px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-tonwarm disabled:opacity-60"
+                className="flex-1 rounded-md bg-rose-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-400 disabled:opacity-60"
               >
                 {pending ? "Moment …" : "Löschen"}
               </button>

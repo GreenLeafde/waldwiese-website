@@ -28,15 +28,15 @@ export default async function VerlaufPage() {
     <div className="space-y-8">
       <div>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-display font-normal text-waldgruen">Verlauf</h1>
+          <h1 className="text-lg font-semibold text-zinc-900">Verlauf</h1>
           <Link
             href="/admin/aufgaben"
-            className="text-sm text-waldgruen/50 underline underline-offset-2 hover:text-waldgruen"
+            className="text-sm text-zinc-500 underline underline-offset-2 hover:text-zinc-900"
           >
             zu den Aufgaben
           </Link>
         </div>
-        <p className="mt-2 max-w-2xl text-waldgruen/55">
+        <p className="mt-0.5 max-w-2xl text-[13px] text-zinc-500">
           Was in den letzten {TAGE} Tagen erledigt wurde — von wem, wann, und mit welchem
           Nachweis. Und was liegen geblieben ist.
         </p>
@@ -56,8 +56,8 @@ async function VerlaufListe({ von, bis }: { von: string; bis: string }) {
 
   if (schichten.length === 0) {
     return (
-      <div className="rounded-2xl bg-white px-6 py-10 text-center ring-1 ring-waldgruen/10">
-        <p className="text-waldgruen/55">
+      <div className="rounded-lg bg-white px-6 py-10 text-center ring-1 ring-zinc-200">
+        <p className="text-zinc-500">
           Noch nichts zu sehen. Sobald Aufgaben hinterlegt sind und das Team sie abhakt,
           steht hier der Rückblick.
         </p>
@@ -75,11 +75,11 @@ async function VerlaufListe({ von, bis }: { von: string; bis: string }) {
         return (
           <section
             key={`${s.datum}-${s.schicht}`}
-            className="overflow-hidden rounded-2xl bg-white ring-1 ring-waldgruen/10"
+            className="overflow-hidden rounded-lg bg-white ring-1 ring-zinc-200"
           >
-            <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-waldgruen/8 px-5 py-3">
+            <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200 px-5 py-3">
               <div>
-                <h2 className="font-display text-lg text-waldgruen">{datumLang(s.datum)}</h2>
+                <h2 className="text-lg text-zinc-900">{datumLang(s.datum)}</h2>
                 <p className="text-xs uppercase tracking-wide text-tonwarm-dark">
                   {z.label} · {z.von}–{z.bis} Uhr
                 </p>
@@ -113,14 +113,14 @@ async function VerlaufListe({ von, bis }: { von: string; bis: string }) {
                       <path d="M2 6.4 4.6 9 10 3" />
                     </svg>
                   </span>
-                  <span className="min-w-[8rem] flex-1 text-sm text-waldgruen">{e.titel}</span>
+                  <span className="min-w-[8rem] flex-1 text-sm text-zinc-900">{e.titel}</span>
 
                   {e.nachweisUrl && (
                     <a
                       href={e.nachweisUrl}
                       target="_blank"
                       rel="noopener"
-                      className="shrink-0 overflow-hidden rounded-lg ring-1 ring-waldgruen/15 transition-opacity hover:opacity-80"
+                      className="shrink-0 overflow-hidden rounded-lg ring-1 ring-zinc-200 transition-opacity hover:opacity-80"
                       title={`${NACHWEIS_LABEL[e.nachweis]} ansehen`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -133,7 +133,7 @@ async function VerlaufListe({ von, bis }: { von: string; bis: string }) {
                     </a>
                   )}
 
-                  <span className="shrink-0 text-xs tabular-nums text-waldgruen/45">
+                  <span className="shrink-0 text-xs tabular-nums text-zinc-500">
                     {e.von ?? "unbekannt"} · {e.um}
                   </span>
                 </li>
@@ -145,7 +145,7 @@ async function VerlaufListe({ von, bis }: { von: string; bis: string }) {
                   className="flex items-center gap-3 bg-tonwarm/6 px-5 py-3"
                 >
                   <span className="h-5 w-5 shrink-0 rounded border border-tonwarm/40" />
-                  <span className="flex-1 text-sm text-waldgruen/60">{titel}</span>
+                  <span className="flex-1 text-sm text-zinc-600">{titel}</span>
                   <span className="shrink-0 text-xs text-tonwarm-dark">offen geblieben</span>
                 </li>
               ))}

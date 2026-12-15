@@ -22,7 +22,7 @@ const STATUS_LABEL: Record<ContactStatus, string> = {
   unsubscribed: "Abgemeldet",
 };
 const STATUS_CLS: Record<ContactStatus, string> = {
-  subscribed: "bg-waldgruen/10 text-waldgruen",
+  subscribed: "bg-zinc-100 text-zinc-900",
   pending: "bg-tonwarm/10 text-tonwarm-dark",
   unsubscribed: "bg-stone-200 text-stone-600",
 };
@@ -76,7 +76,7 @@ export function ContactsManager({ contacts }: { contacts: Contact[] }) {
 
   return (
     <section>
-      <h2 className="text-sm tracking-[0.18em] uppercase text-waldgruen/45 font-medium">
+      <h2 className="text-sm tracking-[0.18em] uppercase text-zinc-500 font-medium">
         Kontakte ({contacts.length})
       </h2>
 
@@ -90,18 +90,18 @@ export function ContactsManager({ contacts }: { contacts: Contact[] }) {
           name="email"
           required
           placeholder="email@beispiel.de"
-          className="flex-1 rounded-xl border border-waldgruen/20 bg-white px-4 py-2.5 text-waldgruen outline-none transition focus:border-tonwarm focus:ring-2 focus:ring-tonwarm/20"
+          className="flex-1 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-zinc-900 outline-none transition focus:border-tonwarm focus:ring-2 focus:ring-tonwarm/20"
         />
         <input
           type="text"
           name="name"
           placeholder="Name (optional)"
-          className="flex-1 rounded-xl border border-waldgruen/20 bg-white px-4 py-2.5 text-waldgruen outline-none transition focus:border-tonwarm focus:ring-2 focus:ring-tonwarm/20"
+          className="flex-1 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-zinc-900 outline-none transition focus:border-tonwarm focus:ring-2 focus:ring-tonwarm/20"
         />
         <button
           type="submit"
           disabled={adding}
-          className="rounded-full bg-tonwarm hover:bg-tonwarm-dark text-white px-6 py-2.5 font-medium transition-colors disabled:opacity-60 whitespace-nowrap"
+          className="rounded-md bg-waldgruen hover:bg-waldgruen-dark text-white px-4 py-2 font-medium transition-colors disabled:opacity-60 whitespace-nowrap"
         >
           {adding ? "…" : "Hinzufügen"}
         </button>
@@ -109,7 +109,7 @@ export function ContactsManager({ contacts }: { contacts: Contact[] }) {
       {addState.status !== "idle" && (
         <p
           className={`mt-2 text-sm ${
-            addState.status === "ok" ? "text-waldgruen/70" : "text-tonwarm-dark"
+            addState.status === "ok" ? "text-zinc-600" : "text-tonwarm-dark"
           }`}
         >
           {addState.message}
@@ -119,12 +119,12 @@ export function ContactsManager({ contacts }: { contacts: Contact[] }) {
       {/* Massen-Import per Excel/CSV */}
       <form
         action={importAction}
-        className="mt-4 rounded-2xl border border-dashed border-waldgruen/25 bg-mehlcreme/30 px-5 py-4 max-w-2xl"
+        className="mt-4 rounded-lg border border-dashed border-zinc-300 bg-mehlcreme/30 px-5 py-4 max-w-2xl"
       >
-        <p className="text-sm font-medium text-waldgruen">
+        <p className="text-sm font-medium text-zinc-900">
           Mehrere auf einmal: Excel oder CSV hochladen
         </p>
-        <p className="mt-1 text-xs text-waldgruen/50 leading-relaxed">
+        <p className="mt-1 text-xs text-zinc-500 leading-relaxed">
           Eine Spalte mit E-Mail-Adressen genügt (Name optional). Hat die Datei
           eine „Newsletter"-Spalte (Ja/Nein), kommen alle rein — „Ja" als{" "}
           <strong className="font-medium">angemeldet</strong>, „Nein" als{" "}
@@ -137,12 +137,12 @@ export function ContactsManager({ contacts }: { contacts: Contact[] }) {
             name="file"
             required
             accept=".xlsx,.xls,.csv"
-            className="flex-1 text-sm text-waldgruen file:mr-3 file:rounded-full file:border-0 file:bg-waldgruen file:px-4 file:py-2 file:text-mehlcreme file:text-sm file:font-medium hover:file:bg-waldgruen-dark file:cursor-pointer"
+            className="flex-1 text-sm text-zinc-900 file:mr-3 file:rounded-full file:border-0 file:bg-waldgruen file:px-4 file:py-2 file:text-mehlcreme file:text-sm file:font-medium hover:file:bg-waldgruen-dark file:cursor-pointer"
           />
           <button
             type="submit"
             disabled={importing}
-            className="rounded-full bg-tonwarm hover:bg-tonwarm-dark text-white px-6 py-2.5 font-medium transition-colors disabled:opacity-60 whitespace-nowrap"
+            className="rounded-md bg-waldgruen hover:bg-waldgruen-dark text-white px-4 py-2 font-medium transition-colors disabled:opacity-60 whitespace-nowrap"
           >
             {importing ? "Importiere …" : "Importieren"}
           </button>
@@ -151,7 +151,7 @@ export function ContactsManager({ contacts }: { contacts: Contact[] }) {
           <p
             className={`mt-2 text-sm ${
               importState.status === "ok"
-                ? "text-waldgruen/80"
+                ? "text-zinc-700"
                 : "text-tonwarm-dark"
             }`}
           >
@@ -174,11 +174,11 @@ export function ContactsManager({ contacts }: { contacts: Contact[] }) {
                   className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${
                     active
                       ? "bg-waldgruen text-mehlcreme"
-                      : "bg-white text-waldgruen/70 ring-1 ring-waldgruen/15 hover:text-tonwarm"
+                      : "bg-white text-zinc-600 ring-1 ring-zinc-200 hover:text-tonwarm"
                   }`}
                 >
                   {f.label}{" "}
-                  <span className={active ? "text-mehlcreme/70" : "text-waldgruen/40"}>
+                  <span className={active ? "text-mehlcreme/70" : "text-zinc-500"}>
                     {f.count}
                   </span>
                 </button>
@@ -192,10 +192,10 @@ export function ContactsManager({ contacts }: { contacts: Contact[] }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Suchen — E-Mail oder Name …"
-                className="w-full rounded-full border border-waldgruen/20 bg-white px-5 py-2.5 text-sm text-waldgruen placeholder-waldgruen/35 outline-none transition focus:border-tonwarm focus:ring-2 focus:ring-tonwarm/20"
+                className="w-full rounded-full border border-zinc-300 bg-white px-5 py-2.5 text-sm text-zinc-900 placeholder-waldgruen/35 outline-none transition focus:border-tonwarm focus:ring-2 focus:ring-tonwarm/20"
               />
             </div>
-            <span className="text-xs text-waldgruen/45 whitespace-nowrap">
+            <span className="text-xs text-zinc-500 whitespace-nowrap">
               {filtered.length} von {contacts.length}
             </span>
           </div>
@@ -203,14 +203,14 @@ export function ContactsManager({ contacts }: { contacts: Contact[] }) {
       )}
 
       {/* Liste */}
-      <div className="mt-3 overflow-hidden rounded-2xl ring-1 ring-waldgruen/10 bg-white">
+      <div className="mt-3 overflow-hidden rounded-lg ring-1 ring-zinc-200 bg-white">
         {contacts.length === 0 ? (
-          <p className="px-5 py-8 text-center text-waldgruen/50 text-sm">
+          <p className="px-5 py-8 text-center text-zinc-500 text-sm">
             Noch keine Kontakte. Füge oben welche hinzu — oder sie kommen über
             die Newsletter-Anmeldung im Frühstücks-Sommelier rein.
           </p>
         ) : filtered.length === 0 ? (
-          <p className="px-5 py-8 text-center text-waldgruen/50 text-sm">
+          <p className="px-5 py-8 text-center text-zinc-500 text-sm">
             {query.trim()
               ? `Keine Treffer für „${query.trim()}".`
               : "Keine Kontakte mit diesem Status."}
@@ -218,7 +218,7 @@ export function ContactsManager({ contacts }: { contacts: Contact[] }) {
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-waldgruen/10 text-left text-waldgruen/45">
+              <tr className="border-b border-zinc-200 text-left text-zinc-500">
                 <th className="px-4 py-3 font-medium">E-Mail</th>
                 <th className="px-4 py-3 font-medium">Name</th>
                 <th className="px-4 py-3 font-medium">Status</th>
@@ -243,7 +243,7 @@ export function ContactsManager({ contacts }: { contacts: Contact[] }) {
         )}
       </div>
       {filtered.length > CAP && (
-        <p className="mt-2 text-xs text-waldgruen/45">
+        <p className="mt-2 text-xs text-zinc-500">
           Zeige die ersten {CAP} von {filtered.length} — verfeinere die Suche, um
           mehr einzugrenzen.
         </p>
@@ -268,8 +268,8 @@ function ContactRow({
   const [name, setName] = useState(contact.name ?? "");
 
   return (
-    <tr className="border-b border-waldgruen/5 last:border-0">
-      <td className="px-4 py-3 text-waldgruen break-all">{contact.email}</td>
+    <tr className="border-b border-zinc-200 last:border-0">
+      <td className="px-4 py-3 text-zinc-900 break-all">{contact.email}</td>
       <td className="px-4 py-3">
         <input
           value={name}
@@ -281,7 +281,7 @@ function ContactRow({
             if (e.key === "Enter") (e.target as HTMLInputElement).blur();
           }}
           placeholder="—"
-          className="w-full max-w-[12rem] rounded-md border border-transparent hover:border-waldgruen/15 focus:border-tonwarm bg-transparent px-2 py-1 text-waldgruen outline-none"
+          className="w-full max-w-[12rem] rounded-md border border-transparent hover:border-zinc-200 focus:border-tonwarm bg-transparent px-2 py-1 text-zinc-900 outline-none"
         />
       </td>
       <td className="px-4 py-3">
@@ -298,7 +298,7 @@ function ContactRow({
               type="button"
               disabled={busy}
               onClick={() => onStatus("subscribed")}
-              className="text-waldgruen hover:text-tonwarm transition-colors disabled:opacity-50"
+              className="text-zinc-900 hover:text-tonwarm transition-colors disabled:opacity-50"
             >
               Anmelden
             </button>

@@ -23,7 +23,7 @@ export default async function AkquisePage() {
   if (!(await dbReachable())) {
     return (
       <div>
-        <h1 className="text-3xl font-display font-normal text-waldgruen">Akquise</h1>
+        <h1 className="text-lg font-semibold text-zinc-900">Akquise</h1>
         <div className="mt-6">
           <DbNotice />
         </div>

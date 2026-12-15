@@ -19,7 +19,7 @@ export default async function NewsletterAdminPage() {
   if (!(await dbReachable())) {
     return (
       <div>
-        <h1 className="text-3xl font-display font-normal text-waldgruen">
+        <h1 className="text-lg font-semibold text-zinc-900">
           Newsletter
         </h1>
         <div className="mt-6">
@@ -39,10 +39,10 @@ export default async function NewsletterAdminPage() {
   return (
     <div className="space-y-14">
       <div>
-        <h1 className="text-3xl font-display font-normal text-waldgruen">
+        <h1 className="text-lg font-semibold text-zinc-900">
           Newsletter
         </h1>
-        <p className="mt-2 text-waldgruen/55">
+        <p className="mt-0.5 max-w-2xl text-[13px] text-zinc-500">
           {counts.subscribed} angemeldet · {counts.pending} ausstehend ·{" "}
           {counts.unsubscribed} abgemeldet
         </p>

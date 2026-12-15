@@ -10,7 +10,7 @@ import {
 const INITIAL: ZeitState = { status: "idle", message: "" };
 
 const FELD =
-  "w-full rounded-xl border border-waldgruen/15 bg-white px-3.5 py-2 text-sm normal-case tracking-normal tabular-nums text-waldgruen outline-none focus:border-tonwarm";
+  "w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm normal-case tracking-normal tabular-nums text-zinc-900 outline-none focus:border-tonwarm";
 
 function Dialog({
   titel,
@@ -31,7 +31,7 @@ function Dialog({
 }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-waldgruen/45 px-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-5"
       onClick={schliessen}
     >
       <div
@@ -40,8 +40,8 @@ function Dialog({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-sm whitespace-normal rounded-3xl bg-stone-soft p-6 text-left"
       >
-        <h2 className="font-display text-2xl leading-tight text-waldgruen">{titel}</h2>
-        <p className="mt-2 text-sm text-waldgruen/60">{text}</p>
+        <h2 className="text-2xl leading-tight text-zinc-900">{titel}</h2>
+        <p className="mt-2 text-sm text-zinc-600">{text}</p>
         <form action={action} className="mt-4 space-y-3">
           {children}
           {state.status === "error" && (
@@ -53,14 +53,14 @@ function Dialog({
             <button
               type="button"
               onClick={schliessen}
-              className="flex-1 rounded-full border border-waldgruen/25 px-5 py-3 text-sm font-medium text-waldgruen/70 transition-colors hover:border-waldgruen hover:text-waldgruen"
+              className="flex-1 rounded-full border border-zinc-300 px-5 py-3 text-sm font-medium text-zinc-600 transition-colors hover:border-waldgruen hover:text-zinc-900"
             >
               Abbrechen
             </button>
             <button
               type="submit"
               disabled={pending}
-              className="flex-1 rounded-full bg-tonwarm px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-tonwarm-dark disabled:opacity-60"
+              className="flex-1 rounded-md bg-waldgruen px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-waldgruen-dark disabled:opacity-60"
             >
               {pending ? "Moment …" : "Speichern"}
             </button>
@@ -73,7 +73,7 @@ function Dialog({
 
 function Feld({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="block space-y-1 text-xs uppercase tracking-[0.12em] text-waldgruen/45">
+    <label className="block space-y-1 text-xs uppercase tracking-[0.12em] text-zinc-500">
       <span>{label}</span>
       {children}
     </label>
@@ -106,7 +106,7 @@ export function EintragBearbeiten({
       <button
         type="button"
         onClick={() => setOffen(true)}
-        className="mr-2 text-xs font-medium text-waldgruen/50 underline-offset-2 transition-colors hover:text-waldgruen hover:underline"
+        className="mr-2 text-xs font-medium text-zinc-500 underline-offset-2 transition-colors hover:text-zinc-900 hover:underline"
       >
         Bearbeiten
       </button>

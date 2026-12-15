@@ -11,9 +11,9 @@ import type { Mitarbeiter } from "@/lib/stempel";
 const INITIAL: StammState = { status: "idle", message: "" };
 
 const feld =
-  "w-full rounded-xl border border-waldgruen/15 bg-white px-3.5 py-2.5 text-sm " +
-  "text-waldgruen placeholder:text-waldgruen/35 outline-none focus:border-tonwarm";
-const label = "block text-xs uppercase tracking-[0.12em] text-waldgruen/45 mb-1";
+  "w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm " +
+  "text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-tonwarm";
+const label = "block text-xs uppercase tracking-[0.12em] text-zinc-500 mb-1";
 
 export function MitarbeiterListe({
   mitarbeiter,
@@ -29,8 +29,8 @@ export function MitarbeiterListe({
 
   return (
     <div className="space-y-8">
-      <section className="max-w-xl rounded-2xl bg-white p-6 ring-1 ring-waldgruen/10">
-        <h2 className="mb-4 text-sm font-medium uppercase tracking-[0.18em] text-waldgruen/45">
+      <section className="max-w-xl rounded-lg bg-white p-6 ring-1 ring-zinc-200">
+        <h2 className="mb-4 text-[13px] font-semibold text-zinc-900">
           {bearbeite ? `${bearbeite.name} bearbeiten` : "Person hinzufügen"}
         </h2>
         <Formular
@@ -42,16 +42,16 @@ export function MitarbeiterListe({
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium uppercase tracking-[0.18em] text-waldgruen/45">
+        <h2 className="text-[13px] font-semibold text-zinc-900">
           Im Team ({mitarbeiter.length})
         </h2>
 
         {mitarbeiter.length === 0 ? (
-          <div className="rounded-2xl bg-white px-6 py-10 text-center ring-1 ring-waldgruen/10">
-            <p className="text-waldgruen/55">Noch niemand angelegt.</p>
+          <div className="rounded-lg bg-white px-6 py-10 text-center ring-1 ring-zinc-200">
+            <p className="text-zinc-500">Noch niemand angelegt.</p>
           </div>
         ) : (
-          <ul className="divide-y divide-waldgruen/8 overflow-hidden rounded-2xl bg-white ring-1 ring-waldgruen/10">
+          <ul className="divide-y divide-waldgruen/8 overflow-hidden rounded-lg bg-white ring-1 ring-zinc-200">
             {mitarbeiter.map((m) => {
               const drin = imDienst.includes(m.name);
               return (
@@ -64,8 +64,8 @@ export function MitarbeiterListe({
                     {m.name.charAt(0).toUpperCase()}
                   </span>
                   <span className="min-w-[9rem] flex-1">
-                    <span className="block font-medium text-waldgruen">{m.name}</span>
-                    <span className="block text-xs tabular-nums text-waldgruen/45">
+                    <span className="block font-medium text-zinc-900">{m.name}</span>
+                    <span className="block text-xs tabular-nums text-zinc-500">
                       Nr. {m.nr} · Lohnart {m.lohnart}
                     </span>
                   </span>
@@ -83,14 +83,14 @@ export function MitarbeiterListe({
                         setBearbeite(m);
                         window.scrollTo({ top: 0, behavior: "smooth" });
                       }}
-                      className="text-waldgruen/55 transition-colors hover:text-waldgruen"
+                      className="text-zinc-500 transition-colors hover:text-zinc-900"
                     >
                       Bearbeiten
                     </button>
                     <button
                       type="button"
                       onClick={() => setEntfernen(m)}
-                      className="text-waldgruen/40 transition-colors hover:text-tonwarm-dark"
+                      className="text-zinc-500 transition-colors hover:text-tonwarm-dark"
                     >
                       Entfernen
                     </button>
@@ -101,7 +101,7 @@ export function MitarbeiterListe({
           </ul>
         )}
 
-        <p className="max-w-xl text-xs text-waldgruen/45">
+        <p className="max-w-xl text-xs text-zinc-500">
           Diese Liste ist dieselbe, die die Stempeluhr benutzt — Änderungen sind sofort auch
           dort und in der Schichtansicht zu sehen.
         </p>
@@ -176,7 +176,7 @@ function Formular({
         </div>
       </div>
 
-      <p className="text-xs text-waldgruen/45">
+      <p className="text-xs text-zinc-500">
         Die Nummer steht so im CSV für die Lohnbuchhaltung. Vorgeschlagen ist die nächste
         freie — trag die richtige ein, falls sie abweicht.
       </p>
@@ -185,7 +185,7 @@ function Formular({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-full bg-tonwarm px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-tonwarm-dark disabled:opacity-60"
+          className="rounded-md bg-waldgruen px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-waldgruen-dark disabled:opacity-60"
         >
           {pending ? "Moment …" : person ? "Änderungen speichern" : "Hinzufügen"}
         </button>
@@ -193,7 +193,7 @@ function Formular({
           <button
             type="button"
             onClick={onFertig}
-            className="text-sm text-waldgruen/55 hover:text-waldgruen"
+            className="text-sm text-zinc-500 hover:text-zinc-900"
           >
             Abbrechen
           </button>
@@ -202,7 +202,7 @@ function Formular({
           <span
             role="status"
             className={`text-sm ${
-              state.status === "error" ? "text-tonwarm-dark" : "text-waldgruen/60"
+              state.status === "error" ? "text-tonwarm-dark" : "text-zinc-600"
             }`}
           >
             {state.message}
@@ -236,7 +236,7 @@ function EntfernenDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-waldgruen/45 px-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-5"
       onClick={onSchliessen}
     >
       <div
@@ -245,12 +245,12 @@ function EntfernenDialog({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-sm rounded-3xl bg-stone-soft p-6"
       >
-        <h2 className="font-display text-2xl leading-tight text-waldgruen">
+        <h2 className="text-2xl leading-tight text-zinc-900">
           {person.name} entfernen?
         </h2>
-        <p className="mt-3 text-sm text-waldgruen/65">
+        <p className="mt-3 text-sm text-zinc-600">
           Die Person verschwindet aus der Stempeluhr und der Schichtansicht.{" "}
-          <strong className="font-medium text-waldgruen">
+          <strong className="font-medium text-zinc-900">
             Bereits erfasste Arbeitszeiten bleiben erhalten
           </strong>{" "}
           — sie gehören in die Abrechnung.
@@ -267,14 +267,14 @@ function EntfernenDialog({
           <button
             type="button"
             onClick={onSchliessen}
-            className="flex-1 rounded-full border border-waldgruen/25 px-5 py-3 text-sm font-medium text-waldgruen/70 transition-colors hover:border-waldgruen hover:text-waldgruen"
+            className="flex-1 rounded-full border border-zinc-300 px-5 py-3 text-sm font-medium text-zinc-600 transition-colors hover:border-waldgruen hover:text-zinc-900"
           >
             Abbrechen
           </button>
           <button
             type="submit"
             disabled={pending}
-            className="flex-1 rounded-full bg-tonwarm-dark px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-tonwarm disabled:opacity-60"
+            className="flex-1 rounded-md bg-waldgruen px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-waldgruen-dark disabled:opacity-60"
           >
             {pending ? "Moment …" : "Entfernen"}
           </button>

@@ -29,8 +29,8 @@ export const metadata = {
 function Ueberschrift() {
   return (
     <div>
-      <h1 className="text-3xl font-display font-normal text-waldgruen">Zeiten</h1>
-      <p className="mt-2 max-w-2xl text-waldgruen/55">
+      <h1 className="text-lg font-semibold text-zinc-900">Zeiten</h1>
+      <p className="mt-0.5 max-w-2xl text-[13px] text-zinc-500">
         Die Arbeitszeiten aus der Stempeluhr. Alle Stunden stehen dezimal, 7,50 sind
         also 7 Stunden 30 Minuten.
       </p>
@@ -54,9 +54,9 @@ export default async function ZeitenPage({
     return (
       <div className="space-y-6">
         <Ueberschrift />
-        <div className="rounded-2xl bg-white p-6 ring-1 ring-waldgruen/10">
-          <p className="font-medium text-waldgruen">Noch nicht verbunden</p>
-          <p className="mt-2 text-sm text-waldgruen/60">{stempelProblem()}</p>
+        <div className="rounded-lg bg-white p-6 ring-1 ring-zinc-200">
+          <p className="font-medium text-zinc-900">Noch nicht verbunden</p>
+          <p className="mt-2 text-sm text-zinc-600">{stempelProblem()}</p>
         </div>
       </div>
     );
@@ -96,7 +96,7 @@ export default async function ZeitenPage({
     return (
       <div className="space-y-6">
         <Ueberschrift />
-        <div className="rounded-2xl bg-white p-6 ring-1 ring-waldgruen/10">
+        <div className="rounded-lg bg-white p-6 ring-1 ring-zinc-200">
           <p className="text-tonwarm-dark">{fehler}</p>
         </div>
       </div>
@@ -133,7 +133,7 @@ export default async function ZeitenPage({
         <div>
           <ZeitraumWahl art={art} wert={wert} />
           {art === "abrechnung" && (
-            <p className="mt-2 text-sm tabular-nums text-waldgruen/60">
+            <p className="mt-2 text-sm tabular-nums text-zinc-600">
               {alsAbrechnungsname(wert)}
             </p>
           )}
@@ -142,8 +142,8 @@ export default async function ZeitenPage({
           href={`/admin/zeiten/csv?art=${art}&wert=${wert}`}
           className={`rounded-full px-5 py-2.5 text-sm font-medium transition-colors ${
             leer
-              ? "pointer-events-none bg-waldgruen/10 text-waldgruen/35"
-              : "bg-tonwarm text-white hover:bg-tonwarm-dark"
+              ? "pointer-events-none bg-zinc-100 text-zinc-400"
+              : "bg-waldgruen text-white hover:bg-waldgruen-dark"
           }`}
         >
           CSV herunterladen
@@ -151,7 +151,7 @@ export default async function ZeitenPage({
       </div>
 
       {offen.length > 0 && (
-        <div className="rounded-2xl bg-tonwarm/8 px-5 py-4 text-sm text-tonwarm-dark">
+        <div className="rounded-lg bg-tonwarm/8 px-5 py-4 text-sm text-tonwarm-dark">
           <p className="font-medium">Noch nicht ausgestempelt</p>
           <ul className="mt-2 space-y-1">
             {offen.map((o) => (
@@ -175,10 +175,10 @@ export default async function ZeitenPage({
           {auswertung.summen.map((s) => (
             <div
               key={s.name}
-              className="rounded-full bg-white px-4 py-2 text-sm ring-1 ring-waldgruen/10"
+              className="rounded-full bg-white px-4 py-2 text-sm ring-1 ring-zinc-200"
             >
-              <span className="text-waldgruen/55">{s.name}: </span>
-              <span className="font-medium tabular-nums text-waldgruen">{s.stunden} h</span>
+              <span className="text-zinc-500">{s.name}: </span>
+              <span className="font-medium tabular-nums text-zinc-900">{s.stunden} h</span>
             </div>
           ))}
           <div className="rounded-full bg-waldgruen px-4 py-2 text-sm text-mehlcreme">
@@ -189,19 +189,19 @@ export default async function ZeitenPage({
       )}
 
       {leer ? (
-        <div className="rounded-2xl bg-white px-6 py-10 text-center ring-1 ring-waldgruen/10">
-          <p className="text-waldgruen/55">Keine Einträge für {auswertung.bezeichnung}.</p>
+        <div className="rounded-lg bg-white px-6 py-10 text-center ring-1 ring-zinc-200">
+          <p className="text-zinc-500">Keine Einträge für {auswertung.bezeichnung}.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-waldgruen/10">
+        <div className="overflow-x-auto rounded-lg bg-white ring-1 ring-zinc-200">
           <table className="w-full min-w-[38rem] text-sm">
             <thead>
-              <tr className="border-b border-waldgruen/10 text-left">
+              <tr className="border-b border-zinc-200 text-left">
                 {["Datum", "Name", "Nr.", "Lohnart", "Start", "Ende", "Stunden", ""].map(
                   (h) => (
                     <th
                       key={h}
-                      className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-waldgruen/40"
+                      className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-zinc-500"
                     >
                       {h}
                     </th>
@@ -211,8 +211,8 @@ export default async function ZeitenPage({
             </thead>
             <tbody>
               {auswertung.eintraege.map((e) => (
-                <tr key={e.id} className="border-b border-waldgruen/6 last:border-0">
-                  <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-waldgruen/60">
+                <tr key={e.id} className="border-b border-zinc-200 last:border-0">
+                  <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-zinc-600">
                     {alsDeutschesDatum(e.date)}
                   </td>
                   <td className="px-4 py-2.5">
@@ -222,14 +222,14 @@ export default async function ZeitenPage({
                         className="h-2 w-2 shrink-0 rounded-full"
                         style={{ background: e.color || "#888" }}
                       />
-                      <span className="text-waldgruen">{e.name}</span>
+                      <span className="text-zinc-900">{e.name}</span>
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 tabular-nums text-waldgruen/60">{e.nr}</td>
-                  <td className="px-4 py-2.5 tabular-nums text-waldgruen/60">{e.lohnart}</td>
-                  <td className="px-4 py-2.5 tabular-nums text-waldgruen/60">{e.start}</td>
-                  <td className="px-4 py-2.5 tabular-nums text-waldgruen/60">{e.end}</td>
-                  <td className="px-4 py-2.5 font-medium tabular-nums text-waldgruen">
+                  <td className="px-4 py-2.5 tabular-nums text-zinc-600">{e.nr}</td>
+                  <td className="px-4 py-2.5 tabular-nums text-zinc-600">{e.lohnart}</td>
+                  <td className="px-4 py-2.5 tabular-nums text-zinc-600">{e.start}</td>
+                  <td className="px-4 py-2.5 tabular-nums text-zinc-600">{e.end}</td>
+                  <td className="px-4 py-2.5 font-medium tabular-nums text-zinc-900">
                     {e.stunden}
                   </td>
                   <td className="whitespace-nowrap px-4 py-2.5 text-right">
@@ -266,12 +266,12 @@ export default async function ZeitenPage({
         gesamt={mailStand.gesamt}
       />
 
-      <p className="text-xs text-waldgruen/40">
+      <p className="text-xs text-zinc-500">
         Dieselben Buchungen wie in der bisherigen App (dort aber in Stunden:Minuten) —{" "}
         <Link
           href="https://zeiterfassung-waldwiese.vercel.app"
           target="_blank"
-          className="underline hover:text-waldgruen"
+          className="underline hover:text-zinc-900"
         >
           dort
         </Link>{" "}

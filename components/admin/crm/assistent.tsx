@@ -1,13 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { assistentSchritt } from "@/app/actions/assistent";
 import type { ChatNachricht } from "@/lib/crm-assistent";
 
-type Zeile = { von: "ich" | "ki"; text: string; aenderungen?: string[]; fehler?: boolean };
+type Zeile = { von: "ich" | "ki"; text: string; aenderungen?: string[]; fehler?: boolean; schritte?: string[] };
+type Bezug = { art: "feier" | "ticket"; titel: string; seite: string } | null;
 
+const SPEICHER = "ww-assistent";
+
+/** Welche Feier / welches Ticket gerade offen ist (aus Pfad + Überschrift der Seite). */
+function bezugAus(pfad: string): Bezug {
+  const m = pfad.match(/^\/admin\/(events|anfragen)\/([0-9a-f-]{8,})/);
+  if (!m) return null;
+  const h1 = typeof document !== "undefined" ? document.querySelector("main h1")?.textContent?.trim() : "";
+  const titel = (h1 || (m[1] === "events" ? "diese Feier" : "dieses Ticket")).slice(0, 120);
+  return m[1] === "events"
+    ? { art: "feier", titel, seite: `Feier „${titel}“ (id ${m[2]})` }
+    : { art: "ticket", titel, seite: `Ticket „${titel}“ (id ${m[2]})` };
+}
+
+const VORSCHLAEGE_FEIER = ["Was fehlt bei dieser Feier noch?", "Fass diese Feier kurz zusammen", "Erinner mich 3 Tage vorher an die Personenzahl"];
+const VORSCHLAEGE_TICKET = ["Worum geht es hier, was ist zu tun?", "Schreib mir einen Antwortentwurf", "Wiedervorlage in einer Woche"];
 const VORSCHLAEGE = [
   "Was steht heute und diese Woche an?",
   "Was bleibt gerade liegen?",
@@ -81,19 +96,52 @@ function Text({ text }: { text: string }) {
 
 export function Assistent({ offen, zu }: { offen: boolean; zu: () => void }) {
   const router = useRouter();
+  const pfad = usePathname();
   const [verlauf, setVerlauf] = useState<ChatNachricht[]>([]);
   const [zeilen, setZeilen] = useState<Zeile[]>([]);
   const [eingabe, setEingabe] = useState("");
   const [laeuft, setLaeuft] = useState(false);
+  const [live, setLive] = useState<{ text: string; schritte: string[] }>({ text: "", schritte: [] });
+  const [bezug, setBezug] = useState<Bezug>(null);
+  const [mitBezug, setMitBezug] = useState(true);
   const unten = useRef<HTMLDivElement>(null);
   const feld = useRef<HTMLTextAreaElement>(null);
+  const [bereit, setBereit] = useState(false);
+
+  // Verlauf überlebt Neuladen und Seitenwechsel (nur in diesem Tab).
+  useEffect(() => {
+    try {
+      const roh = sessionStorage.getItem(SPEICHER);
+      if (roh) {
+        const d = JSON.parse(roh) as { verlauf: ChatNachricht[]; zeilen: Zeile[] };
+        setVerlauf(d.verlauf ?? []);
+        setZeilen(d.zeilen ?? []);
+      }
+    } catch {}
+    setBereit(true);
+  }, []);
+  useEffect(() => {
+    if (!bereit) return;
+    try {
+      sessionStorage.setItem(SPEICHER, JSON.stringify({ verlauf, zeilen }));
+    } catch {}
+  }, [verlauf, zeilen, bereit]);
+
+  useEffect(() => {
+    // Überschrift ist erst nach dem Rendern der Seite da.
+    const t = setTimeout(() => {
+      setBezug(bezugAus(pfad));
+      setMitBezug(true);
+    }, 150);
+    return () => clearTimeout(t);
+  }, [pfad, offen]);
 
   useEffect(() => {
     if (offen) feld.current?.focus();
   }, [offen]);
   useEffect(() => {
-    unten.current?.scrollIntoView({ behavior: "smooth" });
-  }, [zeilen, laeuft]);
+    unten.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [zeilen, live]);
 
   async function fragen(frage: string) {
     const f = frage.trim();
@@ -101,20 +149,55 @@ export function Assistent({ offen, zu }: { offen: boolean; zu: () => void }) {
     setEingabe("");
     setZeilen((z) => [...z, { von: "ich", text: f }]);
     setLaeuft(true);
+    setLive({ text: "", schritte: [] });
+    const schritte: string[] = [];
     try {
-      const r = await assistentSchritt(verlauf, f);
-      if (r.fehler) setZeilen((z) => [...z, { von: "ki", text: r.fehler!, fehler: true }]);
-      else {
-        setVerlauf(r.nachrichten);
-        setZeilen((z) => [...z, { von: "ki", text: r.text, aenderungen: r.aenderungen }]);
-        if (r.aenderungen.length) router.refresh();
+      const res = await fetch("/api/admin/assistent", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ verlauf, frage: f, seite: bezug && mitBezug ? bezug.seite : "" }),
+      });
+      if (!res.ok || !res.body) throw new Error(String(res.status));
+      const leser = res.body.getReader();
+      const dec = new TextDecoder();
+      let puffer = "";
+      let fertig = false;
+      for (;;) {
+        const { done, value } = await leser.read();
+        if (done) break;
+        puffer += dec.decode(value, { stream: true });
+        let i;
+        while ((i = puffer.indexOf("\n")) >= 0) {
+          const zeile = puffer.slice(0, i);
+          puffer = puffer.slice(i + 1);
+          if (!zeile.trim()) continue;
+          const e = JSON.parse(zeile);
+          if (e.typ === "text") setLive((l) => ({ ...l, text: l.text + e.delta }));
+          else if (e.typ === "neu") setLive((l) => ({ ...l, text: "" }));
+          else if (e.typ === "werkzeug") {
+            if (!schritte.includes(e.text)) schritte.push(e.text);
+            setLive({ text: "", schritte: [...schritte] });
+          } else if (e.typ === "fehler") {
+            fertig = true;
+            setZeilen((z) => [...z, { von: "ki", text: e.text, fehler: true }]);
+          } else if (e.typ === "fertig") {
+            fertig = true;
+            setVerlauf(e.nachrichten);
+            setZeilen((z) => [...z, { von: "ki", text: e.text, aenderungen: e.aenderungen, schritte: [...schritte] }]);
+            if (e.aenderungen.length) router.refresh();
+          }
+        }
       }
+      if (!fertig) throw new Error("abgebrochen");
     } catch {
       setZeilen((z) => [...z, { von: "ki", text: "Verbindung abgebrochen – bitte noch einmal.", fehler: true }]);
     } finally {
       setLaeuft(false);
+      setLive({ text: "", schritte: [] });
     }
   }
+
+  const vorschlaege = bezug?.art === "feier" ? VORSCHLAEGE_FEIER : bezug?.art === "ticket" ? VORSCHLAEGE_TICKET : VORSCHLAEGE;
 
   if (!offen) return null;
   return (
@@ -147,7 +230,7 @@ export function Assistent({ offen, zu }: { offen: boolean; zu: () => void }) {
           <div>
             <p className="mb-3 text-zinc-500">Frag mich nach Feiern, Tickets, Terminen oder eigenen Events – oder sag mir, was ich anlegen soll. Ich lege Aufgaben, Termine und Notizen an, verschicke aber nichts.</p>
             <div className="flex flex-col gap-1.5">
-              {VORSCHLAEGE.map((v) => (
+              {vorschlaege.map((v) => (
                 <button
                   key={v}
                   type="button"
@@ -169,6 +252,13 @@ export function Assistent({ offen, zu }: { offen: boolean; zu: () => void }) {
               </div>
             ) : (
               <div key={i} className={z.fehler ? "text-rose-700" : ""}>
+                {z.schritte && z.schritte.length > 0 && (
+                  <div className="mb-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11.5px] text-zinc-400">
+                    {z.schritte.map((t, j) => (
+                      <span key={j} className="inline-flex items-center gap-1"><span className="text-emerald-500">✓</span>{t}</span>
+                    ))}
+                  </div>
+                )}
                 <Text text={z.text} />
                 {z.aenderungen && z.aenderungen.length > 0 && (
                   <ul className="mt-2 space-y-1">
@@ -183,8 +273,26 @@ export function Assistent({ offen, zu }: { offen: boolean; zu: () => void }) {
             ),
           )}
           {laeuft && (
-            <div className="flex items-center gap-2 text-[12px] text-zinc-400">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky-500" /> schaut nach …
+            <div>
+              {live.schritte.length > 0 && (
+                <div className="mb-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11.5px] text-zinc-400">
+                  {live.schritte.map((t, j) => (
+                    <span key={j} className="inline-flex items-center gap-1">
+                      {j === live.schritte.length - 1 && !live.text ? <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky-500" /> : <span className="text-emerald-500">✓</span>}
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {live.text ? (
+                <Text text={live.text} />
+              ) : (
+                live.schritte.length === 0 && (
+                  <div className="flex items-center gap-2 text-[12px] text-zinc-400">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky-500" /> denkt nach …
+                  </div>
+                )
+              )}
             </div>
           )}
           <div ref={unten} />
@@ -198,6 +306,19 @@ export function Assistent({ offen, zu }: { offen: boolean; zu: () => void }) {
           fragen(eingabe);
         }}
       >
+        {bezug && (
+          <div className="mb-2 flex items-center gap-2 text-[12px]">
+            <button
+              type="button"
+              onClick={() => setMitBezug((v) => !v)}
+              title={mitBezug ? "Bezug weglassen" : "Bezug zur offenen Seite herstellen"}
+              className={`inline-flex max-w-full items-center gap-1.5 truncate rounded-md border px-2 py-0.5 ${mitBezug ? "border-sky-200 bg-sky-50 text-sky-800" : "border-zinc-200 text-zinc-400 line-through"}`}
+            >
+              <span className="text-[10px] uppercase tracking-wide opacity-70">{bezug.art === "feier" ? "Feier" : "Ticket"}</span>
+              <span className="truncate">{bezug.titel}</span>
+            </button>
+          </div>
+        )}
         <div className="flex items-end gap-2 rounded-lg border border-zinc-200 bg-zinc-50 p-1.5 focus-within:border-zinc-400">
           <textarea
             ref={feld}

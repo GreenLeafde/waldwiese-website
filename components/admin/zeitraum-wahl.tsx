@@ -24,7 +24,7 @@ export function ZeitraumWahl({ art, wert }: { art: Art; wert: string }) {
 
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <div className="flex gap-1 rounded-full bg-waldgruen/8 p-1">
+      <div className="flex gap-1 rounded-full bg-zinc-100 p-1">
         {(["abrechnung", "monat", "tag"] as const).map((a) => (
           <button
             key={a}
@@ -33,7 +33,7 @@ export function ZeitraumWahl({ art, wert }: { art: Art; wert: string }) {
             className={`rounded-full px-4 py-1.5 text-sm transition-colors ${
               art === a
                 ? "bg-waldgruen font-medium text-mehlcreme"
-                : "text-waldgruen/60 hover:text-waldgruen"
+                : "text-zinc-600 hover:text-zinc-900"
             }`}
           >
             {a === "abrechnung" ? "Abrechnung" : a === "monat" ? "Monat" : "Tag"}
@@ -44,7 +44,7 @@ export function ZeitraumWahl({ art, wert }: { art: Art; wert: string }) {
       <div className="space-y-1">
         <label
           htmlFor="zeitraum"
-          className="block text-xs uppercase tracking-[0.12em] text-waldgruen/45"
+          className="block text-xs uppercase tracking-[0.12em] text-zinc-500"
         >
           {art === "abrechnung" ? "Endet im Monat" : art === "monat" ? "Monat" : "Datum"}
         </label>
@@ -53,7 +53,7 @@ export function ZeitraumWahl({ art, wert }: { art: Art; wert: string }) {
           type={art === "tag" ? "date" : "month"}
           value={wert}
           onChange={(e) => e.target.value && gehe(art, e.target.value)}
-          className="rounded-xl border border-waldgruen/15 bg-white px-3.5 py-2 text-sm text-waldgruen outline-none focus:border-tonwarm"
+          className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm text-zinc-900 outline-none focus:border-tonwarm"
         />
       </div>
     </div>

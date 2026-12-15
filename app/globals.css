@@ -498,6 +498,22 @@ html[data-tone="dunkel"] .cat-tabs { color: var(--color-creme); --linie: rgba(24
     /* Hauptknopf: hell auf dunkel, Schrift (text-white) wird automatisch dunkel */
     --color-waldgruen: #ececef;
     --color-waldgruen-dark: #ffffff;
+    /* Alte Markenfarben der frühen Admin-Seiten (Aufgaben, Zeiten, Team, Newsletter …) */
+    --color-mehlcreme: #141416;
+    --color-creme: #141416;
+    --color-morgen: #18181b;
+    --color-morgen-2: #18181b;
+    --color-stone-soft: #18181b;
+    --color-stone-400: #62626c;
+    --color-tanne: #ececef;
+    --color-nacht: #ffffff;
+    --color-ink: #ececef;
+    --color-muted-hell: #a3a3ac;
+    --color-tonwarm: #e39a77;
+    --color-tonwarm-dark: #f0b393;
+    --color-akzent: #e39a77;
+    --color-akzent-hover: #f0b393;
+    --font-display: inherit;
     --color-emerald-50: color-mix(in oklab, var(--color-emerald-500) 11%, #141416);
     --color-emerald-100: color-mix(in oklab, var(--color-emerald-500) 18%, #141416);
     --color-emerald-200: color-mix(in oklab, var(--color-emerald-500) 32%, #141416);
@@ -658,6 +674,21 @@ html[data-tone="dunkel"] .cat-tabs { color: var(--color-creme); --linie: rgba(24
     --color-stone-600: #6b6960;
     --color-waldgruen: #022914;
     --color-waldgruen-dark: #011c0d;
+    --color-mehlcreme: #f3eee3;
+    --color-creme: #f3eee3;
+    --color-morgen: #f7f4ec;
+    --color-morgen-2: #f1f2e6;
+    --color-stone-soft: #f7f6f3;
+    --color-stone-400: #b3b0a7;
+    --color-tanne: #022914;
+    --color-nacht: #011c0d;
+    --color-ink: #12201a;
+    --color-muted-hell: #52635a;
+    --color-tonwarm: #c97c5d;
+    --color-tonwarm-dark: #b56848;
+    --color-akzent: #c97c5d;
+    --color-akzent-hover: #b56848;
+    --font-display: var(--font-jost);
     --color-emerald-50: oklch(97.9% 0.021 166.113);
     --color-emerald-100: oklch(95% 0.052 163.051);
     --color-emerald-200: oklch(90.5% 0.093 164.15);

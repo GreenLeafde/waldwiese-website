@@ -17,17 +17,17 @@ export default async function TeamStammPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-display font-normal text-waldgruen">Team</h1>
-        <p className="mt-2 max-w-2xl text-waldgruen/55">
+        <h1 className="text-lg font-semibold text-zinc-900">Team</h1>
+        <p className="mt-0.5 max-w-2xl text-[13px] text-zinc-500">
           Wer stempeln darf — mit Personalnummer und Lohnart. Dieselbe Liste, die die
           bisherige Stempeluhr benutzt.
         </p>
       </div>
 
       {!stempelKonfiguriert() ? (
-        <div className="rounded-2xl bg-white p-6 ring-1 ring-waldgruen/10">
-          <p className="font-medium text-waldgruen">Noch nicht verbunden</p>
-          <p className="mt-2 text-sm text-waldgruen/60">{stempelProblem()}</p>
+        <div className="rounded-lg bg-white p-6 ring-1 ring-zinc-200">
+          <p className="font-medium text-zinc-900">Noch nicht verbunden</p>
+          <p className="mt-2 text-sm text-zinc-600">{stempelProblem()}</p>
         </div>
       ) : (
         <Inhalt />
@@ -51,7 +51,7 @@ async function Inhalt() {
 
   if (fehler) {
     return (
-      <div className="rounded-2xl bg-white p-6 ring-1 ring-waldgruen/10">
+      <div className="rounded-lg bg-white p-6 ring-1 ring-zinc-200">
         <p className="text-tonwarm-dark">{fehler}</p>
       </div>
     );

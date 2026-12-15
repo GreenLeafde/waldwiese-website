@@ -26,7 +26,7 @@ export function CancelScheduledButton({ newsletterId }: { newsletterId: string }
         <button
           type="submit"
           disabled={pending}
-          className="rounded-full border border-waldgruen/25 px-5 py-2 text-sm font-medium text-waldgruen/70 transition-colors hover:border-waldgruen hover:text-waldgruen disabled:opacity-60 whitespace-nowrap"
+          className="rounded-full border border-zinc-300 px-5 py-2 text-sm font-medium text-zinc-600 transition-colors hover:border-waldgruen hover:text-zinc-900 disabled:opacity-60 whitespace-nowrap"
         >
           {pending ? "Moment …" : "Abbrechen"}
         </button>
@@ -35,7 +35,7 @@ export function CancelScheduledButton({ newsletterId }: { newsletterId: string }
         <p
           role="alert"
           className={`max-w-xs text-right text-xs ${
-            state.status === "ok" ? "text-waldgruen/70" : "text-tonwarm-dark"
+            state.status === "ok" ? "text-zinc-600" : "text-tonwarm-dark"
           }`}
         >
           {state.message}

@@ -324,6 +324,8 @@ Regeln:
 - Du kannst Aufgaben, Termine, Notizen und Wiedervorlagen anlegen. Mach das nur, wenn darum gebeten wird, und sag danach knapp, was du angelegt hast. Relative Angaben ("Dienstag", "in 3 Tagen") rechnest du ab heute in ein Datum um. "Erinner mich" / "für mich" heißt: zuständig = ${wer}.
 - Du verschickst keine Mails und änderst keine Status, Preise oder Kundendaten. Wird das verlangt, sag, wo man es im Admin macht.
 - Verlinke Feiern und Tickets als Markdown-Link mit dem "link"-Feld, z. B. [Weihnachtsfeier Meisl](/admin/events/…).
+- Steht vor der Frage "[Geöffnet: …]", ist das die Seite, die gerade offen ist. "diese Feier", "das Ticket", "hier" meint genau diese – schau sie dir mit dem Werkzeug an.
+- Wird ein Antwortentwurf für eine Mail gewünscht: schreib ihn direkt im Chat (Sie-Form, herzlich und knapp, Gruß "Ihr Team von Wald & Wiese"), nur mit Fakten aus den Daten. Verschicken macht das Team selbst im Ticket.
 - Formatierung sparsam: kurze Absätze, Aufzählungen mit "- ", **fett** nur für das Wichtigste. Keine Tabellen, keine Überschriften.`;
 }
 
@@ -333,13 +335,42 @@ export type AssistentAntwort = { nachrichten: ChatNachricht[]; text: string; aen
  * Ein Schritt im Chat. `verlauf` ist der bisherige Verlauf inkl. aller Blöcke
  * (Denk- und Werkzeug-Blöcke werden unverändert zurückgegeben).
  */
-export async function assistentFragen(verlauf: ChatNachricht[], wer: string): Promise<AssistentAntwort> {
+/** Was der Assistent gerade tut – für die Anzeige im Chat. */
+export type AssistentEreignis =
+  | { typ: "werkzeug"; name: string; text: string }
+  | { typ: "text"; delta: string }
+  | { typ: "neu" };
+
+export const WERKZEUG_TEXT: Record<string, string> = {
+  ueberblick: "schaut auf den Tag",
+  feiern_suchen: "sucht in den Feiern",
+  feier_details: "öffnet die Feier",
+  tickets_suchen: "sucht in den Tickets",
+  ticket_details: "liest das Ticket",
+  eigene_events: "schaut in die eigenen Events",
+  aufgabe_anlegen: "legt eine Aufgabe an",
+  termin_anlegen: "trägt einen Termin ein",
+  notiz_zur_feier: "schreibt eine Notiz",
+  wiedervorlage_setzen: "setzt die Wiedervorlage",
+};
+
+/**
+ * Ein Schritt im Chat. `verlauf` ist der bisherige Verlauf inkl. aller Blöcke
+ * (Denk- und Werkzeug-Blöcke werden unverändert zurückgegeben). `melde`
+ * bekommt Zwischenstände (Werkzeug, Text-Stücke) für die Live-Anzeige.
+ */
+export async function assistentFragen(
+  verlauf: ChatNachricht[],
+  wer: string,
+  melde: (e: AssistentEreignis) => void = () => {},
+): Promise<AssistentAntwort> {
   if (!process.env.ANTHROPIC_API_KEY) return { nachrichten: verlauf, text: "", aenderungen: [], fehler: "Der KI-Schlüssel fehlt." };
   const client = new Anthropic();
   const nachrichten = [...verlauf];
   const aenderungen: string[] = [];
   for (let runde = 0; runde < 8; runde++) {
-    const r = await client.beta.messages.create({
+    if (runde > 0) melde({ typ: "neu" });
+    const strom = client.beta.messages.stream({
       model: MODELL,
       max_tokens: 4000,
       betas: ["server-side-fallback-2026-07-01"],
@@ -349,6 +380,8 @@ export async function assistentFragen(verlauf: ChatNachricht[], wer: string): Pr
       tools: WERKZEUGE,
       messages: nachrichten as Anthropic.Beta.Messages.BetaMessageParam[],
     });
+    strom.on("text", (delta) => melde({ typ: "text", delta }));
+    const r = await strom.finalMessage();
     nachrichten.push({ role: "assistant", content: r.content as unknown as Block[] });
     if (r.stop_reason === "refusal")
       return { nachrichten, text: "Dazu kann ich leider nichts sagen.", aenderungen };
@@ -364,6 +397,7 @@ export async function assistentFragen(verlauf: ChatNachricht[], wer: string): Pr
     const ergebnisse: Block[] = [];
     for (const b of aufrufe) {
       const u = b as { id: string; name: string; input: unknown };
+      melde({ typ: "werkzeug", name: u.name, text: WERKZEUG_TEXT[u.name] ?? "schaut nach" });
       let inhalt: string;
       try {
         inhalt = await ausfuehren(u.name, (u.input ?? {}) as Record<string, unknown>, wer, aenderungen);

@@ -37,14 +37,14 @@ export function StundenMailKarte({
   }, [state.status]);
 
   return (
-    <section className="rounded-2xl bg-white p-6 ring-1 ring-waldgruen/10">
+    <section className="rounded-lg bg-white p-6 ring-1 ring-zinc-200">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="font-medium text-waldgruen">Monatsmail an die Lohnbuchhaltung</h2>
-          <p className="mt-1 text-sm font-medium tabular-nums text-waldgruen/70">{monatName}</p>
-          <p className="mt-1 max-w-lg text-sm text-waldgruen/55">
+          <h2 className="font-medium text-zinc-900">Monatsmail an die Lohnbuchhaltung</h2>
+          <p className="mt-1 text-sm font-medium tabular-nums text-zinc-600">{monatName}</p>
+          <p className="mt-1 max-w-lg text-sm text-zinc-500">
             Geht automatisch am 25. jedes Monats (Abrechnung 25. bis 24.) an{" "}
-            <span className="font-medium text-waldgruen">{empfaenger}</span> — mit den
+            <span className="font-medium text-zinc-900">{empfaenger}</span> — mit den
             Summen im Text und der CSV-Datei im Anhang, alle Stunden dezimal.
           </p>
         </div>
@@ -52,7 +52,7 @@ export function StundenMailKarte({
           className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
             schonGesendet
               ? "bg-waldgruen text-mehlcreme"
-              : "bg-waldgruen/8 text-waldgruen/60"
+              : "bg-zinc-100 text-zinc-600"
           }`}
         >
           {schonGesendet ? "verschickt" : "noch nicht verschickt"}
@@ -71,7 +71,7 @@ export function StundenMailKarte({
           type="button"
           disabled={!konfiguriert}
           onClick={() => setFrage(true)}
-          className="rounded-full border border-waldgruen/25 px-5 py-2.5 text-sm font-medium text-waldgruen transition-colors hover:border-waldgruen disabled:opacity-50"
+          className="rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-medium text-zinc-900 transition-colors hover:border-waldgruen disabled:opacity-50"
         >
           Jetzt verschicken
         </button>
@@ -79,7 +79,7 @@ export function StundenMailKarte({
           <span
             role="status"
             className={`text-sm ${
-              state.status === "error" ? "text-tonwarm-dark" : "text-waldgruen/60"
+              state.status === "error" ? "text-tonwarm-dark" : "text-zinc-600"
             }`}
           >
             {state.message}
@@ -87,21 +87,21 @@ export function StundenMailKarte({
         )}
       </div>
 
-      <form action={spanneAction} className="mt-5 border-t border-waldgruen/10 pt-4">
-        <p className="text-sm font-medium text-waldgruen">Anderer Zeitraum, zum Beispiel als Korrektur</p>
+      <form action={spanneAction} className="mt-5 border-t border-zinc-200 pt-4">
+        <p className="text-sm font-medium text-zinc-900">Anderer Zeitraum, zum Beispiel als Korrektur</p>
         <div className="mt-2 flex flex-wrap items-end gap-3">
-          <label className="block space-y-1 text-xs text-waldgruen/55">
+          <label className="block space-y-1 text-xs text-zinc-500">
             <span>Von</span>
-            <input type="date" name="von" required className="block rounded-xl border border-waldgruen/15 bg-white px-3 py-2 text-sm text-waldgruen" />
+            <input type="date" name="von" required className="block rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900" />
           </label>
-          <label className="block space-y-1 text-xs text-waldgruen/55">
+          <label className="block space-y-1 text-xs text-zinc-500">
             <span>Bis</span>
-            <input type="date" name="bis" required className="block rounded-xl border border-waldgruen/15 bg-white px-3 py-2 text-sm text-waldgruen" />
+            <input type="date" name="bis" required className="block rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900" />
           </label>
           <button
             type="submit"
             disabled={!konfiguriert || spannePending}
-            className="rounded-full border border-waldgruen/25 px-5 py-2.5 text-sm font-medium text-waldgruen transition-colors hover:border-waldgruen disabled:opacity-50"
+            className="rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-medium text-zinc-900 transition-colors hover:border-waldgruen disabled:opacity-50"
           >
             {spannePending ? "Wird gesendet …" : "Diesen Zeitraum verschicken"}
           </button>
@@ -109,7 +109,7 @@ export function StundenMailKarte({
         {spanneState.status !== "idle" && (
           <p
             role="status"
-            className={`mt-2 text-sm ${spanneState.status === "error" ? "text-tonwarm-dark" : "text-waldgruen/60"}`}
+            className={`mt-2 text-sm ${spanneState.status === "error" ? "text-tonwarm-dark" : "text-zinc-600"}`}
           >
             {spanneState.message}
           </p>
@@ -118,7 +118,7 @@ export function StundenMailKarte({
 
       {frage && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-waldgruen/45 px-5"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-5"
           onClick={() => setFrage(false)}
         >
           <div
@@ -127,24 +127,24 @@ export function StundenMailKarte({
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-sm rounded-3xl bg-stone-soft p-6"
           >
-            <h3 className="font-display text-2xl leading-tight text-waldgruen">
+            <h3 className="text-2xl leading-tight text-zinc-900">
               E-Mail jetzt verschicken?
             </h3>
 
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between gap-4">
-                <dt className="text-waldgruen/50">An</dt>
-                <dd className="break-all text-right font-medium text-waldgruen">
+                <dt className="text-zinc-500">An</dt>
+                <dd className="break-all text-right font-medium text-zinc-900">
                   {empfaenger}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-waldgruen/50">Zeitraum</dt>
-                <dd className="text-waldgruen">{monatName}</dd>
+                <dt className="text-zinc-500">Zeitraum</dt>
+                <dd className="text-zinc-900">{monatName}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-waldgruen/50">Enthält</dt>
-                <dd className="tabular-nums text-waldgruen">
+                <dt className="text-zinc-500">Enthält</dt>
+                <dd className="tabular-nums text-zinc-900">
                   {anzahlEintraege} {anzahlEintraege === 1 ? "Buchung" : "Buchungen"} ·{" "}
                   {gesamt} h
                 </dd>
@@ -168,14 +168,14 @@ export function StundenMailKarte({
               <button
                 type="button"
                 onClick={() => setFrage(false)}
-                className="flex-1 rounded-full border border-waldgruen/25 px-5 py-3 text-sm font-medium text-waldgruen/70 transition-colors hover:border-waldgruen hover:text-waldgruen"
+                className="flex-1 rounded-full border border-zinc-300 px-5 py-3 text-sm font-medium text-zinc-600 transition-colors hover:border-waldgruen hover:text-zinc-900"
               >
                 Abbrechen
               </button>
               <button
                 type="submit"
                 disabled={pending}
-                className="flex-1 rounded-full bg-tonwarm px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-tonwarm-dark disabled:opacity-60"
+                className="flex-1 rounded-md bg-waldgruen px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-waldgruen-dark disabled:opacity-60"
               >
                 {pending ? "Wird gesendet …" : "Verschicken"}
               </button>

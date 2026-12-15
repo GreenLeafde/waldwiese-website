@@ -29,11 +29,11 @@ export type AufgabeFormWerte = {
 };
 
 const feldClass =
-  "w-full rounded-xl border border-waldgruen/15 bg-white px-3.5 py-2.5 text-sm " +
-  "text-waldgruen placeholder:text-waldgruen/35 outline-none " +
+  "w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm " +
+  "text-zinc-900 placeholder:text-zinc-400 outline-none " +
   "focus:border-tonwarm focus:ring-2 focus:ring-tonwarm/20";
 
-const labelClass = "text-xs uppercase tracking-[0.12em] text-waldgruen/45 font-medium";
+const labelClass = "text-xs uppercase tracking-[0.12em] text-zinc-500 font-medium";
 
 /** Auswahl-Pille. Sieht in beiden Zustaenden anklickbar aus. */
 function Pille({
@@ -46,7 +46,7 @@ function Pille({
       className={`cursor-pointer select-none rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
         aktiv
           ? "border-waldgruen bg-waldgruen text-mehlcreme"
-          : "border-waldgruen/20 bg-white text-waldgruen/70 hover:border-waldgruen/45"
+          : "border-zinc-300 bg-white text-zinc-600 hover:border-zinc-300"
       }`}
     >
       <input {...props} className="sr-only" />
@@ -199,7 +199,7 @@ export function AufgabeForm({ werte }: { werte?: AufgabeFormWerte }) {
               );
             })}
           </div>
-          <p className="text-xs text-waldgruen/45">
+          <p className="text-xs text-zinc-500">
             Mo–Do gibt es nur die Frühschicht. Eine Aufgabe kann auf beliebig vielen
             Schichten liegen.
           </p>
@@ -219,7 +219,7 @@ export function AufgabeForm({ werte }: { werte?: AufgabeFormWerte }) {
               onChange={(e) => setDatum(e.target.value)}
               className={feldClass}
             />
-            {tagName && <p className="text-xs text-waldgruen/45">Das ist ein {tagName}.</p>}
+            {tagName && <p className="text-xs text-zinc-500">Das ist ein {tagName}.</p>}
           </div>
           <div className="space-y-2">
             <span className={labelClass}>Schicht</span>
@@ -245,7 +245,7 @@ export function AufgabeForm({ werte }: { werte?: AufgabeFormWerte }) {
               })}
             </div>
             {!spaetMoeglich && (
-              <p className="text-xs text-waldgruen/45">
+              <p className="text-xs text-zinc-500">
                 {tagName}s gibt es keine Spätschicht.
               </p>
             )}
@@ -278,7 +278,7 @@ export function AufgabeForm({ werte }: { werte?: AufgabeFormWerte }) {
           ))}
         </div>
         {nachweis !== "keiner" && (
-          <p className="text-xs text-waldgruen/45">
+          <p className="text-xs text-zinc-500">
             {nachweis === "foto"
               ? "Beim Abhaken öffnet sich die Kamera. Ohne Foto lässt sich die Aufgabe nicht erledigen — auch nicht durch Wischen."
               : "Beim Abhaken erscheint ein Feld zum Unterschreiben. Ohne Unterschrift lässt sich die Aufgabe nicht erledigen — auch nicht durch Wischen."}
@@ -322,13 +322,13 @@ export function AufgabeForm({ werte }: { werte?: AufgabeFormWerte }) {
         <button
           type="submit"
           disabled={pending}
-          className="rounded-full bg-tonwarm px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-tonwarm-dark disabled:opacity-60"
+          className="rounded-md bg-waldgruen px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-waldgruen-dark disabled:opacity-60"
         >
           {pending ? "Moment …" : bearbeitet ? "Änderungen speichern" : "Aufgabe anlegen"}
         </button>
 
         {bearbeitet && (
-          <a href="/admin/aufgaben" className="text-sm text-waldgruen/55 hover:text-waldgruen">
+          <a href="/admin/aufgaben" className="text-sm text-zinc-500 hover:text-zinc-900">
             Abbrechen
           </a>
         )}
@@ -337,7 +337,7 @@ export function AufgabeForm({ werte }: { werte?: AufgabeFormWerte }) {
           <p
             role="status"
             className={`text-sm ${
-              state.status === "error" ? "text-tonwarm-dark" : "text-waldgruen/70"
+              state.status === "error" ? "text-tonwarm-dark" : "text-zinc-600"
             }`}
           >
             {state.message}

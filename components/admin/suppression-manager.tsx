@@ -39,11 +39,11 @@ export function SuppressionManager({
 
   return (
     <section>
-      <h2 className="text-sm tracking-[0.18em] uppercase text-waldgruen/45 font-medium">
+      <h2 className="text-sm tracking-[0.18em] uppercase text-zinc-500 font-medium">
         Sperrliste ({suppressions.length})
       </h2>
-      <p className="mt-2 text-sm text-waldgruen/55 max-w-2xl">
-        Diese Adressen werden von <strong className="text-waldgruen">jedem</strong>{" "}
+      <p className="mt-2 text-sm text-zinc-500 max-w-2xl">
+        Diese Adressen werden von <strong className="text-zinc-900">jedem</strong>{" "}
         Versand ausgeschlossen — z. B. Bounces (tote Adressen) und Spam-Beschwerden.
         Das schützt deine Absender-Reputation, damit Reservierungs- und
         Kontakt-Mails zuverlässig ankommen.
@@ -56,7 +56,7 @@ export function SuppressionManager({
           name="email"
           required
           placeholder="adresse@beispiel.de sperren"
-          className="flex-1 rounded-xl border border-waldgruen/20 bg-white px-4 py-2.5 text-waldgruen outline-none transition focus:border-tonwarm focus:ring-2 focus:ring-tonwarm/20"
+          className="flex-1 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-zinc-900 outline-none transition focus:border-tonwarm focus:ring-2 focus:ring-tonwarm/20"
         />
         <button
           type="submit"
@@ -69,7 +69,7 @@ export function SuppressionManager({
       {addState.status !== "idle" && (
         <p
           className={`mt-2 text-sm ${
-            addState.status === "ok" ? "text-waldgruen/70" : "text-tonwarm-dark"
+            addState.status === "ok" ? "text-zinc-600" : "text-tonwarm-dark"
           }`}
         >
           {addState.message}
@@ -79,12 +79,12 @@ export function SuppressionManager({
       {/* Bounces aus CSV/Excel importieren */}
       <form
         action={importAction}
-        className="mt-4 rounded-2xl border border-dashed border-waldgruen/25 bg-mehlcreme/30 px-5 py-4 max-w-2xl"
+        className="mt-4 rounded-lg border border-dashed border-zinc-300 bg-mehlcreme/30 px-5 py-4 max-w-2xl"
       >
-        <p className="text-sm font-medium text-waldgruen">
+        <p className="text-sm font-medium text-zinc-900">
           Bounces importieren (z. B. Resend-Export)
         </p>
-        <p className="mt-1 text-xs text-waldgruen/50 leading-relaxed">
+        <p className="mt-1 text-xs text-zinc-500 leading-relaxed">
           CSV/Excel hochladen. Mit einer Status-Spalte (z. B. „last_event")
           werden nur <strong className="font-medium">Bounces &amp; Beschwerden</strong>{" "}
           gesperrt — sonst alle Adressen der Datei.
@@ -95,12 +95,12 @@ export function SuppressionManager({
             name="file"
             required
             accept=".xlsx,.xls,.csv"
-            className="flex-1 text-sm text-waldgruen file:mr-3 file:rounded-full file:border-0 file:bg-waldgruen file:px-4 file:py-2 file:text-mehlcreme file:text-sm file:font-medium hover:file:bg-waldgruen-dark file:cursor-pointer"
+            className="flex-1 text-sm text-zinc-900 file:mr-3 file:rounded-full file:border-0 file:bg-waldgruen file:px-4 file:py-2 file:text-mehlcreme file:text-sm file:font-medium hover:file:bg-waldgruen-dark file:cursor-pointer"
           />
           <button
             type="submit"
             disabled={importing}
-            className="rounded-full bg-tonwarm hover:bg-tonwarm-dark text-white px-6 py-2.5 font-medium transition-colors disabled:opacity-60 whitespace-nowrap"
+            className="rounded-md bg-waldgruen hover:bg-waldgruen-dark text-white px-4 py-2 font-medium transition-colors disabled:opacity-60 whitespace-nowrap"
           >
             {importing ? "Importiere …" : "Importieren"}
           </button>
@@ -108,7 +108,7 @@ export function SuppressionManager({
         {importState.status !== "idle" && (
           <p
             className={`mt-2 text-sm ${
-              importState.status === "ok" ? "text-waldgruen/80" : "text-tonwarm-dark"
+              importState.status === "ok" ? "text-zinc-700" : "text-tonwarm-dark"
             }`}
           >
             {importState.message}
@@ -117,16 +117,16 @@ export function SuppressionManager({
       </form>
 
       {/* Liste */}
-      <div className="mt-6 overflow-hidden rounded-2xl ring-1 ring-waldgruen/10 bg-white max-w-2xl">
+      <div className="mt-6 overflow-hidden rounded-lg ring-1 ring-zinc-200 bg-white max-w-2xl">
         {suppressions.length === 0 ? (
-          <p className="px-5 py-8 text-center text-waldgruen/50 text-sm">
+          <p className="px-5 py-8 text-center text-zinc-500 text-sm">
             Noch nichts gesperrt. Sobald der Resend-Webhook eingerichtet ist,
             landen Bounces &amp; Beschwerden hier automatisch.
           </p>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-waldgruen/10 text-left text-waldgruen/45">
+              <tr className="border-b border-zinc-200 text-left text-zinc-500">
                 <th className="px-4 py-3 font-medium">E-Mail</th>
                 <th className="px-4 py-3 font-medium">Grund</th>
                 <th className="px-4 py-3 font-medium text-right">Aktion</th>
@@ -134,15 +134,15 @@ export function SuppressionManager({
             </thead>
             <tbody>
               {suppressions.map((s) => (
-                <tr key={s.email} className="border-b border-waldgruen/5 last:border-0">
-                  <td className="px-4 py-3 text-waldgruen break-all">{s.email}</td>
-                  <td className="px-4 py-3 text-waldgruen/55">{s.reason ?? "—"}</td>
+                <tr key={s.email} className="border-b border-zinc-200 last:border-0">
+                  <td className="px-4 py-3 text-zinc-900 break-all">{s.email}</td>
+                  <td className="px-4 py-3 text-zinc-500">{s.reason ?? "—"}</td>
                   <td className="px-4 py-3 text-right">
                     <button
                       type="button"
                       disabled={pending}
                       onClick={() => remove(s.email)}
-                      className="text-xs text-waldgruen hover:text-tonwarm transition-colors disabled:opacity-50"
+                      className="text-xs text-zinc-900 hover:text-tonwarm transition-colors disabled:opacity-50"
                     >
                       Entsperren
                     </button>

@@ -76,10 +76,10 @@ export default async function VersandDetailPage({
     <div className="space-y-8">
       <div>
         <BackLink />
-        <h1 className="mt-3 text-3xl font-display font-normal text-waldgruen">
+        <h1 className="mt-3 text-lg font-semibold text-zinc-900">
           {newsletter.subject}
         </h1>
-        <p className="mt-2 text-sm text-waldgruen/55">
+        <p className="mt-2 text-sm text-zinc-500">
           Versendet am {newsletter.sentAtLabel} an {newsletter.recipientCount}{" "}
           Empfänger.
         </p>
@@ -90,20 +90,20 @@ export default async function VersandDetailPage({
         {cards.map((c) => (
           <div
             key={c.label}
-            className="rounded-2xl bg-white ring-1 ring-waldgruen/10 px-5 py-5"
+            className="rounded-lg bg-white ring-1 ring-zinc-200 px-5 py-5"
           >
-            <p className="font-display text-3xl text-waldgruen leading-none">
+            <p className="text-3xl text-zinc-900 leading-none">
               {c.value}
             </p>
-            <p className="mt-1.5 text-sm text-waldgruen/50">{c.label}</p>
+            <p className="mt-1.5 text-sm text-zinc-500">{c.label}</p>
             {c.sub && (
-              <p className="mt-0.5 text-xs text-waldgruen/35">{c.sub}</p>
+              <p className="mt-0.5 text-xs text-zinc-400">{c.sub}</p>
             )}
           </div>
         ))}
       </div>
 
-      <p className="text-xs text-waldgruen/45 leading-relaxed -mt-3">
+      <p className="text-xs text-zinc-500 leading-relaxed -mt-3">
         Öffnungen werden über ein Zähl-Pixel erfasst (Mehrfach-Öffnungen zählen
         mit; manche Mail-Programme blockieren Bilder, daher eher Richtwert).
         {stats.opens > 0 && stats.firstOpenLabel && (
@@ -116,24 +116,24 @@ export default async function VersandDetailPage({
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Geklickte Links */}
         <section>
-          <h2 className="text-sm tracking-[0.18em] uppercase text-waldgruen/45 font-medium">
+          <h2 className="text-sm tracking-[0.18em] uppercase text-zinc-500 font-medium">
             Geklickte Links
           </h2>
           {stats.linkClicks.length === 0 ? (
-            <div className="mt-4 rounded-2xl bg-white ring-1 ring-waldgruen/10 px-5 py-8 text-center text-sm text-waldgruen/40">
+            <div className="mt-4 rounded-lg bg-white ring-1 ring-zinc-200 px-5 py-8 text-center text-sm text-zinc-500">
               Noch keine Klicks erfasst.
             </div>
           ) : (
-            <ul className="mt-4 rounded-2xl bg-white ring-1 ring-waldgruen/10 divide-y divide-waldgruen/5 overflow-hidden">
+            <ul className="mt-4 rounded-lg bg-white ring-1 ring-zinc-200 divide-y divide-waldgruen/5 overflow-hidden">
               {stats.linkClicks.map((l) => (
                 <li
                   key={l.url}
                   className="flex items-center justify-between gap-4 px-5 py-3 text-sm"
                 >
-                  <span className="text-waldgruen/80 truncate">
+                  <span className="text-zinc-700 truncate">
                     {l.url.replace(SITE.url, "") || "/"}
                   </span>
-                  <span className="font-display text-waldgruen shrink-0">
+                  <span className="text-zinc-900 shrink-0">
                     {l.count}
                   </span>
                 </li>
@@ -145,17 +145,17 @@ export default async function VersandDetailPage({
         {/* Abmelde-Gründe */}
         {stats.reasons.length > 0 && (
           <section>
-            <h2 className="text-sm tracking-[0.18em] uppercase text-waldgruen/45 font-medium">
+            <h2 className="text-sm tracking-[0.18em] uppercase text-zinc-500 font-medium">
               Abmelde-Gründe
             </h2>
-            <ul className="mt-4 rounded-2xl bg-white ring-1 ring-waldgruen/10 divide-y divide-waldgruen/5 overflow-hidden">
+            <ul className="mt-4 rounded-lg bg-white ring-1 ring-zinc-200 divide-y divide-waldgruen/5 overflow-hidden">
               {stats.reasons.map((r) => (
                 <li
                   key={r.reason}
                   className="flex items-center justify-between gap-4 px-5 py-3 text-sm"
                 >
-                  <span className="text-waldgruen/80">{r.reason}</span>
-                  <span className="font-display text-waldgruen shrink-0">
+                  <span className="text-zinc-700">{r.reason}</span>
+                  <span className="text-zinc-900 shrink-0">
                     {r.count}
                   </span>
                 </li>
@@ -182,7 +182,7 @@ function BackLink() {
   return (
     <Link
       href="/admin/versand"
-      className="text-sm text-waldgruen/55 hover:text-tonwarm transition-colors"
+      className="text-sm text-zinc-500 hover:text-tonwarm transition-colors"
     >
       ← Zurück zur Übersicht
     </Link>

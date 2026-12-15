@@ -19,7 +19,7 @@ export function ResumeButton({ newsletterId }: { newsletterId: string }) {
         <button
           type="submit"
           disabled={pending}
-          className="rounded-full bg-tonwarm hover:bg-tonwarm-dark text-white px-5 py-2 text-sm font-medium transition-colors disabled:opacity-60 whitespace-nowrap"
+          className="rounded-md bg-waldgruen hover:bg-waldgruen-dark text-white px-5 py-2 text-sm font-medium transition-colors disabled:opacity-60 whitespace-nowrap"
         >
           {pending ? "Sende …" : "Weiter senden"}
         </button>
@@ -28,7 +28,7 @@ export function ResumeButton({ newsletterId }: { newsletterId: string }) {
         <p
           role="alert"
           className={`max-w-xs text-right text-xs ${
-            state.status === "ok" ? "text-waldgruen/70" : "text-tonwarm-dark"
+            state.status === "ok" ? "text-zinc-600" : "text-tonwarm-dark"
           }`}
         >
           {state.message}

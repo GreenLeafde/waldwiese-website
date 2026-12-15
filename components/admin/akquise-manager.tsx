@@ -47,25 +47,25 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE.url).replace(
 
 /** Eingabefeld ohne Breite. `IN` fuellt die Zeile, in Leisten bestimmt der Inhalt. */
 const FELD =
-  "rounded-xl border border-waldgruen/20 bg-white px-3.5 py-2 text-sm text-waldgruen placeholder-waldgruen/35 outline-none transition focus:border-tonwarm focus:ring-2 focus:ring-tonwarm/20";
+  "rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm text-zinc-900 placeholder-waldgruen/35 outline-none transition focus:border-tonwarm focus:ring-2 focus:ring-tonwarm/20";
 const IN = `${FELD} w-full`;
 const BTN =
   "rounded-full px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 whitespace-nowrap";
-const BTN_PRIM = `${BTN} bg-tonwarm hover:bg-tonwarm-dark text-white`;
-const BTN_SEK = `${BTN} bg-white text-waldgruen ring-1 ring-waldgruen/20 hover:text-tonwarm hover:ring-tonwarm/50`;
+const BTN_PRIM = `${BTN} bg-waldgruen hover:bg-waldgruen-dark text-white`;
+const BTN_SEK = `${BTN} bg-white text-zinc-900 ring-1 ring-zinc-200 hover:text-tonwarm hover:ring-tonwarm/50`;
 const BTN_FRAGE = `${BTN} bg-[#8a2f2f] text-white`;
 const LABEL =
-  "block text-[0.68rem] tracking-[0.12em] uppercase font-medium text-waldgruen/50 mb-1";
+  "block text-[0.68rem] tracking-[0.12em] uppercase font-medium text-zinc-500 mb-1";
 
 const PILLE: Record<Status, string> = {
-  neu: "bg-waldgruen/10 text-waldgruen",
+  neu: "bg-zinc-100 text-zinc-900",
   entwurf: "bg-stone-200 text-stone-600",
   angeschrieben: "bg-tonwarm/15 text-tonwarm-dark",
   nachgefasst: "bg-tonwarm/15 text-tonwarm-dark",
   anrufen: "bg-tonwarm/25 text-tonwarm-dark",
-  antwort: "bg-waldgruen/15 text-waldgruen",
-  infos: "bg-waldgruen/15 text-waldgruen",
-  termin: "bg-waldgruen/15 text-waldgruen",
+  antwort: "bg-zinc-100 text-zinc-900",
+  infos: "bg-zinc-100 text-zinc-900",
+  termin: "bg-zinc-100 text-zinc-900",
   kunde: "bg-waldgruen text-mehlcreme",
   abgesagt: "bg-[#f3e6e2] text-[#7a2323]",
 };
@@ -162,7 +162,7 @@ function AnrufFormular({
             ),
           )}
         </select>
-        <label className="flex items-center gap-2 text-xs text-waldgruen/60">
+        <label className="flex items-center gap-2 text-xs text-zinc-600">
           wieder vorlegen in
           <input
             type="number"
@@ -327,15 +327,15 @@ export function AkquiseManager({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-display font-normal text-waldgruen">Akquise</h1>
-        <p className="mt-2 max-w-2xl text-waldgruen/55">
+        <h1 className="text-lg font-semibold text-zinc-900">Akquise</h1>
+        <p className="mt-2 max-w-2xl text-zinc-500">
           Firmen, Praxen und Vereine für Weihnachtsfeiern: Kontakte, fertiger
           Mail-Entwurf, Versand und Verlauf. Am Erstkontakt hängt{" "}
           <a
             href={anhang.pfad}
             target="_blank"
             rel="noopener noreferrer"
-            className="border-b border-waldgruen/30 text-waldgruen hover:border-tonwarm hover:text-tonwarm"
+            className="border-b border-zinc-300 text-zinc-900 hover:border-tonwarm hover:text-tonwarm"
           >
             das Weihnachtsfeier-Blatt
           </a>
@@ -344,7 +344,7 @@ export function AkquiseManager({
       </div>
 
       {!versandBereit && (
-        <p className="max-w-2xl rounded-2xl bg-tonwarm/5 px-5 py-4 text-sm text-waldgruen/80 ring-1 ring-tonwarm/30">
+        <p className="max-w-2xl rounded-lg bg-tonwarm/5 px-5 py-4 text-sm text-zinc-700 ring-1 ring-tonwarm/30">
           Der Mailversand ist hier noch nicht eingerichtet. Kontakte und
           Entwürfe lassen sich anlegen, gesendet wird erst, wenn{" "}
           <code>RESEND_API_KEY</code>, <code>CONTACT_FROM_EMAIL</code> und{" "}
@@ -354,22 +354,22 @@ export function AkquiseManager({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {kpis.map((k) => (
-          <div key={k.label} className="rounded-2xl bg-white px-4 py-4 ring-1 ring-waldgruen/10">
-            <p className="font-display text-2xl text-waldgruen">{k.wert}</p>
-            <p className="mt-1 text-xs leading-snug text-waldgruen/50">{k.label}</p>
+          <div key={k.label} className="rounded-lg bg-white px-4 py-4 ring-1 ring-zinc-200">
+            <p className="text-2xl text-zinc-900">{k.wert}</p>
+            <p className="mt-1 text-xs leading-snug text-zinc-500">{k.label}</p>
           </div>
         ))}
       </div>
 
       {/* Arbeitsliste: steht oben, weil sie die Arbeit ist, die den Stapel
           Richtung Zusage oder Absage bewegt. */}
-      <section className="rounded-2xl border-l-[3px] border-tonwarm bg-white px-5 py-4 ring-1 ring-waldgruen/10">
-        <h2 className="text-sm font-medium text-waldgruen">
+      <section className="rounded-lg border-l-[3px] border-tonwarm bg-white px-5 py-4 ring-1 ring-zinc-200">
+        <h2 className="text-sm font-medium text-zinc-900">
           Heute zu tun{" "}
-          {faellig.length > 0 && <span className="text-waldgruen/45">({faellig.length})</span>}
+          {faellig.length > 0 && <span className="text-zinc-500">({faellig.length})</span>}
         </h2>
         {faellig.length === 0 ? (
-          <p className="mt-2 text-sm text-waldgruen/50">
+          <p className="mt-2 text-sm text-zinc-500">
             Nichts offen. Nachfassen wird {NACHFASS_TAGE} Tage nach der ersten
             Mail fällig, der Anruf {NACHFASS_TAGE} Tage nach der zweiten.
           </p>
@@ -379,8 +379,8 @@ export function AkquiseManager({
               <li key={f.id} className="py-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-waldgruen">{f.firma}</p>
-                    <p className="text-xs text-waldgruen/50">
+                    <p className="text-sm font-medium text-zinc-900">{f.firma}</p>
+                    <p className="text-xs text-zinc-500">
                       {f.schritt === "nachfassen"
                         ? "Nachfassen"
                         : f.schritt === "anrufen"
@@ -515,9 +515,9 @@ export function AkquiseManager({
         />
       )}
 
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white px-5 py-3 ring-1 ring-waldgruen/10">
-        <p className="mr-auto text-sm text-waldgruen/70">
-          <span className="font-medium text-waldgruen">{zahlen.wartend}</span> fertige
+      <div className="flex flex-wrap items-center gap-2 rounded-lg bg-white px-5 py-3 ring-1 ring-zinc-200">
+        <p className="mr-auto text-sm text-zinc-600">
+          <span className="font-medium text-zinc-900">{zahlen.wartend}</span> fertige
           Entwürfe warten auf den Versand
           {typFilter ? ` (Stapel nimmt nur ${TYP_TEXT[typFilter]})` : ""}.
         </p>
@@ -577,20 +577,20 @@ export function AkquiseManager({
         role="status"
         aria-live="polite"
         className={`min-h-[1.25rem] text-sm ${
-          meldung ? (meldung.ok ? "text-waldgruen/80" : "text-[#8a2f2f]") : ""
+          meldung ? (meldung.ok ? "text-zinc-700" : "text-[#8a2f2f]") : ""
         }`}
       >
         {busy ? "Arbeitet …" : (meldung?.message ?? "")}
       </p>
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-        <div className="max-h-[78vh] overflow-auto rounded-2xl bg-white ring-1 ring-waldgruen/10">
+        <div className="max-h-[78vh] overflow-auto rounded-lg bg-white ring-1 ring-zinc-200">
           {leads.length === 0 ? (
-            <p className="px-5 py-8 text-center text-sm text-waldgruen/50">
+            <p className="px-5 py-8 text-center text-sm text-zinc-500">
               Noch keine Kontakte. Oben einen anlegen oder eine Liste einfügen.
             </p>
           ) : gefiltert.length === 0 ? (
-            <p className="px-5 py-8 text-center text-sm text-waldgruen/50">
+            <p className="px-5 py-8 text-center text-sm text-zinc-500">
               Keine Treffer mit diesem Filter.
             </p>
           ) : (
@@ -601,15 +601,15 @@ export function AkquiseManager({
                     type="button"
                     onClick={() => oeffne(l.id)}
                     aria-current={aktivId === l.id}
-                    className={`flex w-full items-start justify-between gap-3 border-b border-waldgruen/5 px-4 py-3 text-left transition-colors hover:bg-mehlcreme/40 ${
+                    className={`flex w-full items-start justify-between gap-3 border-b border-zinc-200 px-4 py-3 text-left transition-colors hover:bg-mehlcreme/40 ${
                       aktivId === l.id ? "bg-mehlcreme/60 shadow-[inset_3px_0_0_var(--color-waldgruen)]" : ""
                     }`}
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium text-waldgruen">
+                      <span className="block truncate text-sm font-medium text-zinc-900">
                         {l.firma}
                       </span>
-                      <span className="block truncate text-xs text-waldgruen/50">
+                      <span className="block truncate text-xs text-zinc-500">
                         {[l.person, l.ort, l.branche].filter(Boolean).join(" · ") ||
                           TYP_TEXT[l.typ]}
                       </span>
@@ -631,7 +631,7 @@ export function AkquiseManager({
           )}
         </div>
 
-        <div ref={detailRef} className="rounded-2xl bg-white p-5 ring-1 ring-waldgruen/10">
+        <div ref={detailRef} className="rounded-lg bg-white p-5 ring-1 ring-zinc-200">
           {aktiv ? (
             <Detail
               key={`${aktiv.id}:${aktiv.updated_at}`}
@@ -644,25 +644,25 @@ export function AkquiseManager({
               onGeloescht={() => setAktivId(null)}
             />
           ) : (
-            <p className="text-sm text-waldgruen/50">Links einen Kontakt wählen.</p>
+            <p className="text-sm text-zinc-500">Links einen Kontakt wählen.</p>
           )}
         </div>
       </div>
 
       {vorschau && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-waldgruen/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
           onClick={() => setVorschau(null)}
           role="dialog"
           aria-modal="true"
           aria-label="Vorschau der Mail"
         >
           <div
-            className="flex h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white"
+            className="flex h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg bg-white"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-waldgruen/10 px-5 py-3">
-              <p className="text-sm font-medium text-waldgruen">
+            <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-3">
+              <p className="text-sm font-medium text-zinc-900">
                 So kommt die Mail an
               </p>
               <button type="button" className={BTN_SEK} onClick={() => setVorschau(null)}>
@@ -691,7 +691,7 @@ function NeuFormular({
   const [typ, setTyp] = useState<Typ>(vorgabeTyp);
   return (
     <form
-      className="flex flex-wrap items-center gap-2 rounded-2xl bg-white px-5 py-4 ring-1 ring-waldgruen/10"
+      className="flex flex-wrap items-center gap-2 rounded-lg bg-white px-5 py-4 ring-1 ring-zinc-200"
       onSubmit={(e) => {
         e.preventDefault();
         if (firma.trim()) onSave({ firma, email, typ, status: "neu", quelle: "von Hand" });
@@ -743,12 +743,12 @@ function ImportFormular({
   const [text, setText] = useState("");
   const [typ, setTyp] = useState<Typ>(vorgabeTyp);
   return (
-    <div className="rounded-2xl bg-white px-5 py-4 ring-1 ring-waldgruen/10">
-      <p className="text-sm text-waldgruen/70">
+    <div className="rounded-lg bg-white px-5 py-4 ring-1 ring-zinc-200">
+      <p className="text-sm text-zinc-600">
         Eine Zeile je Kontakt, Felder mit Semikolon getrennt (aus Excel
         kopierte Zeilen gehen auch):
       </p>
-      <p className="mt-1 text-xs text-waldgruen/50">
+      <p className="mt-1 text-xs text-zinc-500">
         <code>
           Firma; Person; Rolle; E-Mail; Telefon; Ort; Branche; Website; Fakt; Passung
         </code>
@@ -935,7 +935,7 @@ function Detail({
           onChange={setze("entwurf")}
         />
       </label>
-      <p className="text-xs text-waldgruen/45">
+      <p className="text-xs text-zinc-500">
         Signatur, Pflichtangaben und der Abmeldeweg kommen automatisch dazu.
         {erstkontaktOffen ? ` Anhang: ${anhangDatei}.` : " Kein Anhang mehr, der hing an der ersten Mail."}
       </p>
@@ -1041,13 +1041,13 @@ function Detail({
       )}
 
       {(lead.angeschrieben_am || lead.nachgefasst_am) && (
-        <p className="text-xs text-waldgruen/55">
+        <p className="text-xs text-zinc-500">
           {lead.angeschrieben_am ? `Angeschrieben am ${datum(lead.angeschrieben_am)}` : ""}
           {lead.nachgefasst_am ? ` · nachgefasst am ${datum(lead.nachgefasst_am)}` : ""}
         </p>
       )}
 
-      <div className="border-t border-waldgruen/10 pt-3">
+      <div className="border-t border-zinc-200 pt-3">
         <h3 className={LABEL}>Verlauf</h3>
         <form
           className="mb-2 flex gap-2"
@@ -1067,14 +1067,14 @@ function Detail({
           </button>
         </form>
         {events === null ? (
-          <p className="text-xs text-waldgruen/45">Lade …</p>
+          <p className="text-xs text-zinc-500">Lade …</p>
         ) : events.length === 0 ? (
-          <p className="text-xs text-waldgruen/45">Noch nichts passiert.</p>
+          <p className="text-xs text-zinc-500">Noch nichts passiert.</p>
         ) : (
           <ul className="divide-y divide-waldgruen/5">
             {events.map((e) => (
-              <li key={e.id} className="py-1.5 text-sm text-waldgruen/75">
-                <span className="font-medium text-waldgruen">{e.art}</span> ·{" "}
+              <li key={e.id} className="py-1.5 text-sm text-zinc-700">
+                <span className="font-medium text-zinc-900">{e.art}</span> ·{" "}
                 {datum(e.created_at)} · {e.text}
               </li>
             ))}

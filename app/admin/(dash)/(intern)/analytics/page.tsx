@@ -68,7 +68,7 @@ export default async function AnalyticsPage({
   if (!(await dbReachable())) {
     return (
       <div>
-        <h1 className="text-3xl font-display font-normal text-waldgruen">
+        <h1 className="text-lg font-semibold text-zinc-900">
           Auswertungen
         </h1>
         <div className="mt-6">
@@ -116,10 +116,10 @@ export default async function AnalyticsPage({
     <div className="space-y-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-display font-normal text-waldgruen">
+          <h1 className="text-lg font-semibold text-zinc-900">
             Auswertungen
           </h1>
-          <p className="mt-2 text-waldgruen/55 text-sm max-w-2xl">
+          <p className="mt-0.5 max-w-2xl text-[13px] text-zinc-500">
             Anonym &amp; cookielos erfasst — nur mit Statistik-Einwilligung,
             ohne IP-Speicherung. Anmeldungen &amp; Nachrichten werden immer
             gezählt. Länder grob (nur Ländercode), Verweildauer aggregiert.
@@ -135,7 +135,7 @@ export default async function AnalyticsPage({
                 className={`rounded-full px-4 py-1.5 text-sm transition-colors ${
                   active
                     ? "bg-waldgruen text-mehlcreme"
-                    : "bg-white text-waldgruen/70 ring-1 ring-waldgruen/10 hover:text-tonwarm"
+                    : "bg-white text-zinc-600 ring-1 ring-zinc-200 hover:text-tonwarm"
                 }`}
               >
                 {r.label}
@@ -150,12 +150,12 @@ export default async function AnalyticsPage({
         {KPIS.map((k) => (
           <div
             key={k.type}
-            className="rounded-2xl bg-white ring-1 ring-waldgruen/10 px-5 py-5"
+            className="rounded-lg bg-white ring-1 ring-zinc-200 px-5 py-5"
           >
-            <p className="font-display text-4xl text-waldgruen">
+            <p className="text-4xl text-zinc-900">
               {counts[k.type] ?? 0}
             </p>
-            <p className="mt-1 text-sm text-waldgruen/50">{k.label}</p>
+            <p className="mt-1 text-sm text-zinc-500">{k.label}</p>
           </div>
         ))}
       </div>
@@ -170,22 +170,22 @@ export default async function AnalyticsPage({
 
       {/* NEWSLETTER */}
       <section>
-        <h2 className="text-sm tracking-[0.18em] uppercase text-waldgruen/45 font-medium">
+        <h2 className="text-sm tracking-[0.18em] uppercase text-zinc-500 font-medium">
           Newsletter-Anmeldungen
         </h2>
         <div className="mt-4 grid lg:grid-cols-2 gap-8">
-          <div className="rounded-2xl bg-white ring-1 ring-waldgruen/10 px-5 py-6">
+          <div className="rounded-lg bg-white ring-1 ring-zinc-200 px-5 py-6">
             <div className="flex flex-wrap gap-6">
               <Inline value={signups} label="Anmeldungen (Zeitraum)" />
               <Inline value={confirmed} label="bestätigt" />
               <Inline value={`${confirmRate} %`} label="Bestätigungsrate" />
             </div>
             <div className="mt-5">
-              <p className="text-xs text-waldgruen/40 mb-2">
+              <p className="text-xs text-zinc-500 mb-2">
                 Bestätigte Anmeldungen pro Tag
               </p>
               {confirmsDaily.length === 0 ? (
-                <p className="text-sm text-waldgruen/40 py-6 text-center">
+                <p className="text-sm text-zinc-500 py-6 text-center">
                   Noch keine Bestätigungen im Zeitraum.
                 </p>
               ) : (
@@ -197,10 +197,10 @@ export default async function AnalyticsPage({
                       title={`${d.day}: ${d.count}`}
                     >
                       <div
-                        className="w-full rounded-t bg-waldgruen/70"
+                        className="w-full rounded-t bg-black/60"
                         style={{ height: `${(d.count / maxConf) * 100}%` }}
                       />
-                      <span className="text-[0.6rem] text-waldgruen/40 truncate w-full text-center">
+                      <span className="text-[0.6rem] text-zinc-500 truncate w-full text-center">
                         {d.day.slice(5)}
                       </span>
                     </div>
@@ -212,7 +212,7 @@ export default async function AnalyticsPage({
 
           <div className="space-y-6">
             <div>
-              <p className="text-xs text-waldgruen/40 mb-2">Quelle der Anmeldungen</p>
+              <p className="text-xs text-zinc-500 mb-2">Quelle der Anmeldungen</p>
               <RankList
                 rows={sources.map((s) => ({
                   label: SOURCE_LABEL[s.source] ?? s.source,
@@ -226,10 +226,10 @@ export default async function AnalyticsPage({
 
         {/* Neueste Anmeldungen */}
         <div className="mt-6">
-          <p className="text-xs text-waldgruen/40 mb-2">Neueste Anmeldungen</p>
-          <div className="rounded-2xl bg-white ring-1 ring-waldgruen/10 overflow-hidden">
+          <p className="text-xs text-zinc-500 mb-2">Neueste Anmeldungen</p>
+          <div className="rounded-lg bg-white ring-1 ring-zinc-200 overflow-hidden">
             {recent.length === 0 ? (
-              <p className="px-5 py-8 text-center text-sm text-waldgruen/40">
+              <p className="px-5 py-8 text-center text-sm text-zinc-500">
                 Noch keine Anmeldungen.
               </p>
             ) : (
@@ -238,14 +238,14 @@ export default async function AnalyticsPage({
                   {recent.map((c) => (
                     <tr
                       key={c.email}
-                      className="border-b border-waldgruen/5 last:border-0"
+                      className="border-b border-zinc-200 last:border-0"
                     >
-                      <td className="px-4 py-3 text-waldgruen break-all">{c.email}</td>
-                      <td className="px-4 py-3 text-waldgruen/60">{c.name ?? "—"}</td>
-                      <td className="px-4 py-3 text-waldgruen/45 text-xs">
+                      <td className="px-4 py-3 text-zinc-900 break-all">{c.email}</td>
+                      <td className="px-4 py-3 text-zinc-600">{c.name ?? "—"}</td>
+                      <td className="px-4 py-3 text-zinc-500 text-xs">
                         {SOURCE_LABEL[c.source ?? "unbekannt"] ?? c.source}
                       </td>
-                      <td className="px-4 py-3 text-right text-waldgruen/45 text-xs whitespace-nowrap">
+                      <td className="px-4 py-3 text-right text-zinc-500 text-xs whitespace-nowrap">
                         {c.label}
                       </td>
                     </tr>
@@ -259,12 +259,12 @@ export default async function AnalyticsPage({
 
       {/* Aufrufe pro Tag */}
       <section>
-        <h2 className="text-sm tracking-[0.18em] uppercase text-waldgruen/45 font-medium">
+        <h2 className="text-sm tracking-[0.18em] uppercase text-zinc-500 font-medium">
           Seitenaufrufe pro Tag
         </h2>
-        <div className="mt-4 rounded-2xl bg-white ring-1 ring-waldgruen/10 px-5 py-6">
+        <div className="mt-4 rounded-lg bg-white ring-1 ring-zinc-200 px-5 py-6">
           {daily.length === 0 ? (
-            <p className="text-sm text-waldgruen/40 py-8 text-center">
+            <p className="text-sm text-zinc-500 py-8 text-center">
               Noch keine Aufrufe im Zeitraum.
             </p>
           ) : (
@@ -279,7 +279,7 @@ export default async function AnalyticsPage({
                     className="w-full rounded-t bg-tonwarm/80"
                     style={{ height: `${(d.count / maxDaily) * 100}%` }}
                   />
-                  <span className="text-[0.6rem] text-waldgruen/40 truncate w-full text-center">
+                  <span className="text-[0.6rem] text-zinc-500 truncate w-full text-center">
                     {d.day.slice(5)}
                   </span>
                 </div>
@@ -291,7 +291,7 @@ export default async function AnalyticsPage({
 
       <div className="grid md:grid-cols-2 gap-8">
         <section>
-          <h2 className="text-sm tracking-[0.18em] uppercase text-waldgruen/45 font-medium">
+          <h2 className="text-sm tracking-[0.18em] uppercase text-zinc-500 font-medium">
             Top-Seiten
           </h2>
           <RankList
@@ -301,7 +301,7 @@ export default async function AnalyticsPage({
         </section>
 
         <section>
-          <h2 className="text-sm tracking-[0.18em] uppercase text-waldgruen/45 font-medium">
+          <h2 className="text-sm tracking-[0.18em] uppercase text-zinc-500 font-medium">
             Button-Klicks (CTAs)
           </h2>
           <RankList
@@ -311,7 +311,7 @@ export default async function AnalyticsPage({
         </section>
 
         <section>
-          <h2 className="text-sm tracking-[0.18em] uppercase text-waldgruen/45 font-medium">
+          <h2 className="text-sm tracking-[0.18em] uppercase text-zinc-500 font-medium">
             Woher die Besucher kamen
           </h2>
           <RankList
@@ -321,7 +321,7 @@ export default async function AnalyticsPage({
         </section>
 
         <section>
-          <h2 className="text-sm tracking-[0.18em] uppercase text-waldgruen/45 font-medium">
+          <h2 className="text-sm tracking-[0.18em] uppercase text-zinc-500 font-medium">
             Länder (grob)
           </h2>
           <RankList
@@ -339,9 +339,9 @@ export default async function AnalyticsPage({
 
 function Metric({ value, label }: { value: string; label: string }) {
   return (
-    <div className="rounded-2xl bg-white ring-1 ring-waldgruen/10 px-5 py-5">
-      <p className="font-display text-3xl text-waldgruen">{value}</p>
-      <p className="mt-1 text-sm text-waldgruen/50">{label}</p>
+    <div className="rounded-lg bg-white ring-1 ring-zinc-200 px-5 py-5">
+      <p className="text-3xl text-zinc-900">{value}</p>
+      <p className="mt-1 text-sm text-zinc-500">{label}</p>
     </div>
   );
 }
@@ -349,8 +349,8 @@ function Metric({ value, label }: { value: string; label: string }) {
 function Inline({ value, label }: { value: string | number; label: string }) {
   return (
     <div>
-      <p className="font-display text-3xl text-waldgruen leading-none">{value}</p>
-      <p className="mt-1 text-xs text-waldgruen/45">{label}</p>
+      <p className="text-3xl text-zinc-900 leading-none">{value}</p>
+      <p className="mt-1 text-xs text-zinc-500">{label}</p>
     </div>
   );
 }
@@ -364,20 +364,20 @@ function RankList({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="mt-4 rounded-2xl bg-white ring-1 ring-waldgruen/10 px-5 py-8 text-center text-sm text-waldgruen/40">
+      <div className="mt-4 rounded-lg bg-white ring-1 ring-zinc-200 px-5 py-8 text-center text-sm text-zinc-500">
         {empty}
       </div>
     );
   }
   return (
-    <ul className="mt-4 rounded-2xl bg-white ring-1 ring-waldgruen/10 divide-y divide-waldgruen/5 overflow-hidden">
+    <ul className="mt-4 rounded-lg bg-white ring-1 ring-zinc-200 divide-y divide-waldgruen/5 overflow-hidden">
       {rows.map((r) => (
         <li
           key={r.label}
           className="flex items-center justify-between gap-4 px-5 py-3 text-sm"
         >
-          <span className="text-waldgruen/80 truncate">{r.label}</span>
-          <span className="font-display text-waldgruen shrink-0">{r.count}</span>
+          <span className="text-zinc-700 truncate">{r.label}</span>
+          <span className="text-zinc-900 shrink-0">{r.count}</span>
         </li>
       ))}
     </ul>

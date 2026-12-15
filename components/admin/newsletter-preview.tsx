@@ -51,7 +51,7 @@ export function NewsletterPreview({
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm tracking-[0.18em] uppercase text-waldgruen/45 font-medium">
+        <h2 className="text-sm tracking-[0.18em] uppercase text-zinc-500 font-medium">
           Vorschau
         </h2>
         <div className="inline-flex rounded-full bg-mehlcreme/40 p-1">
@@ -63,7 +63,7 @@ export function NewsletterPreview({
               className={`rounded-full px-4 py-1.5 text-sm transition ${
                 view === v
                   ? "bg-waldgruen text-mehlcreme"
-                  : "text-waldgruen/70 hover:text-waldgruen"
+                  : "text-zinc-600 hover:text-zinc-900"
               }`}
             >
               {v === "ansicht" ? "Ansicht" : "HTML-Code"}
@@ -74,7 +74,7 @@ export function NewsletterPreview({
 
       {view === "ansicht" ? (
         <div
-          className={`mt-4 rounded-2xl ring-1 ring-waldgruen/10 max-h-[34rem] overflow-auto ${
+          className={`mt-4 rounded-lg ring-1 ring-zinc-200 max-h-[34rem] overflow-auto ${
             bare ? "bg-[#2e3d2c] p-0" : "bg-[#f7f6f3] p-3"
           }`}
         >
@@ -100,7 +100,7 @@ export function NewsletterPreview({
                   className={`rounded-full px-4 py-1.5 text-sm transition ${
                     scope === v
                       ? "bg-waldgruen text-mehlcreme"
-                      : "text-waldgruen/70 hover:text-waldgruen"
+                      : "text-zinc-600 hover:text-zinc-900"
                   }`}
                 >
                   {label}
@@ -110,7 +110,7 @@ export function NewsletterPreview({
 
             <div className="flex items-center gap-3">
               {copyState === "ok" && (
-                <span role="status" className="text-xs text-waldgruen/60">
+                <span role="status" className="text-xs text-zinc-600">
                   Kopiert ✓
                 </span>
               )}
@@ -122,18 +122,18 @@ export function NewsletterPreview({
               <button
                 type="button"
                 onClick={copy}
-                className="rounded-full border border-waldgruen/30 text-waldgruen hover:border-tonwarm hover:text-tonwarm px-5 py-1.5 text-sm font-medium transition-colors whitespace-nowrap"
+                className="rounded-full border border-zinc-300 text-zinc-900 hover:border-tonwarm hover:text-tonwarm px-5 py-1.5 text-sm font-medium transition-colors whitespace-nowrap"
               >
                 Kopieren
               </button>
             </div>
           </div>
 
-          <pre className="mt-3 rounded-2xl ring-1 ring-waldgruen/10 bg-white px-4 py-4 max-h-[34rem] overflow-auto text-xs leading-relaxed text-waldgruen/80 whitespace-pre-wrap break-words select-text">
+          <pre className="mt-3 rounded-lg ring-1 ring-zinc-200 bg-white px-4 py-4 max-h-[34rem] overflow-auto text-xs leading-relaxed text-zinc-700 whitespace-pre-wrap break-words select-text">
             {code}
           </pre>
 
-          <p className="mt-2 text-xs text-waldgruen/40 leading-relaxed">
+          <p className="mt-2 text-xs text-zinc-500 leading-relaxed">
             {scope === "voll"
               ? "Das komplette Dokument, so wie es rausgegangen ist. Platzhalter wie {{name}} stehen noch drin — die werden erst pro Empfängerin ersetzt, genau wie die Zähl-Links und der persönliche Abmeldelink."
               : "Nur der Teil, den du im Composer geschrieben hast — den kannst du dort wieder einfügen und darauf aufbauen. Kopfzeile und Footer kommen beim Senden automatisch dazu."}

@@ -27,15 +27,15 @@ function Ueberschrift() {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-display font-normal text-waldgruen">Aufgaben</h1>
+        <h1 className="text-lg font-semibold text-zinc-900">Aufgaben</h1>
         <Link
           href="/admin/aufgaben/verlauf"
-          className="text-sm text-waldgruen/50 underline underline-offset-2 hover:text-waldgruen"
+          className="text-sm text-zinc-500 underline underline-offset-2 hover:text-zinc-900"
         >
           Verlauf ansehen
         </Link>
       </div>
-      <p className="mt-2 max-w-2xl text-waldgruen/55">
+      <p className="mt-0.5 max-w-2xl text-[13px] text-zinc-500">
         Was in welcher Schicht zu tun ist. Das Team sieht beim Schichtbeginn genau die
         Punkte, die hier auf der jeweiligen Schicht liegen.
       </p>
@@ -50,14 +50,14 @@ function Wochenraster({ anzahl }: { anzahl: Map<string, number> }) {
       <div className="grid min-w-[38rem] grid-cols-7 gap-2">
         {WOCHENTAGE.map((tag) => (
           <div key={tag.wert} className="space-y-2">
-            <p className="text-center text-xs font-medium text-waldgruen/50">{tag.kurz}</p>
+            <p className="text-center text-xs font-medium text-zinc-500">{tag.kurz}</p>
 
             {(["frueh", "spaet"] as const).map((schicht) => {
               if (schicht === "spaet" && !hatSpaetschicht(tag.wert)) {
                 return (
                   <div
                     key={schicht}
-                    className="rounded-xl border border-dashed border-waldgruen/12 px-2 py-4 text-center text-xs text-waldgruen/25"
+                    className="rounded-xl border border-dashed border-zinc-200 px-2 py-4 text-center text-xs text-zinc-400"
                   >
                     —
                   </div>
@@ -70,20 +70,20 @@ function Wochenraster({ anzahl }: { anzahl: Map<string, number> }) {
                   key={schicht}
                   className={`rounded-xl px-2 py-4 text-center ${
                     leer
-                      ? "border border-dashed border-tonwarm/40 bg-tonwarm/5"
-                      : "bg-waldgruen text-mehlcreme"
+                      ? "border border-dashed border-amber-300 bg-amber-50"
+                      : "border border-zinc-200 bg-white"
                   }`}
                 >
                   <p
-                    className={`font-display text-2xl ${
-                      leer ? "text-tonwarm-dark" : "text-mehlcreme"
+                    className={`text-xl font-semibold tabular-nums ${
+                      leer ? "text-amber-700" : "text-zinc-900"
                     }`}
                   >
                     {leer ? "0" : n}
                   </p>
                   <p
                     className={`mt-0.5 text-[11px] ${
-                      leer ? "text-tonwarm-dark/70" : "text-mehlcreme/60"
+                      leer ? "text-amber-700/80" : "text-zinc-500"
                     }`}
                   >
                     {SCHICHT_KURZ[schicht]}
@@ -127,7 +127,7 @@ function AufgabeZeile({
                 type="submit"
                 disabled={gesperrt}
                 aria-label={richtung === "hoch" ? "Nach oben" : "Nach unten"}
-                className="px-1 text-xs leading-none text-waldgruen/35 transition-colors hover:text-waldgruen disabled:opacity-20 disabled:hover:text-waldgruen/35"
+                className="px-1 text-xs leading-none text-zinc-400 transition-colors hover:text-zinc-900 disabled:opacity-20 disabled:hover:text-zinc-400"
               >
                 {zeichen}
               </button>
@@ -138,24 +138,24 @@ function AufgabeZeile({
 
       <div className="min-w-[14rem] flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium text-waldgruen">{aufgabe.titel}</span>
+          <span className="font-medium text-zinc-900">{aufgabe.titel}</span>
           {aufgabe.nachweis !== "keiner" && (
             <span className="rounded-full border border-tonwarm/40 px-2 py-0.5 text-[11px] uppercase tracking-wide text-tonwarm-dark">
               {NACHWEIS_LABEL[aufgabe.nachweis]}
             </span>
           )}
           {aufgabe.bereich && (
-            <span className="rounded-full bg-waldgruen/8 px-2 py-0.5 text-[11px] text-waldgruen/60">
+            <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] text-zinc-600">
               {aufgabe.bereich}
             </span>
           )}
         </div>
 
         {aufgabe.beschreibung && (
-          <p className="mt-1 line-clamp-2 text-sm text-waldgruen/55">{aufgabe.beschreibung}</p>
+          <p className="mt-1 line-clamp-2 text-sm text-zinc-500">{aufgabe.beschreibung}</p>
         )}
 
-        <p className="mt-1.5 text-xs text-waldgruen/45">
+        <p className="mt-1.5 text-xs text-zinc-500">
           {aufgabe.rhythmus === "einmalig"
             ? `Einmalig am ${aufgabe.datum ?? "?"}${
                 slots[0] ? ` · ${SCHICHT_ZEIT[slots[0].schicht].label}` : ""
@@ -167,7 +167,7 @@ function AufgabeZeile({
       <div className="flex items-center gap-3 pt-0.5">
         <Link
           href={`/admin/aufgaben?bearbeiten=${aufgabe.id}#formular`}
-          className="text-sm text-waldgruen/55 transition-colors hover:text-waldgruen"
+          className="text-sm text-zinc-500 transition-colors hover:text-zinc-900"
         >
           Bearbeiten
         </Link>
@@ -176,7 +176,7 @@ function AufgabeZeile({
           <input type="hidden" name="aktiv" value={aufgabe.aktiv ? "0" : "1"} />
           <button
             type="submit"
-            className="text-sm text-waldgruen/40 transition-colors hover:text-tonwarm-dark"
+            className="text-sm text-zinc-500 transition-colors hover:text-tonwarm-dark"
           >
             {aufgabe.aktiv ? "Stilllegen" : "Wieder aufnehmen"}
           </button>
@@ -218,11 +218,11 @@ export default async function AufgabenPage({
       <Ueberschrift />
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium uppercase tracking-[0.18em] text-waldgruen/45">
+        <h2 className="text-[13px] font-semibold text-zinc-900">
           Die Woche im Überblick
         </h2>
         <Wochenraster anzahl={anzahl} />
-        <p className="text-xs text-waldgruen/45">
+        <p className="text-xs text-zinc-500">
           Früh {SCHICHT_ZEIT.frueh.von}–{SCHICHT_ZEIT.frueh.bis} Uhr, spät{" "}
           {SCHICHT_ZEIT.spaet.von}–{SCHICHT_ZEIT.spaet.bis} Uhr. Einmalige Aufgaben sind
           hier nicht mitgezählt.
@@ -230,10 +230,10 @@ export default async function AufgabenPage({
       </section>
 
       <section id="formular" className="space-y-4">
-        <h2 className="text-sm font-medium uppercase tracking-[0.18em] text-waldgruen/45">
+        <h2 className="text-[13px] font-semibold text-zinc-900">
           {entwurf ? "Aufgabe bearbeiten" : "Neue Aufgabe"}
         </h2>
-        <div className="max-w-2xl rounded-2xl bg-white p-6 ring-1 ring-waldgruen/10">
+        <div className="max-w-2xl rounded-lg bg-white p-6 ring-1 ring-zinc-200">
           {bearbeiten && !entwurf ? (
             <p className="text-sm text-tonwarm-dark">
               Diese Aufgabe gibt es nicht mehr.{" "}
@@ -264,18 +264,18 @@ export default async function AufgabenPage({
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-sm font-medium uppercase tracking-[0.18em] text-waldgruen/45">
+        <h2 className="text-[13px] font-semibold text-zinc-900">
           Alle Aufgaben ({aktive.length})
         </h2>
 
         {aktive.length === 0 ? (
-          <div className="rounded-2xl bg-white px-6 py-10 text-center ring-1 ring-waldgruen/10">
-            <p className="text-waldgruen/55">
+          <div className="rounded-lg bg-white px-6 py-10 text-center ring-1 ring-zinc-200">
+            <p className="text-zinc-500">
               Noch nichts angelegt. Trag oben die erste Aufgabe ein.
             </p>
           </div>
         ) : (
-          <ul className="divide-y divide-waldgruen/8 overflow-hidden rounded-2xl bg-white ring-1 ring-waldgruen/10">
+          <ul className="divide-y divide-waldgruen/8 overflow-hidden rounded-lg bg-white ring-1 ring-zinc-200">
             {aktive.map((a, i) => (
               <AufgabeZeile
                 key={a.id}
@@ -290,14 +290,14 @@ export default async function AufgabenPage({
 
       {stillgelegt.length > 0 && (
         <section className="space-y-4">
-          <h2 className="text-sm font-medium uppercase tracking-[0.18em] text-waldgruen/45">
+          <h2 className="text-[13px] font-semibold text-zinc-900">
             Stillgelegt ({stillgelegt.length})
           </h2>
-          <p className="max-w-2xl text-sm text-waldgruen/50">
+          <p className="max-w-2xl text-sm text-zinc-500">
             Taucht in keiner Schicht mehr auf. Nicht gelöscht, damit der Verlauf lesbar
             bleibt — jederzeit wieder aufnehmbar.
           </p>
-          <ul className="divide-y divide-waldgruen/8 overflow-hidden rounded-2xl bg-white/60 opacity-70 ring-1 ring-waldgruen/10">
+          <ul className="divide-y divide-waldgruen/8 overflow-hidden rounded-lg bg-white/60 opacity-70 ring-1 ring-zinc-200">
             {stillgelegt.map((a) => (
               <AufgabeZeile key={a.id} aufgabe={a} erste letzte />
             ))}

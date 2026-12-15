@@ -25,10 +25,10 @@ import { CONTACT, SITE } from "@/lib/site";
 const INITIAL: SendState = { status: "idle", message: "" };
 
 const inputCls =
-  "w-full rounded-xl border border-waldgruen/20 bg-white px-4 py-2.5 text-waldgruen placeholder-waldgruen/35 outline-none transition focus:border-tonwarm focus:ring-2 focus:ring-tonwarm/20";
+  "w-full rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-zinc-900 placeholder-waldgruen/35 outline-none transition focus:border-tonwarm focus:ring-2 focus:ring-tonwarm/20";
 
 const chipCls =
-  "rounded-full bg-mehlcreme/60 hover:bg-tonwarm/15 text-waldgruen text-xs px-3 py-1.5 transition-colors";
+  "rounded-full bg-mehlcreme/60 hover:bg-tonwarm/15 text-zinc-900 text-xs px-3 py-1.5 transition-colors";
 
 // E-Mail-sichere Bausteine zum Einfügen ins eigene HTML (gleiche Marken-Optik
 // wie die Vorlagen-Bausteine).
@@ -88,7 +88,7 @@ function HtmlEditor({
   return (
     <div>
       <div className="flex flex-wrap items-center gap-1.5 mb-2">
-        <span className="text-xs text-waldgruen/40 mr-1">Einfügen:</span>
+        <span className="text-xs text-zinc-500 mr-1">Einfügen:</span>
         {HTML_VARS.map((v) => (
           <button key={v} type="button" onClick={() => insert(v)} className={chipCls}>
             {v}
@@ -114,7 +114,7 @@ function HtmlEditor({
       </div>
 
       {showPhotos && (
-        <div className="mb-2 rounded-xl ring-1 ring-waldgruen/15 bg-white p-2">
+        <div className="mb-2 rounded-xl ring-1 ring-zinc-200 bg-white p-2">
           <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5 max-h-52 overflow-auto">
             {SITE_PHOTOS.map((p) => (
               <button
@@ -127,7 +127,7 @@ function HtmlEditor({
                   );
                   setShowPhotos(false);
                 }}
-                className="aspect-square rounded-lg overflow-hidden ring-1 ring-waldgruen/15 hover:ring-tonwarm/50 transition"
+                className="aspect-square rounded-lg overflow-hidden ring-1 ring-zinc-200 hover:ring-tonwarm/50 transition"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -150,7 +150,7 @@ function HtmlEditor({
         placeholder="<h1>…</h1><p>…</p>"
         className={`${inputCls} resize-y font-mono text-xs`}
       />
-      <p className="mt-1 text-xs text-waldgruen/40">
+      <p className="mt-1 text-xs text-zinc-500">
         Kopfzeile, Footer, Personalisierung und Dark-Mode-Schutz kommen beim
         Versand automatisch dazu — wie bei den Vorlagen.
       </p>
@@ -167,7 +167,7 @@ function ImagePicker({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="rounded-xl ring-1 ring-waldgruen/15 bg-white p-2">
+    <div className="rounded-xl ring-1 ring-zinc-200 bg-white p-2">
       <div className="grid grid-cols-4 sm:grid-cols-5 gap-1.5 max-h-60 overflow-auto">
         <button
           type="button"
@@ -175,7 +175,7 @@ function ImagePicker({
           className={`aspect-square rounded-lg ring-1 flex items-center justify-center text-[10px] text-center leading-tight px-1 transition ${
             value === ""
               ? "ring-2 ring-tonwarm bg-tonwarm/5 text-tonwarm-dark"
-              : "ring-waldgruen/15 text-waldgruen/45 hover:ring-tonwarm/40"
+              : "ring-zinc-200 text-zinc-500 hover:ring-tonwarm/40"
           }`}
         >
           Kein Bild
@@ -191,7 +191,7 @@ function ImagePicker({
               className={`relative aspect-square rounded-lg overflow-hidden ring-1 transition ${
                 active
                   ? "ring-2 ring-tonwarm"
-                  : "ring-waldgruen/15 hover:ring-tonwarm/50"
+                  : "ring-zinc-200 hover:ring-tonwarm/50"
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -205,7 +205,7 @@ function ImagePicker({
           );
         })}
       </div>
-      <p className="mt-1.5 px-1 text-xs text-waldgruen/45">
+      <p className="mt-1.5 px-1 text-xs text-zinc-500">
         Klick ein Foto an — es wird oben in die Mail eingebaut.
       </p>
     </div>
@@ -226,7 +226,7 @@ function ContinuePanel({ campaigns }: { campaigns: OpenCampaign[] }) {
 
   if (campaigns.length === 0) {
     return (
-      <div className="mt-5 rounded-2xl ring-1 ring-waldgruen/15 bg-white/70 p-5 max-w-2xl text-sm text-waldgruen/60">
+      <div className="mt-5 rounded-lg ring-1 ring-zinc-200 bg-white/70 p-5 max-w-2xl text-sm text-zinc-600">
         Alle Kampagnen sind vollständig versendet. Starte links eine neue.
       </div>
     );
@@ -236,14 +236,14 @@ function ContinuePanel({ campaigns }: { campaigns: OpenCampaign[] }) {
   const open = Math.max(0, sel.recipientCount - sel.sentCount);
 
   return (
-    <div className="mt-5 rounded-2xl ring-1 ring-waldgruen/15 bg-white/70 p-5 max-w-2xl">
-      <p className="text-sm font-medium text-waldgruen">Kampagne fortsetzen</p>
-      <p className="mt-0.5 text-xs text-waldgruen/45">
+    <div className="mt-5 rounded-lg ring-1 ring-zinc-200 bg-white/70 p-5 max-w-2xl">
+      <p className="text-sm font-medium text-zinc-900">Kampagne fortsetzen</p>
+      <p className="mt-0.5 text-xs text-zinc-500">
         Schickt dieselbe Kampagne an die Angemeldeten, die sie noch nicht haben
         — ohne Duplikate. (Wegen Tageslimit ggf. über mehrere Tage.)
       </p>
 
-      <label className="mt-4 block text-xs font-medium text-waldgruen/70 mb-1">
+      <label className="mt-4 block text-xs font-medium text-zinc-600 mb-1">
         Welche Kampagne?
       </label>
       <select
@@ -258,8 +258,8 @@ function ContinuePanel({ campaigns }: { campaigns: OpenCampaign[] }) {
         ))}
       </select>
 
-      <p className="mt-3 text-sm text-waldgruen/70">
-        <strong className="text-waldgruen">{open}</strong> haben sie noch nicht.
+      <p className="mt-3 text-sm text-zinc-600">
+        <strong className="text-zinc-900">{open}</strong> haben sie noch nicht.
         {sel.sentCount === 0 && (
           <span className="text-tonwarm-dark">
             {" "}
@@ -274,7 +274,7 @@ function ContinuePanel({ campaigns }: { campaigns: OpenCampaign[] }) {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex items-center gap-2 bg-tonwarm hover:bg-tonwarm-dark text-white px-7 py-3 rounded-full font-medium transition-colors disabled:opacity-60"
+          className="inline-flex items-center gap-2 bg-waldgruen hover:bg-waldgruen-dark text-white px-4 py-2 rounded-md font-medium transition-colors disabled:opacity-60"
         >
           {pending ? "Wird gesendet …" : `An die restlichen ${open} senden`}
         </button>
@@ -283,7 +283,7 @@ function ContinuePanel({ campaigns }: { campaigns: OpenCampaign[] }) {
         <p
           role="alert"
           className={`mt-2 text-sm ${
-            state.status === "ok" ? "text-waldgruen/70" : "text-tonwarm-dark"
+            state.status === "ok" ? "text-zinc-600" : "text-tonwarm-dark"
           }`}
         >
           {state.message}
@@ -368,18 +368,18 @@ export function NewsletterComposer({
 
   return (
     <section>
-      <h2 className="text-sm tracking-[0.18em] uppercase text-waldgruen/45 font-medium">
+      <h2 className="text-sm tracking-[0.18em] uppercase text-zinc-500 font-medium">
         Newsletter schreiben
       </h2>
-      <p className="mt-2 text-sm text-waldgruen/55">
-        Geht an <strong className="text-waldgruen">{recipientCount}</strong>{" "}
+      <p className="mt-2 text-sm text-zinc-500">
+        Geht an <strong className="text-zinc-900">{recipientCount}</strong>{" "}
         angemeldete Empfänger. Wähl eine Vorlage (kommt als fertiges Beispiel),
         pass sie an — Kopfzeile &amp; Impressum-Footer sind schon dabei.
       </p>
 
       {/* Kampagne: neu starten oder eine bestehende fortsetzen */}
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        <span className="text-sm text-waldgruen/60">Kampagne:</span>
+        <span className="text-sm text-zinc-600">Kampagne:</span>
         <div className="inline-flex rounded-full bg-mehlcreme/40 p-1">
           <button
             type="button"
@@ -387,7 +387,7 @@ export function NewsletterComposer({
             className={`rounded-full px-4 py-1.5 text-sm transition ${
               mode === "new"
                 ? "bg-waldgruen text-mehlcreme"
-                : "text-waldgruen/70 hover:text-waldgruen"
+                : "text-zinc-600 hover:text-zinc-900"
             }`}
           >
             Neue starten
@@ -399,7 +399,7 @@ export function NewsletterComposer({
             className={`rounded-full px-4 py-1.5 text-sm transition disabled:opacity-40 disabled:cursor-not-allowed ${
               mode === "continue"
                 ? "bg-waldgruen text-mehlcreme"
-                : "text-waldgruen/70 hover:text-waldgruen"
+                : "text-zinc-600 hover:text-zinc-900"
             }`}
           >
             Fortsetzen{openCampaigns.length ? ` (${openCampaigns.length})` : ""}
@@ -413,10 +413,10 @@ export function NewsletterComposer({
         <div className="mt-5 max-w-md">
           <label
             htmlFor="campaignName"
-            className="block text-sm font-medium text-waldgruen mb-1.5"
+            className="block text-sm font-medium text-zinc-900 mb-1.5"
           >
             Kampagnen-Name{" "}
-            <span className="font-normal text-waldgruen/40">
+            <span className="font-normal text-zinc-500">
               (optional, zum Wiederfinden)
             </span>
           </label>
@@ -439,13 +439,13 @@ export function NewsletterComposer({
               key={t.id}
               type="button"
               onClick={() => choose(t.id)}
-              className={`text-left rounded-2xl p-2 ring-1 transition-all ${
+              className={`text-left rounded-lg p-2 ring-1 transition-all ${
                 active
                   ? "ring-2 ring-tonwarm bg-tonwarm/5"
-                  : "ring-waldgruen/15 bg-white hover:ring-tonwarm/40"
+                  : "ring-zinc-200 bg-white hover:ring-tonwarm/40"
               }`}
             >
-              <div className="h-[150px] overflow-hidden rounded-xl ring-1 ring-waldgruen/10 bg-white">
+              <div className="h-[150px] overflow-hidden rounded-xl ring-1 ring-zinc-200 bg-white">
                 <div
                   style={{
                     width: 600,
@@ -461,10 +461,10 @@ export function NewsletterComposer({
                   />
                 </div>
               </div>
-              <p className="mt-2 px-1 text-sm font-medium text-waldgruen">
+              <p className="mt-2 px-1 text-sm font-medium text-zinc-900">
                 {t.name}
               </p>
-              <p className="px-1 text-xs text-waldgruen/45 leading-snug">
+              <p className="px-1 text-xs text-zinc-500 leading-snug">
                 {t.description}
               </p>
             </button>
@@ -477,7 +477,7 @@ export function NewsletterComposer({
           <div>
             <label
               htmlFor="subject"
-              className="block text-sm font-medium text-waldgruen mb-1.5"
+              className="block text-sm font-medium text-zinc-900 mb-1.5"
             >
               Betreff
             </label>
@@ -494,13 +494,13 @@ export function NewsletterComposer({
           </div>
 
           {/* Kopfzeile (Header) — optional, bei eigenem HTML standardmäßig aus */}
-          <div className="rounded-2xl ring-1 ring-waldgruen/15 bg-white/70 p-4">
+          <div className="rounded-lg ring-1 ring-zinc-200 bg-white/70 p-4">
             <label className="flex items-center justify-between gap-3 cursor-pointer">
               <span>
-                <span className="block text-sm font-medium text-waldgruen">
+                <span className="block text-sm font-medium text-zinc-900">
                   Kopfzeile anzeigen
                 </span>
-                <span className="block text-xs text-waldgruen/45 mt-0.5">
+                <span className="block text-xs text-zinc-500 mt-0.5">
                   Briefkopf ganz oben. Bei „HTML selbst" aus — du baust ihn dort
                   selbst. (Footer/Impressum bleibt immer.)
                 </span>
@@ -514,10 +514,10 @@ export function NewsletterComposer({
             </label>
 
             {showHeader && (
-              <div className="mt-4 border-t border-waldgruen/10 pt-4">
+              <div className="mt-4 border-t border-zinc-200 pt-4">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-waldgruen/70 mb-1">
+                    <label className="block text-xs font-medium text-zinc-600 mb-1">
                       Titel
                     </label>
                     <input
@@ -528,7 +528,7 @@ export function NewsletterComposer({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-waldgruen/70 mb-1">
+                    <label className="block text-xs font-medium text-zinc-600 mb-1">
                       Stil
                     </label>
                     <select
@@ -545,7 +545,7 @@ export function NewsletterComposer({
                   </div>
                 </div>
                 <div className="mt-3">
-                  <label className="block text-xs font-medium text-waldgruen/70 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 mb-1">
                     Unterzeile
                   </label>
                   <input
@@ -561,9 +561,9 @@ export function NewsletterComposer({
           </div>
 
           {/* Personalisierung — Platzhalter, die pro Empfänger ersetzt werden */}
-          <div className="rounded-2xl ring-1 ring-waldgruen/15 bg-white/70 p-4">
-            <p className="text-sm font-medium text-waldgruen">Personalisierung</p>
-            <p className="mt-0.5 text-xs text-waldgruen/45">
+          <div className="rounded-lg ring-1 ring-zinc-200 bg-white/70 p-4">
+            <p className="text-sm font-medium text-zinc-900">Personalisierung</p>
+            <p className="mt-0.5 text-xs text-zinc-500">
               Setz diese Platzhalter in Betreff oder Text ein — sie werden pro
               Empfänger ersetzt:
             </p>
@@ -571,13 +571,13 @@ export function NewsletterComposer({
               {["{{vorname}}", "{{name}}", "{{email}}"].map((v) => (
                 <code
                   key={v}
-                  className="rounded-md bg-mehlcreme/60 px-2 py-1 text-xs text-waldgruen"
+                  className="rounded-md bg-mehlcreme/60 px-2 py-1 text-xs text-zinc-900"
                 >
                   {v}
                 </code>
               ))}
             </div>
-            <label className="mt-3 block text-xs font-medium text-waldgruen/70 mb-1">
+            <label className="mt-3 block text-xs font-medium text-zinc-600 mb-1">
               Falls kein Name bekannt ist, nutze:
             </label>
             <input
@@ -591,7 +591,7 @@ export function NewsletterComposer({
 
           {template.fields.map((f) => (
             <div key={f.key}>
-              <label className="block text-sm font-medium text-waldgruen mb-1.5">
+              <label className="block text-sm font-medium text-zinc-900 mb-1.5">
                 {f.label}
               </label>
               {f.type === "image" ? (
@@ -635,14 +635,14 @@ export function NewsletterComposer({
           <input type="hidden" name="scheduledAt" value={scheduledIso} />
 
           {/* Sendezeitpunkt — leer = sofort. Gesetzt = der Cron schickt ihn dann. */}
-          <div className="rounded-2xl ring-1 ring-waldgruen/15 bg-white/70 p-4">
+          <div className="rounded-lg ring-1 ring-zinc-200 bg-white/70 p-4">
             <label
               htmlFor="scheduledLocal"
-              className="block text-sm font-medium text-waldgruen"
+              className="block text-sm font-medium text-zinc-900"
             >
               Wann senden?
             </label>
-            <p className="mt-0.5 mb-3 text-xs text-waldgruen/45">
+            <p className="mt-0.5 mb-3 text-xs text-zinc-500">
               Leer lassen = sofort. Oder einen Zeitpunkt wählen — dann geht der
               Newsletter automatisch dann raus (auch wenn dein Rechner aus ist).
               Er bekommt alle, die bis dahin angemeldet sind.
@@ -659,7 +659,7 @@ export function NewsletterComposer({
                 <button
                   type="button"
                   onClick={() => setScheduledLocal("")}
-                  className="text-xs text-waldgruen/50 underline hover:text-tonwarm"
+                  className="text-xs text-zinc-500 underline hover:text-tonwarm"
                 >
                   zurücksetzen (sofort senden)
                 </button>
@@ -681,10 +681,10 @@ export function NewsletterComposer({
           {sizeNotice && (
             <p
               role="alert"
-              className={`rounded-2xl p-4 text-sm ring-1 ${
+              className={`rounded-lg p-4 text-sm ring-1 ${
                 sizeNotice.level === "error"
                   ? "bg-tonwarm/10 ring-tonwarm/40 text-tonwarm-dark"
-                  : "bg-white/70 ring-waldgruen/15 text-waldgruen/70"
+                  : "bg-white/70 ring-zinc-200 text-zinc-600"
               }`}
             >
               {sizeNotice.level === "error" ? "⚠️ " : "Hinweis: "}
@@ -692,7 +692,7 @@ export function NewsletterComposer({
             </p>
           )}
 
-          <label className="flex items-start gap-2.5 text-sm text-waldgruen/70">
+          <label className="flex items-start gap-2.5 text-sm text-zinc-600">
             <input
               type="checkbox"
               name="confirm"
@@ -710,7 +710,7 @@ export function NewsletterComposer({
             <button
               type="submit"
               disabled={pending || recipientCount === 0 || tooLarge}
-              className="inline-flex items-center gap-2 bg-tonwarm hover:bg-tonwarm-dark text-white px-7 py-3 rounded-full font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 bg-waldgruen hover:bg-waldgruen-dark text-white px-4 py-2 rounded-md font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {pending
                 ? isScheduled
@@ -724,7 +724,7 @@ export function NewsletterComposer({
               <span
                 role="alert"
                 className={`text-sm ${
-                  state.status === "ok" ? "text-waldgruen/70" : "text-tonwarm-dark"
+                  state.status === "ok" ? "text-zinc-600" : "text-tonwarm-dark"
                 }`}
               >
                 {state.message}
@@ -735,11 +735,11 @@ export function NewsletterComposer({
 
         {/* Live-Vorschau: ganze Mail inkl. Kopfzeile und Footer */}
         <div>
-          <span className="text-sm font-medium text-waldgruen">
+          <span className="text-sm font-medium text-zinc-900">
             Vorschau (komplette Mail)
           </span>
           <div
-            className={`mt-1.5 rounded-xl ring-1 ring-waldgruen/10 min-h-[20rem] overflow-auto ${
+            className={`mt-1.5 rounded-xl ring-1 ring-zinc-200 min-h-[20rem] overflow-auto ${
               bare ? "bg-[#2e3d2c] p-0" : "bg-[#f7f6f3] p-3"
             }`}
           >
@@ -748,7 +748,7 @@ export function NewsletterComposer({
               dangerouslySetInnerHTML={{ __html: preview }}
             />
           </div>
-          <p className="mt-2 text-xs text-waldgruen/40">
+          <p className="mt-2 text-xs text-zinc-500">
             So kommt die Mail an — Kopfzeile, dein Inhalt und das
             Impressum-Footer-Band. Platzhalter sind hier mit Beispiel-Daten
             gefüllt (z. B. Maria); pro Empfänger steht dann der echte Name. Der
@@ -760,10 +760,10 @@ export function NewsletterComposer({
       {/* Test-Versand (eigenes Formular, nicht im Sende-Formular verschachtelt) */}
       <form
         action={testFormAction}
-        className="mt-6 rounded-2xl ring-1 ring-waldgruen/15 bg-white/70 p-4"
+        className="mt-6 rounded-lg ring-1 ring-zinc-200 bg-white/70 p-4"
       >
-        <p className="text-sm font-medium text-waldgruen">Erst testen</p>
-        <p className="mt-0.5 mb-3 text-xs text-waldgruen/45">
+        <p className="text-sm font-medium text-zinc-900">Erst testen</p>
+        <p className="mt-0.5 mb-3 text-xs text-zinc-500">
           Schick dir den aktuellen Entwurf an eine Adresse, bevor er an alle
           geht. Der Betreff bekommt ein „[Test]" vorangestellt.
         </p>
@@ -789,7 +789,7 @@ export function NewsletterComposer({
           <button
             type="submit"
             disabled={testPending || tooLarge}
-            className="rounded-full border border-waldgruen/30 text-waldgruen hover:border-tonwarm hover:text-tonwarm px-6 py-2.5 font-medium transition-colors disabled:opacity-60 whitespace-nowrap"
+            className="rounded-full border border-zinc-300 text-zinc-900 hover:border-tonwarm hover:text-tonwarm px-6 py-2.5 font-medium transition-colors disabled:opacity-60 whitespace-nowrap"
           >
             {testPending ? "Sende Test …" : "Test senden"}
           </button>
@@ -798,7 +798,7 @@ export function NewsletterComposer({
           <p
             role="alert"
             className={`mt-2 text-sm ${
-              testState.status === "ok" ? "text-waldgruen/70" : "text-tonwarm-dark"
+              testState.status === "ok" ? "text-zinc-600" : "text-tonwarm-dark"
             }`}
           >
             {testState.message}

@@ -22,7 +22,7 @@ export default async function VersandPage() {
   if (!(await dbReachable())) {
     return (
       <div>
-        <h1 className="text-3xl font-display font-normal text-waldgruen">
+        <h1 className="text-lg font-semibold text-zinc-900">
           Gesendete Newsletter
         </h1>
         <div className="mt-6">
@@ -37,17 +37,17 @@ export default async function VersandPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-display font-normal text-waldgruen">
+        <h1 className="text-lg font-semibold text-zinc-900">
           Gesendete Newsletter
         </h1>
-        <p className="mt-2 text-waldgruen/55 text-sm">
+        <p className="mt-0.5 max-w-2xl text-[13px] text-zinc-500">
           Jede versendete Kampagne mit Öffnungen, Klicks und Abmeldungen. Klick
           auf eine Kampagne für die Vorschau und Details.
         </p>
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-2xl bg-white ring-1 ring-waldgruen/10 px-5 py-10 text-center text-sm text-waldgruen/45">
+        <div className="rounded-lg bg-white ring-1 ring-zinc-200 px-5 py-10 text-center text-sm text-zinc-500">
           Noch kein Newsletter versendet. Sobald du einen verschickst, taucht er
           hier mit Auswertung auf.
         </div>
@@ -58,7 +58,7 @@ export default async function VersandPage() {
             return (
               <li
                 key={n.id}
-                className="rounded-2xl bg-white ring-1 ring-waldgruen/10 overflow-hidden"
+                className="rounded-lg bg-white ring-1 ring-zinc-200 overflow-hidden"
               >
                 <Link
                   href={`/admin/versand/${n.id}`}
@@ -67,7 +67,7 @@ export default async function VersandPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-medium text-waldgruen truncate">
+                        <p className="font-medium text-zinc-900 truncate">
                           {n.name || n.subject}
                         </p>
                         {n.scheduledAt != null && (
@@ -76,7 +76,7 @@ export default async function VersandPage() {
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 text-xs text-waldgruen/45">
+                      <p className="mt-0.5 text-xs text-zinc-500">
                         {n.name ? `${n.subject} · ` : ""}
                         {n.scheduledAt != null
                           ? `Geht automatisch am ${n.scheduledAtLabel} raus · ${n.recipientCount} Empfänger eingeplant`
@@ -92,12 +92,12 @@ export default async function VersandPage() {
                 </Link>
 
                 {open > 0 && (
-                  <div className="border-t border-waldgruen/10 bg-mehlcreme/20 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-xs text-waldgruen/60">
+                  <div className="border-t border-zinc-200 bg-mehlcreme/20 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-xs text-zinc-600">
                       {n.scheduledAt != null ? (
                         <>
                           Geht am{" "}
-                          <strong className="text-waldgruen">
+                          <strong className="text-zinc-900">
                             {n.scheduledAtLabel}
                           </strong>{" "}
                           von allein raus — du musst nichts tun. Soll er früher
@@ -105,7 +105,7 @@ export default async function VersandPage() {
                         </>
                       ) : (
                         <>
-                          <strong className="text-waldgruen">{open}</strong>{" "}
+                          <strong className="text-zinc-900">{open}</strong>{" "}
                           haben ihn noch nicht — weitersenden geht ohne
                           Duplikate (jeder bekommt ihn nur einmal).
                         </>
@@ -131,8 +131,8 @@ export default async function VersandPage() {
 function Stat({ value, label }: { value: number; label: string }) {
   return (
     <div className="text-center">
-      <p className="font-display text-2xl text-waldgruen leading-none">{value}</p>
-      <p className="mt-1 text-[0.65rem] uppercase tracking-wide text-waldgruen/40">
+      <p className="text-2xl text-zinc-900 leading-none">{value}</p>
+      <p className="mt-1 text-[0.65rem] uppercase tracking-wide text-zinc-500">
         {label}
       </p>
     </div>
