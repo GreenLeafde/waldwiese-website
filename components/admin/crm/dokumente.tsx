@@ -31,7 +31,7 @@ export function DokumentLeiste({ zurueck, text }: { zurueck: string; text?: stri
 }
 
 const blatt =
-  "mx-auto max-w-[190mm] border border-waldgruen/15 bg-white p-8 text-black print:max-w-none print:border-0 print:p-0";
+  "papier mx-auto max-w-[190mm] border border-waldgruen/15 bg-white p-8 text-black print:max-w-none print:border-0 print:p-0";
 
 /* ------------------------------ Laufzettel ------------------------------ */
 

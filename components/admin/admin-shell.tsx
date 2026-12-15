@@ -170,16 +170,16 @@ export function AdminShell({
   );
 
   return (
-    <div className="min-h-svh bg-white text-zinc-900 sm:flex print:block">
+    <div className="min-h-svh bg-[var(--crm-bg)] text-zinc-900 sm:flex print:block print:bg-white">
       {/* Schmale Icon-Leiste (ab 640 px) bzw. volle Seitenleiste (ab 1024 px) */}
-      <aside className="sticky top-0 hidden h-svh w-12 shrink-0 flex-col border-r border-zinc-200 bg-[#fafafa] sm:flex lg:hidden print:hidden">
+      <aside className="sticky top-0 hidden h-svh w-12 shrink-0 flex-col border-r border-zinc-200 bg-[var(--crm-bg)] sm:flex lg:hidden print:hidden">
         <Link href={start} className="flex h-11 items-center justify-center border-b border-zinc-200" aria-label="Start">
           {marke}
         </Link>
         {nav(false)}
         {fuss(false)}
       </aside>
-      <aside className="sticky top-0 hidden h-svh w-[216px] shrink-0 flex-col border-r border-zinc-200 bg-[#fafafa] lg:flex print:hidden">
+      <aside className="sticky top-0 hidden h-svh w-[216px] shrink-0 flex-col border-r border-zinc-200 bg-[var(--crm-bg)] lg:flex print:hidden">
         <Link href={start} className="flex h-11 items-center gap-2 border-b border-zinc-200 px-3 text-[13px] font-semibold">
           {marke}
           Wald &amp; Wiese
@@ -191,7 +191,7 @@ export function AdminShell({
       {/* Aufgeklapptes Menue auf dem Handy */}
       {menue && (
         <div className="fixed inset-0 z-40 flex sm:hidden print:hidden" onClick={() => setMenue(false)}>
-          <div className="flex w-64 flex-col border-r border-zinc-200 bg-[#fafafa]" onClick={(e) => e.stopPropagation()}>
+          <div className="flex w-64 flex-col border-r border-zinc-200 bg-[var(--crm-bg)]" onClick={(e) => e.stopPropagation()}>
             <div className="flex h-11 items-center gap-2 border-b border-zinc-200 px-3 text-[13px] font-semibold">
               {marke}
               Wald &amp; Wiese

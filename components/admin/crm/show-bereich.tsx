@@ -22,11 +22,32 @@ const VERTRAG_FARBE = {
   unterschrieben: "bg-emerald-50 text-emerald-800 ring-emerald-200",
 } as const;
 
+/** Eine Farbe je Format — dieselbe wie auf der Übersicht. */
+const FORMAT_TON = {
+  krimi: { flaeche: "bg-rose-50 ring-rose-200", akzent: "text-rose-700", balken: "bg-rose-500", knopf: "text-rose-800 hover:bg-rose-100" },
+  magic: { flaeche: "bg-violet-50 ring-violet-200", akzent: "text-violet-700", balken: "bg-violet-500", knopf: "text-violet-800 hover:bg-violet-100" },
+  italienisch: { flaeche: "bg-emerald-50 ring-emerald-200", akzent: "text-emerald-700", balken: "bg-emerald-500", knopf: "text-emerald-800 hover:bg-emerald-100" },
+  sonstiges: { flaeche: "bg-zinc-50 ring-zinc-200", akzent: "text-zinc-600", balken: "bg-zinc-500", knopf: "text-zinc-700 hover:bg-zinc-100" },
+} as const;
+
+/** Kanal-Punkt im Marketing-Plan: Farbe nur zur Unterscheidung. */
+const KANAL_PUNKT: Record<string, string> = {
+  Instagram: "bg-pink-500",
+  Facebook: "bg-blue-500",
+  Newsletter: "bg-sky-400",
+  "Google-Anzeige": "bg-amber-400",
+  "Meta-Anzeige": "bg-indigo-400",
+  Website: "bg-emerald-500",
+  "Plakat / Flyer": "bg-orange-400",
+  Presse: "bg-zinc-400",
+  Radio: "bg-teal-400",
+};
+
 const Id = ({ eventId }: { eventId: string }) => <input type="hidden" name="eventId" value={eventId} />;
 
 function Karte({ titel, rechts, children, farbe = "bg-white" }: { titel: string; rechts?: React.ReactNode; children: React.ReactNode; farbe?: string }) {
   return (
-    <section className={`rounded-2xl border border-zinc-200 p-4 ${farbe}`}>
+    <section className={`rounded-xl border border-zinc-200 p-4 ${farbe}`}>
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-[15px] font-semibold text-zinc-900">{titel}</h2>
         {rechts}
@@ -59,27 +80,28 @@ export function ShowBereich({
   const gagen = kuenstler.reduce((a, k) => a + (k.gageCents ?? 0), 0);
   const budget = marketing.reduce((a, m) => a + (m.budgetCents ?? 0), 0);
   const erledigt = marketing.filter((m) => m.erledigt).length;
+  const ton = FORMAT_TON[show.format];
 
   return (
     <div className="mb-6 space-y-4">
       {/* Auslastung */}
-      <section className="rounded-2xl bg-violet-50 p-5">
+      <section className={`rounded-xl p-5 ring-1 ring-inset ${ton.flaeche}`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-wider text-violet-700">{FORMATE[show.format]} · Auslastung</p>
+            <p className={`text-[12px] font-semibold uppercase tracking-wider ${ton.akzent}`}>{FORMATE[show.format]} · Auslastung</p>
             <p className="mt-1 text-[28px] font-semibold tabular-nums leading-tight text-zinc-900">
               {verkauft}
               <span className="text-[18px] font-normal text-zinc-500"> / {show.plaetze ?? "?"} Plätze verkauft</span>
             </p>
           </div>
           {show.ticketUrl && (
-            <a href={show.ticketUrl} target="_blank" rel="noreferrer" className="rounded-full bg-white px-3 py-1.5 text-[13px] text-violet-800 hover:bg-violet-100">
+            <a href={show.ticketUrl} target="_blank" rel="noreferrer" className={`rounded-md bg-white px-3 py-1.5 text-[13px] ${ton.knopf}`}>
               Ticketshop ↗
             </a>
           )}
         </div>
-        <div className="mt-3 h-3 overflow-hidden rounded-full bg-white">
-          <div className="h-full rounded-full bg-violet-500 transition-all" style={{ width: `${quote ?? 0}%` }} />
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-white">
+          <div className={`h-full rounded-full transition-all ${ton.balken}`} style={{ width: `${quote ?? 0}%` }} />
         </div>
         <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
@@ -88,14 +110,14 @@ export function ShowBereich({
             ["Ticketumsatz", euro(umsatz)],
             ["Ticketpreis", show.preisCents != null ? euro(show.preisCents) : "–"],
           ].map(([k, v]) => (
-            <div key={k} className="rounded-xl bg-white/80 px-3 py-2">
+            <div key={k} className="rounded-lg bg-white px-3 py-2">
               <dt className="text-[11px] text-zinc-500">{k}</dt>
               <dd className="text-[15px] font-semibold tabular-nums text-zinc-900">{v}</dd>
             </div>
           ))}
         </dl>
         <details className="mt-3">
-          <summary className="cursor-pointer text-[12px] text-violet-800 hover:text-violet-950">Plätze, Preis und Ticket-Link ändern</summary>
+          <summary className="cursor-pointer text-[12px] text-zinc-500 hover:text-zinc-900">Plätze, Preis und Ticket-Link ändern</summary>
           <form action={showSpeichern} className="mt-2 grid gap-2 sm:grid-cols-4">
             <Id eventId={eventId} />
             <select name="format" defaultValue={show.format} className={feld}>
@@ -157,7 +179,7 @@ export function ShowBereich({
           {kuenstler.length === 0 && <p className="mb-3 text-[13px] text-zinc-500">Noch niemand eingetragen.</p>}
           <ul className="space-y-2">
             {kuenstler.map((k) => (
-              <li key={k.id} className="rounded-xl bg-zinc-50 p-3 text-[13px]">
+              <li key={k.id} className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-[13px]">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold text-zinc-900">{k.name}</span>
                   {k.rolle && <span className="text-zinc-500">{k.rolle}</span>}
@@ -241,7 +263,10 @@ export function ShowBereich({
                       {m.erledigt ? "✓" : ""}
                     </button>
                   </form>
-                  <span className="w-28 shrink-0 truncate rounded-md bg-zinc-100 px-1.5 py-0.5 text-center text-[12px] text-zinc-600">{m.kanal}</span>
+                  <span className="flex w-32 shrink-0 items-center gap-1.5 truncate text-[12px] text-zinc-500">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${KANAL_PUNKT[m.kanal] ?? "bg-zinc-400"}`} />
+                    {m.kanal}
+                  </span>
                   <span className={`min-w-0 flex-1 truncate ${m.erledigt ? "text-zinc-400 line-through" : "text-zinc-800"}`}>{m.titel}</span>
                   {m.budgetCents != null && <span className="shrink-0 tabular-nums text-zinc-500">{euro(m.budgetCents)}</span>}
                   <span className={`w-14 shrink-0 text-right tabular-nums ${ueber ? "font-medium text-rose-600" : "text-zinc-400"}`}>
