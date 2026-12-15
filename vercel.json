@@ -16,6 +16,10 @@
     {
       "path": "/api/cron/postfach",
       "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/cron/briefing",
+      "schedule": "0 6 * * *"
     }
   ]
 }
