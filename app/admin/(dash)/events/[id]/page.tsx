@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Funke } from "@/components/admin/crm/assistent";
 import { getStand } from "@/lib/crm-stand";
 import { notFound, redirect } from "next/navigation";
 import { requireViewer } from "@/lib/admin-auth";
@@ -180,10 +181,12 @@ export default async function FeierPage({ params }: { params: Promise<{ id: stri
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_272px]">
         <aside className="space-y-4 lg:sticky lg:top-16 lg:order-2">
           {offen.length > 0 && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[13px] text-amber-900">
-              <ul className="space-y-1">
+            <div className="rounded-xl border border-[#fbbf24]/20 bg-[linear-gradient(180deg,rgba(251,191,36,.08),rgba(251,191,36,.02))] px-3.5 py-3 text-[13px]">
+              <p className="mb-1.5 text-[11.5px] font-medium text-[#fcd34d]">Achtung</p>
+              <ul className="space-y-1.5">
                 {offen.map((h, i) => (
-                  <li key={i} className={h.dringend ? "font-medium" : ""}>
+                  <li key={i} className={`flex gap-2 ${h.dringend ? "text-[#fde7b0]" : "text-zinc-600"}`}>
+                    <span className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${h.dringend ? "bg-amber-400 shadow-[0_0_6px_#fbbf24]" : "bg-zinc-400"}`} />
                     {h.text}
                   </li>
                 ))}
@@ -263,7 +266,7 @@ export default async function FeierPage({ params }: { params: Promise<{ id: stri
               ["Angebot", "angebot"],
               ["Rechnung", "rechnung"],
             ].map(([l, h]) => (
-              <Link key={h} href={`/admin/events/${id}/${h}`} className="flex h-8 items-center justify-between rounded-md px-2 text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900">
+              <Link key={h} href={`/admin/events/${id}/${h}`} className="flex h-8 items-center justify-between rounded-md px-2 text-zinc-700 hover:bg-white/[0.05] hover:text-zinc-900">
                 {l} <span className="text-zinc-400">↗</span>
               </Link>
             ))}
@@ -283,36 +286,43 @@ export default async function FeierPage({ params }: { params: Promise<{ id: stri
           <ShowBereich eventId={id} show={showDaten[0]} verkaeufe={showDaten[1]} kuenstler={showDaten[2]} marketing={showDaten[3]} heute={t} />
         )}
         {!eigen && (
-        <section
-          className={`mb-5 rounded-2xl p-4 ${
-            !stand ? "bg-zinc-100" : stand.wartetAuf === "uns" ? "bg-amber-50" : stand.wartetAuf === "kunde" ? "bg-sky-50" : "bg-emerald-50"
-          }`}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[12px] font-semibold uppercase tracking-wider text-zinc-500">
-              Stand
+        <section className="ki-rand ki-auf mb-5 overflow-hidden rounded-2xl bg-[#121316] p-5">
+          <div className="ki-aura opacity-60" aria-hidden>
+            <span className="-right-16 -top-24 h-56 w-72 bg-[#9b72ff]/20" />
+            <span className="-left-20 bottom-[-40%] h-56 w-72 bg-[#4f8cff]/15 [animation-delay:-4s]" />
+          </div>
+          <div className="relative flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-2 text-[12px] text-zinc-500">
+              <Funke className="h-4 w-4" />
+              <span className="ki-text whitespace-nowrap text-[13px] font-semibold">KI-Stand</span>
               {stand && (
-                <span className="ml-2 font-normal normal-case tracking-normal">
-                  {stand.wartetAuf === "uns" ? "· Wir sind dran" : stand.wartetAuf === "kunde" ? "· Wartet auf Kunde" : "· Alles geklärt"}
+                <span className="inline-flex items-center gap-1.5">
+                  <span className={`h-1.5 w-1.5 rounded-full ${stand.wartetAuf === "uns" ? "bg-amber-400 shadow-[0_0_6px_#fbbf24]" : stand.wartetAuf === "kunde" ? "bg-sky-400 shadow-[0_0_6px_#38bdf8]" : "bg-emerald-400 shadow-[0_0_6px_#34d399]"}`} />
+                  {stand.wartetAuf === "uns" ? "Wir sind dran" : stand.wartetAuf === "kunde" ? "Wartet auf Kunde" : "Alles geklärt"}
                   {stand.letzterKontaktAt && ` · letzter Kontakt ${new Date(stand.letzterKontaktAt).toLocaleDateString("de-DE")}${stand.letzterVon ? ` (${stand.letzterVon === "kunde" ? "Kunde" : "wir"})` : ""}`}
                 </span>
               )}
             </p>
             <form action={feierStandAktualisieren}>
               <input type="hidden" name="id" value={id} />
-              <button type="submit" className="rounded-full bg-white/70 px-2.5 py-1 text-[12px] text-zinc-600 hover:bg-white hover:text-zinc-900">
+              <button type="submit" className="rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-[12px] text-zinc-600 hover:border-[#9b72ff]/50 hover:bg-[#9b72ff]/10 hover:text-zinc-900">
                 {stand ? "Neu zusammenfassen" : "Stand von der KI erstellen lassen"}
               </button>
             </form>
           </div>
           {stand ? (
             <>
-              <p className="mt-2 text-[15px] leading-relaxed text-zinc-900">{stand.stand}</p>
-              {stand.naechsterSchritt && <p className="mt-2 text-[14px] font-medium text-zinc-900">→ {stand.naechsterSchritt}</p>}
+              <p className="relative mt-3 text-[14.5px] leading-relaxed text-zinc-800">{stand.stand}</p>
+              {stand.naechsterSchritt && (
+                <p className="relative mt-3 flex gap-2 rounded-lg bg-white/[0.04] px-3 py-2 text-[13.5px] font-medium text-zinc-900">
+                  <span className="ki-text shrink-0 whitespace-nowrap">Nächster Schritt</span>
+                  <span>{stand.naechsterSchritt}</span>
+                </p>
+              )}
               {stand.offen.length > 0 && (
-                <ul className="mt-2 flex flex-wrap gap-1.5">
+                <ul className="relative mt-3 flex flex-wrap gap-1.5">
                   {stand.offen.map((o) => (
-                    <li key={o} className="rounded-full bg-white/80 px-2.5 py-1 text-[12px] text-zinc-700">
+                    <li key={o} className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[12px] text-zinc-600">
                       {o}
                     </li>
                   ))}
@@ -320,7 +330,7 @@ export default async function FeierPage({ params }: { params: Promise<{ id: stri
               )}
             </>
           ) : (
-            <p className="mt-2 text-[13px] text-zinc-500">Noch keine Zusammenfassung. Die KI liest dafür alle Mails und Notizen zu dieser Feier.</p>
+            <p className="relative mt-2 text-[13px] text-zinc-500">Noch keine Zusammenfassung. Die KI liest dafür alle Mails und Notizen zu dieser Feier.</p>
           )}
         </section>
         )}

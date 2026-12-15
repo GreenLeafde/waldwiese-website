@@ -95,8 +95,8 @@ export function Abschnitt({
   id?: string;
 }) {
   return (
-    <section id={id} className="mb-4 scroll-mt-16 rounded-lg border border-zinc-200 bg-white print:border-0">
-      <div className="flex h-10 items-center justify-between gap-4 border-b border-zinc-200 px-4">
+    <section id={id} className="mb-4 scroll-mt-16 rounded-xl border border-white/[0.07] bg-white/[0.02] print:border-0 print:bg-white">
+      <div className="flex h-11 items-center justify-between gap-4 border-b border-white/[0.06] px-4">
         <h2 className="text-[13px] font-semibold text-zinc-900">{titel}</h2>
         {rechts}
       </div>
@@ -115,9 +115,9 @@ export function Seitenkopf({
   rechts?: React.ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 className="text-lg font-semibold text-zinc-900">{titel}</h1>
+        <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-zinc-900">{titel}</h1>
         {unter && <p className="mt-0.5 text-[13px] text-zinc-500">{unter}</p>}
       </div>
       {rechts && <div className="flex flex-wrap items-center gap-2 print:hidden">{rechts}</div>}

@@ -73,10 +73,10 @@ export default async function KalenderPage({
         }
       />
 
-      <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-white/[0.07] bg-white/[0.015]">
         <div className="grid min-w-[760px] grid-cols-7 text-[13px]">
           {["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((w) => (
-            <p key={w} className="border-b border-r border-zinc-200 bg-zinc-50 px-2 py-1.5 text-xs font-medium text-zinc-500">
+            <p key={w} className="border-b border-r border-white/[0.07] px-2.5 py-2 text-[11.5px] font-medium text-zinc-400">
               {w}
             </p>
           ))}
@@ -87,14 +87,14 @@ export default async function KalenderPage({
             return (
               <div
                 key={tag}
-                className={`min-h-28 border-b border-r border-zinc-200 p-1.5 ${
-                  f.length > 1 ? "bg-tonwarm/10" : imMonat ? "" : "bg-zinc-50"
+                className={`min-h-28 border-b border-r border-white/[0.07] p-1.5 transition-colors hover:bg-white/[0.02] ${
+                  f.length > 1 ? "bg-[linear-gradient(180deg,rgba(232,107,180,.08),transparent)]" : imMonat ? "" : "bg-black/20"
                 }`}
               >
                 <p
                   className={`mb-1 text-xs tabular-nums ${
                     tag === t
-                      ? "inline-block rounded bg-waldgruen px-1.5 py-0.5 font-medium text-white"
+                      ? "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[linear-gradient(135deg,#4f8cff,#9b72ff)] px-1 font-semibold text-white shadow-[0_0_12px_-2px_#7d7bff]"
                       : imMonat
                         ? "text-zinc-500"
                         : "text-zinc-300"
@@ -109,10 +109,10 @@ export default async function KalenderPage({
                       key={x.id}
                       href={`/admin/events/${x.id}`}
                       title={x.titel}
-                      className={`mb-1 block truncate rounded px-1.5 py-0.5 text-xs ${
+                      className={`mb-1 block truncate rounded-md border-l-2 px-1.5 py-1 text-[11.5px] transition hover:brightness-125 ${
                         fest
-                          ? "bg-waldgruen text-white"
-                          : "border border-dashed border-zinc-300 text-waldgruen"
+                          ? "border-[#34d399] bg-[#34d399]/10 text-[#c9f5dd]"
+                          : "border-[#38bdf8] bg-[#38bdf8]/[0.08] text-[#cfe8ff]"
                       }`}
                     >
                       {x.zeitBeginn && <span className="tabular-nums">{x.zeitBeginn} </span>}
@@ -125,7 +125,7 @@ export default async function KalenderPage({
                   <p
                     key={x.id}
                     title={x.eventTitel ? `${x.titel} – ${x.eventTitel}` : x.titel}
-                    className={`mb-1 truncate px-1.5 text-xs ${x.erledigt ? "text-zinc-400 line-through" : "text-tonwarm-dark"}`}
+                    className={`mb-1 truncate px-1.5 text-[11.5px] ${x.erledigt ? "text-zinc-400 line-through" : "text-[#f0a4cf]"}`}
                   >
                     {x.zeit && <span className="tabular-nums">{x.zeit} </span>}
                     {x.eventId ? (
