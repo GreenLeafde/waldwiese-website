@@ -204,7 +204,7 @@ const Einordnung = z.object({
   feier_id: z.string().nullable(),
   datum: z.string().nullable(),
   personen: z.number().int().nullable(),
-  anlass: z.enum(Object.keys(ANLAESSE) as [string, ...string[]]).nullable(),
+  anlass: z.enum(Object.keys(ANLAESSE).filter((k) => k !== "eigenes_event") as [string, ...string[]]).nullable(),
   antwort_entwurf: z.string().nullable(),
   aktion: z.enum(Object.keys(AKTIONEN) as [Aktion, ...Aktion[]]),
   aufgabe: z.string().nullable(),

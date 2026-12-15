@@ -49,6 +49,8 @@ import {
   terminWeg,
 } from "@/app/actions/crm";
 import { FeierFelder } from "@/components/admin/crm/feier-felder";
+import { ShowBereich } from "@/components/admin/crm/show-bereich";
+import { getShow, listKuenstler, listMarketing, listVerkaeufe } from "@/lib/crm-shows";
 import { Abschnitt, Feld, Mini, Senden, SpeicherForm } from "@/components/admin/crm/ui";
 import { MenueRechner } from "@/components/admin/crm/menue-rechner";
 import { STATUS_FARBE, feld, flaeche } from "@/components/admin/crm/stil";
@@ -86,6 +88,10 @@ export default async function FeierPage({ params }: { params: Promise<{ id: stri
       hinweise(),
     ]);
   const [dateien, mails, stand] = await Promise.all([listDateien(id), listMails(id), getStand(id)]);
+  const eigen = feier.anlass === "eigenes_event";
+  const showDaten = eigen
+    ? await Promise.all([getShow(id), listVerkaeufe(id), listKuenstler(id), listMarketing(id)])
+    : null;
   const team = users.filter((u) => u.aktiv).map((u) => u.name);
   const offen = alleHinweise.filter((h) => h.eventId === id);
   const kontakt = kontakte.find((k) => k.id === feier.kontaktId);
@@ -114,8 +120,8 @@ export default async function FeierPage({ params }: { params: Promise<{ id: stri
     <div>
       <div className="mb-4">
         <p className="mb-1 text-xs text-zinc-500">
-          <Link href="/admin/events" className="hover:text-zinc-900">
-            Feiern
+          <Link href={eigen ? "/admin/shows" : "/admin/events"} className="hover:text-zinc-900">
+            {eigen ? "Eigene Events" : "Feiern"}
           </Link>
           <span className="mx-1.5 text-zinc-300">/</span>
           {ANLAESSE[feier.anlass]}
@@ -137,6 +143,7 @@ export default async function FeierPage({ params }: { params: Promise<{ id: stri
       </div>
 
       {/* Status als Schrittfolge: ein Klick setzt den Status */}
+      {!eigen && (
       <form action={statusSetzen} className="mb-4 flex flex-wrap items-center gap-1">
         <input type="hidden" name="id" value={id} />
         {STATUS.filter((x) => x.id !== "verloren").map((x, i) => {
@@ -168,6 +175,7 @@ export default async function FeierPage({ params }: { params: Promise<{ id: stri
           </span>
         )}
       </form>
+      )}
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_272px]">
         <aside className="space-y-4 lg:sticky lg:top-16 lg:order-2">
@@ -270,6 +278,10 @@ export default async function FeierPage({ params }: { params: Promise<{ id: stri
         </aside>
 
         <div className="min-w-0 lg:order-1">
+        {showDaten && (
+          <ShowBereich eventId={id} show={showDaten[0]} verkaeufe={showDaten[1]} kuenstler={showDaten[2]} marketing={showDaten[3]} heute={t} />
+        )}
+        {!eigen && (
         <section
           className={`mb-5 rounded-2xl p-4 ${
             !stand ? "bg-zinc-100" : stand.wartetAuf === "uns" ? "bg-amber-50" : stand.wartetAuf === "kunde" ? "bg-sky-50" : "bg-emerald-50"
@@ -310,6 +322,7 @@ export default async function FeierPage({ params }: { params: Promise<{ id: stri
             <p className="mt-2 text-[13px] text-zinc-500">Noch keine Zusammenfassung. Die KI liest dafür alle Mails und Notizen zu dieser Feier.</p>
           )}
         </section>
+        )}
         <Abschnitt titel="Eckdaten" id="eckdaten">
           <SpeicherForm action={feierSpeichern}>
             <input type="hidden" name="id" value={id} />
@@ -361,7 +374,7 @@ export default async function FeierPage({ params }: { params: Promise<{ id: stri
             </span>
           }
         >
-          <MenueRechner eventId={id} personen={feier.personen} muCents={mu?.cents ?? null} summeCents={feier.summeCents} />
+          <MenueRechner eventId={id} personen={feier.personen} muCents={eigen ? null : (mu?.cents ?? null)} summeCents={feier.summeCents} />
 
           {(Object.keys(POSITION_ARTEN) as PositionArt[]).map((art) => {
             const liste = positionen.filter((p) => p.art === art);

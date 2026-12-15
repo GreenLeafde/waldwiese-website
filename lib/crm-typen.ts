@@ -23,6 +23,7 @@ export const ANLAESSE = {
   geburtstag: "Geburtstag",
   familienfeier: "Familienfeier",
   trauerfeier: "Trauerfeier",
+  eigenes_event: "Eigenes Event",
   sonstiges: "Sonstiges",
 } as const;
 

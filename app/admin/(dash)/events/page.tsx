@@ -20,9 +20,10 @@ export default async function FeiernPage({
   const alle = await listFeiern();
   const t = heute();
   // Die Kueche sieht nur, was fest ist und noch kommt.
+  // Eigene Events haben ihre eigene Seite; die Kueche sieht sie hier mit.
   const feiern = kueche
     ? alle.filter((f) => ["bestaetigt", "anzahlung"].includes(f.status) && (!f.datum || f.datum >= t))
-    : alle;
+    : alle.filter((f) => f.anlass !== "eigenes_event");
   const liste = kueche || ansicht === "liste";
   const staende: Record<string, KartenStand> = {};
   if (!kueche) {
