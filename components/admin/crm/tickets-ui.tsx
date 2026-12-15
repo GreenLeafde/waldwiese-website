@@ -7,6 +7,7 @@ import { ANFRAGE_STATUS, type AnfrageStatus } from "@/lib/crm-anfragen-typen";
 import { KATEGORIEN_TEXT } from "@/lib/crm-anfragen-typen";
 import { KAT_LEER, KAT_STIL, STATUS_STIL } from "./tickets-meta";
 import { Senden } from "./ui";
+import { Funke } from "./assistent";
 import { feld, knopf, knopfLeise } from "./stil";
 
 const TZ = "Europe/Berlin";
@@ -191,20 +192,21 @@ export function AntwortEditor({
     });
 
   if (state.ok && !state.error)
-    return <p className="rounded-md bg-emerald-50 px-3 py-2 text-[13px] text-emerald-800">{state.ok} Das Ticket steht jetzt auf „Wartet auf Antwort“.</p>;
+    return <p className="rounded-md border border-[#34d399]/25 bg-[#34d399]/10 px-3 py-2 text-[13px] text-[#a7f3d0]">{state.ok} Das Ticket steht jetzt auf „Wartet auf Antwort“.</p>;
 
   const voll = `${anrede}\n\n${kern.trim()}\n\n${gruss}`;
   return (
     <div className="space-y-3">
       {kiBereit && (
-        <details open={!kern} className="group/ki rounded-lg border border-violet-200 bg-violet-50/50 p-3">
-          <summary className="cursor-pointer list-none text-[13px] font-medium text-violet-800">
-            <span className="mr-1 inline-block text-[10px] transition group-open/ki:rotate-90">▶</span>
-            {kern ? "Mit KI umschreiben" : "KI-Entwurf schreiben lassen"}
+        <details open={!kern} data-aktiv={kiLaeuft ? "1" : "0"} className="ki-rand group/ki rounded-xl bg-[#131417] p-3.5">
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-[13px] font-medium">
+            <Funke className="h-4 w-4" aktiv={kiLaeuft} />
+            <span className="ki-text">{kiLaeuft ? "KI schreibt …" : kern ? "Mit KI umschreiben" : "KI-Entwurf schreiben lassen"}</span>
+            <span className="ml-auto text-[10px] text-zinc-400 transition group-open/ki:rotate-90">▶</span>
           </summary>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {SCHNELL.map((s) => (
-              <button key={s} type="button" disabled={kiLaeuft} onClick={() => ki(s)} className="rounded-full bg-white px-2.5 py-1 text-[12px] text-violet-900 ring-1 ring-inset ring-violet-200 hover:bg-violet-100 disabled:opacity-50">
+              <button key={s} type="button" disabled={kiLaeuft} onClick={() => ki(s)} className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[12px] text-zinc-700 transition hover:border-[#9b72ff]/50 hover:bg-[#9b72ff]/10 hover:text-zinc-900 disabled:opacity-50">
                 {s}
               </button>
             ))}
@@ -220,9 +222,9 @@ export function AntwortEditor({
                 }
               }}
               placeholder="Was soll die KI schreiben? z. B. „Zusage für 35 Personen, Menü 42 € pro Person, Glühwein am Lagerfeuer“"
-              className={`${feld} bg-white`}
+              className={feld}
             />
-            <button type="button" disabled={kiLaeuft} onClick={() => ki(anweisung.trim())} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-violet-700 px-3 text-[13px] font-medium text-white hover:bg-violet-800 disabled:opacity-50">
+            <button type="button" disabled={kiLaeuft} onClick={() => ki(anweisung.trim())} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-[linear-gradient(135deg,#4f8cff,#9b72ff_55%,#e86bb4)] px-3 text-[13px] font-medium text-white shadow-[0_0_18px_-6px_rgba(155,114,255,.8)] transition hover:brightness-110 disabled:opacity-50">
               {kiLaeuft ? "KI schreibt …" : kern ? "Überarbeiten" : "Entwurf schreiben"}
             </button>
           </div>
@@ -243,16 +245,16 @@ export function AntwortEditor({
             <input name="betreff" required maxLength={200} defaultValue={betreff} className={feld} />
           </label>
         </div>
-        <div className={`rounded-md border border-zinc-300 bg-white focus-within:border-zinc-900 ${kiLaeuft ? "opacity-60" : ""}`}>
-          <p className="border-b border-zinc-100 px-3 py-2 text-[13px] text-zinc-500">{anrede}</p>
+        <div className={`rounded-lg border border-white/[0.1] bg-white/[0.03] transition focus-within:border-[#9b72ff]/60 focus-within:ring-[3px] focus-within:ring-[#9b72ff]/15 ${kiLaeuft ? "opacity-60" : ""}`}>
+          <p className="border-b border-white/[0.06] px-3 py-2 text-[13px] text-zinc-500">{anrede}</p>
           <textarea
             value={kern}
             onChange={(e) => setKern(e.target.value)}
             rows={Math.min(18, Math.max(7, kern.split("\n").length + 2))}
             placeholder="Antwort schreiben … oder oben die KI einen Entwurf schreiben lassen."
-            className="block w-full resize-y border-0 px-3 py-2 text-[13px] leading-6 text-zinc-900 outline-none"
+            className="block w-full resize-y border-0 bg-transparent px-3 py-2 text-[13px] leading-6 text-zinc-900 outline-none placeholder:text-zinc-400"
           />
-          <p className="whitespace-pre-line border-t border-zinc-100 px-3 py-2 text-[12px] text-zinc-400">{gruss}</p>
+          <p className="whitespace-pre-line border-t border-white/[0.06] px-3 py-2 text-[12px] text-zinc-400">{gruss}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <label className="inline-flex items-center gap-2 text-[13px] text-zinc-700">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Funke } from "@/components/admin/crm/assistent";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getAnfrage, listAnfrageLog, listAnfragen, weitereVomAbsender } from "@/lib/crm-anfragen";
@@ -106,12 +107,12 @@ export default async function TicketPage({
         )}
         <span className="inline-flex">
           {vor ? (
-            <Link href={`/admin/anfragen/${vor.id}${q}`} title="Vorheriges" className="rounded-l-md border border-zinc-300 bg-white px-2 py-0.5 hover:bg-zinc-50">↑</Link>
+            <Link href={`/admin/anfragen/${vor.id}${q}`} title="Vorheriges" className="rounded-l-md border border-white/[0.1] bg-white/[0.03] px-2 py-0.5 hover:bg-white/[0.07]">↑</Link>
           ) : (
             <span className="rounded-l-md border border-zinc-200 px-2 py-0.5 text-zinc-300">↑</span>
           )}
           {nach ? (
-            <Link href={`/admin/anfragen/${nach.id}${q}`} title="Nächstes" className="-ml-px rounded-r-md border border-zinc-300 bg-white px-2 py-0.5 hover:bg-zinc-50">↓</Link>
+            <Link href={`/admin/anfragen/${nach.id}${q}`} title="Nächstes" className="-ml-px rounded-r-md border border-white/[0.1] bg-white/[0.03] px-2 py-0.5 hover:bg-white/[0.07]">↓</Link>
           ) : (
             <span className="-ml-px rounded-r-md border border-zinc-200 px-2 py-0.5 text-zinc-300">↓</span>
           )}
@@ -136,15 +137,15 @@ export default async function TicketPage({
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         {/* Hauptspalte */}
         <div className="min-w-0 space-y-4">
-          <div className="relative overflow-hidden rounded-2xl border border-zinc-200 bg-white p-5 pl-6">
-            <span className={`absolute inset-y-0 left-0 w-1.5 ${st.balken}`} aria-hidden />
+          <div className="relative overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.02] p-5 pl-6">
+            <span className={`absolute left-0 top-6 h-6 w-[3px] rounded-r ${st.balken}`} aria-hidden />
             <div className="flex flex-wrap items-center gap-1.5">
               <ArtWahl id={a.id} wert={a.kategorie} />
               <StatusWahl id={a.id} wert={a.status} />
               <DringendKnopf id={a.id} wert={a.dringend} gross />
             </div>
             {a.aufgabe && a.status !== "erledigt" && (
-              <p className="mt-4 text-[12px] font-semibold uppercase tracking-wider text-emerald-700">Zu tun</p>
+              <p className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-medium text-[#6ee7b7]"><span className="h-1.5 w-1.5 rounded-full bg-[#34d399] shadow-[0_0_6px_#34d399]" />Zu tun</p>
             )}
             <h1 className={`${a.aufgabe ? "mt-1" : "mt-4"} text-[22px] font-semibold leading-snug text-zinc-900`}>
               {a.aufgabe && a.status !== "erledigt" ? a.aufgabe : a.betreff?.trim() || "Ohne Betreff"}
@@ -158,7 +159,7 @@ export default async function TicketPage({
             {eck.length > 0 && (
               <dl className="mt-4 grid grid-cols-3 gap-2 sm:max-w-md">
                 {eck.map(([k, v]) => (
-                  <div key={k} className="rounded-xl bg-zinc-50 px-3 py-2">
+                  <div key={k} className="rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-2">
                     <dt className="text-[11px] text-zinc-500">{k}</dt>
                     <dd className="truncate text-[15px] font-semibold text-zinc-900">{v}</dd>
                   </div>
@@ -167,9 +168,12 @@ export default async function TicketPage({
             )}
 
             {a.zusammenfassung && (
-              <div className="mt-4">
-                <p className="text-[12px] font-semibold uppercase tracking-wider text-zinc-400">Worum geht es</p>
-                <p className="mt-1 text-[14px] leading-relaxed text-zinc-800">{a.zusammenfassung}</p>
+              <div className="ki-auf relative mt-5 overflow-hidden rounded-xl border border-[#9b72ff]/20 bg-[linear-gradient(135deg,rgba(79,140,255,.07),rgba(155,114,255,.06)_50%,rgba(232,107,180,.05))] p-4">
+                <p className="flex items-center gap-1.5 text-[12px]">
+                  <Funke className="h-3.5 w-3.5" />
+                  <span className="ki-text font-semibold">KI-Zusammenfassung</span>
+                </p>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-zinc-800">{a.zusammenfassung}</p>
               </div>
             )}
             {a.aufgabe && a.status !== "erledigt" && a.betreff && (
@@ -191,7 +195,7 @@ export default async function TicketPage({
             {alt && (
               <details className="mt-3">
                 <summary className="cursor-pointer text-[12px] text-zinc-500 hover:text-zinc-900">Bisherigen Mailverlauf anzeigen</summary>
-                <div className="mt-2 max-h-[28rem] overflow-auto whitespace-pre-line rounded-md bg-zinc-50 p-3 text-[13px] text-zinc-600">{alt}</div>
+                <div className="mt-2 max-h-[28rem] overflow-auto whitespace-pre-line rounded-lg border border-white/[0.06] bg-black/20 p-3 text-[13px] text-zinc-600">{alt}</div>
               </details>
             )}
           </Kasten>
@@ -218,7 +222,7 @@ export default async function TicketPage({
                       href={`/admin/anfragen/anhang/${h.id}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-2 rounded-md border border-zinc-200 px-2.5 py-1.5 text-[13px] hover:bg-zinc-50"
+                      className="inline-flex items-center gap-2 rounded-md border border-white/[0.08] px-2.5 py-1.5 text-[13px] hover:bg-white/[0.05]"
                     >
                       <span className={`rounded px-1 text-[10px] font-bold ${anhangArt(h.mime).ton}`}>{anhangArt(h.mime).text}</span>
                       <span className="max-w-64 truncate text-zinc-800">{h.name}</span>
@@ -279,7 +283,7 @@ export default async function TicketPage({
 
         {/* Seitenleiste */}
         <aside className="space-y-4">
-          <section className="rounded-2xl border border-zinc-200 bg-white p-4">
+          <section className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
             <div className="text-[13px]">
               <p className="mb-1 text-[12px] text-zinc-500">Zuständig</p>
               <ZustaendigWahl id={a.id} wert={a.zustaendig} leute={leute} />
@@ -355,7 +359,7 @@ export default async function TicketPage({
                 <ul className="space-y-1">
                   {weitere.map((w) => (
                     <li key={w.id}>
-                      <Link href={`/admin/anfragen/${w.id}${q}`} className="flex items-center gap-2 rounded px-1 py-0.5 text-[12px] hover:bg-zinc-50">
+                      <Link href={`/admin/anfragen/${w.id}${q}`} className="flex items-center gap-2 rounded px-1 py-0.5 text-[12px] hover:bg-white/[0.05]">
                         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${w.status === "erledigt" ? "bg-zinc-300" : "bg-sky-500"}`} />
                         <span className="min-w-0 flex-1 truncate text-zinc-700">{w.betreff ?? "Ohne Betreff"}</span>
                         <span className="shrink-0 tabular-nums text-zinc-400">{kurz(w.at).slice(0, 6)}</span>
