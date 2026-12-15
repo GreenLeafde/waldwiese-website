@@ -10,6 +10,11 @@ import Anthropic from "@anthropic-ai/sdk";
 import {
   TERMIN_ARTEN,
   addAufgabe,
+  listKontakte,
+  setStatus,
+  toggleAufgabe,
+  updateFeier,
+  type FeierEingabe,
   addTermin,
   aufgabenVonFeier,
   feiernZwischen,
@@ -25,7 +30,8 @@ import {
   termineZwischen,
   type TerminArt,
 } from "@/lib/crm";
-import { aendereAnfrage, anfrageLog, getAnfrage, listAnfragen } from "@/lib/crm-anfragen";
+import { aendereAnfrage, anfrageLog, anfrageZuFeier, getAnfrage, listAnfragen } from "@/lib/crm-anfragen";
+import { ANFRAGE_STATUS, type AnfrageStatus } from "@/lib/crm-anfragen-typen";
 import { getStand } from "@/lib/crm-stand";
 import { FORMATE, listShows } from "@/lib/crm-shows";
 import { waechter } from "@/lib/crm-waechter";
@@ -133,6 +139,71 @@ const WERKZEUGE: Anthropic.Beta.Messages.BetaTool[] = [
       additionalProperties: false,
     },
   },
+  {
+    name: "kontakte_suchen",
+    description: "Kontakte (Kunden, Firmen) suchen nach Name, Firma oder E-Mail. Mit Telefon, Mail und Zahl der Feiern.",
+    input_schema: { type: "object", properties: { text: { type: "string" } }, required: ["text"], additionalProperties: false },
+  },
+  {
+    name: "feier_aendern",
+    description:
+      "Ändert Eckdaten einer Feier: Datum, Uhrzeiten, Personen, Kinder, Raum, Zuständig, Allergien, Frist für die finale Personenzahl, oder hängt einen Satz an die Notiz an. Nur Felder angeben, die sich ändern sollen. Keine Preise.",
+    input_schema: {
+      type: "object",
+      properties: {
+        feier_id: { type: "string" },
+        datum: { type: "string", description: "JJJJ-MM-TT" },
+        einlass: { type: "string", description: "HH:MM" },
+        beginn: { type: "string", description: "HH:MM" },
+        essen: { type: "string", description: "HH:MM" },
+        ende: { type: "string", description: "HH:MM" },
+        personen: { type: "integer" },
+        kinder: { type: "integer" },
+        raum: { type: "string" },
+        zustaendig: { type: "string" },
+        allergien: { type: "string", description: "Ersetzt das Feld komplett – bisherigen Inhalt mit übernehmen." },
+        frist_personen: { type: "string", description: "JJJJ-MM-TT" },
+        notiz_anhaengen: { type: "string" },
+      },
+      required: ["feier_id"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "feier_status_setzen",
+    description: "Setzt den Status einer Feier (neu, angebot = Angebot raus, bestaetigt, anzahlung = Anzahlung da, durchgefuehrt, abgerechnet, verloren mit Grund).",
+    input_schema: {
+      type: "object",
+      properties: { feier_id: { type: "string" }, status: { type: "string", enum: STATUS.map((x) => x.id) }, grund: { type: "string" } },
+      required: ["feier_id", "status"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "ticket_aendern",
+    description: "Ändert ein Ticket: Status (offen, in_arbeit, wartet, erledigt), zuständige Person, dringend.",
+    input_schema: {
+      type: "object",
+      properties: {
+        ticket_id: { type: "string" },
+        status: { type: "string", enum: Object.keys(ANFRAGE_STATUS) },
+        zustaendig: { type: "string" },
+        dringend: { type: "boolean" },
+      },
+      required: ["ticket_id"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "feier_aus_ticket",
+    description: "Legt aus einem Ticket (Anfrage) eine Feier mit Kontakt an bzw. gibt die schon verknüpfte Feier zurück.",
+    input_schema: { type: "object", properties: { ticket_id: { type: "string" } }, required: ["ticket_id"], additionalProperties: false },
+  },
+  {
+    name: "aufgabe_erledigen",
+    description: "Hakt eine offene Aufgabe ab (id aus dem Überblick oder den Feier-Details).",
+    input_schema: { type: "object", properties: { aufgabe_id: { type: "string" } }, required: ["aufgabe_id"], additionalProperties: false },
+  },
 ];
 
 const tag = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
@@ -154,6 +225,9 @@ function feierKurz(f: Awaited<ReturnType<typeof listFeiern>>[number]) {
   };
 }
 
+const uhr = (v: unknown) => (typeof v === "string" && /^\d{1,2}:\d{2}$/.test(v) ? v.padStart(5, "0") : undefined);
+const zahl = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v < 2000 ? v : undefined);
+
 /** Führt ein Werkzeug aus. Gibt Text (JSON) zurück und meldet Änderungen. */
 async function ausfuehren(name: string, e: Record<string, unknown>, wer: string, aenderungen: string[]): Promise<string> {
   const t = heute();
@@ -171,7 +245,7 @@ async function ausfuehren(name: string, e: Record<string, unknown>, wer: string,
         warnungen: w.slice(0, 40).map((x) => ({ titel: x.titel, text: x.text, dringend: x.dringend, link: x.href })),
         feiern_14_tage: feiern.map(feierKurz),
         termine_14_tage: termine.filter((x) => !x.erledigt).map((x) => ({ datum: x.datum, zeit: x.zeit, art: x.art, titel: x.titel, feier: x.eventTitel })),
-        offene_aufgaben: aufgaben.slice(0, 30).map((x) => ({ titel: x.titel, faellig: x.faellig, zustaendig: x.zustaendig, feier: x.eventTitel })),
+        offene_aufgaben: aufgaben.slice(0, 30).map((x) => ({ id: x.id, titel: x.titel, faellig: x.faellig, zustaendig: x.zustaendig, feier: x.eventTitel })),
         offene_tickets: tickets.filter((x) => x.status !== "erledigt").length,
       });
     }
@@ -207,7 +281,7 @@ async function ausfuehren(name: string, e: Record<string, unknown>, wer: string,
         bestellung: pos.map((p) => ({ titel: p.bezeichnung, menge: p.menge, preis: p.preisCents != null ? euro(p.preisCents) : "offen", notiz: p.notiz })),
         ablauf: ablauf.map((a) => `${a.zeit} ${a.titel}`),
         termine: termine.map((x) => ({ datum: x.datum, zeit: x.zeit, titel: x.titel, erledigt: x.erledigt })),
-        aufgaben: aufgaben.map((x) => ({ titel: x.titel, faellig: x.faellig, erledigt: !!x.erledigtAm })),
+        aufgaben: aufgaben.map((x) => ({ id: x.id, titel: x.titel, faellig: x.faellig, erledigt: !!x.erledigtAm })),
         stand: stand ? { text: stand.stand, naechster_schritt: stand.naechsterSchritt, offen: stand.offen } : null,
         link: `/admin/events/${id}`,
       });
@@ -308,6 +382,76 @@ async function ausfuehren(name: string, e: Record<string, unknown>, wer: string,
       aenderungen.push(`Wiedervorlage gesetzt: ${de(datum)}`);
       return JSON.stringify({ ok: true });
     }
+    case "kontakte_suchen": {
+      const txt = str(e.text, 100);
+      if (!txt) return JSON.stringify({ fehler: "Suchtext fehlt" });
+      const l = await listKontakte(txt);
+      return JSON.stringify({ anzahl: l.length, kontakte: l.slice(0, 20).map((k) => ({ id: k.id, name: k.name, firma: k.firma, email: k.email, telefon: k.telefon, feiern: k.events, link: `/admin/kontakte/${k.id}` })) });
+    }
+    case "feier_aendern": {
+      const id = str(e.feier_id, 80);
+      const f = id ? await getFeier(id) : null;
+      if (!f || !id) return JSON.stringify({ fehler: "Feier nicht gefunden" });
+      const neu: FeierEingabe = {
+        titel: f.titel, anlass: f.anlass, datum: f.datum, zeitEinlass: f.zeitEinlass, zeitBeginn: f.zeitBeginn, zeitEssen: f.zeitEssen,
+        zeitEnde: f.zeitEnde, personen: f.personen, kinder: f.kinder, raum: f.raum, kontaktId: f.kontaktId, zustaendig: f.zustaendig,
+        menueNotiz: f.menueNotiz, allergien: f.allergien, notiz: f.notiz, quelle: f.quelle, fristPersonen: f.fristPersonen, schicht: f.schicht,
+      };
+      if (tag(e.datum)) neu.datum = tag(e.datum);
+      if (uhr(e.einlass)) neu.zeitEinlass = uhr(e.einlass)!;
+      if (uhr(e.beginn)) neu.zeitBeginn = uhr(e.beginn)!;
+      if (uhr(e.essen)) neu.zeitEssen = uhr(e.essen)!;
+      if (uhr(e.ende)) neu.zeitEnde = uhr(e.ende)!;
+      if (zahl(e.personen) !== undefined) neu.personen = zahl(e.personen)!;
+      if (zahl(e.kinder) !== undefined) neu.kinder = zahl(e.kinder)!;
+      if (str(e.raum, 120)) neu.raum = str(e.raum, 120);
+      if (str(e.zustaendig, 80)) neu.zustaendig = str(e.zustaendig, 80);
+      if (str(e.allergien, 1000)) neu.allergien = str(e.allergien, 1000);
+      if (tag(e.frist_personen)) neu.fristPersonen = tag(e.frist_personen);
+      const anhang = str(e.notiz_anhaengen, 800);
+      if (anhang) neu.notiz = [f.notiz, anhang].filter(Boolean).join("\n");
+      await updateFeier(id, neu, wer);
+      aenderungen.push(`Feier geändert: ${f.titel}`);
+      return JSON.stringify({ ok: true });
+    }
+    case "feier_status_setzen": {
+      const id = str(e.feier_id, 80);
+      const f = id ? await getFeier(id) : null;
+      const st = STATUS.find((x) => x.id === e.status);
+      if (!f || !id || !st) return JSON.stringify({ fehler: "Feier oder Status fehlt" });
+      if (st.id === "verloren" && !str(e.grund)) return JSON.stringify({ fehler: "Für verloren bitte einen Grund angeben" });
+      await setStatus(id, st.id, wer, str(e.grund, 200));
+      aenderungen.push(`Status: ${f.titel} → ${st.label}`);
+      return JSON.stringify({ ok: true });
+    }
+    case "ticket_aendern": {
+      const id = str(e.ticket_id, 80);
+      const a = id ? await getAnfrage(id) : null;
+      if (!a || !id) return JSON.stringify({ fehler: "Ticket nicht gefunden" });
+      const p: { status?: AnfrageStatus; zustaendig?: string | null; dringend?: boolean } = {};
+      if (typeof e.status === "string" && e.status in ANFRAGE_STATUS) p.status = e.status as AnfrageStatus;
+      if (str(e.zustaendig, 80)) p.zustaendig = str(e.zustaendig, 80);
+      if (typeof e.dringend === "boolean") p.dringend = e.dringend;
+      await aendereAnfrage(id, p, wer);
+      aenderungen.push(`Ticket geändert: ${a.betreff || a.name}${p.status ? ` → ${ANFRAGE_STATUS[p.status]}` : ""}`);
+      return JSON.stringify({ ok: true });
+    }
+    case "feier_aus_ticket": {
+      const id = str(e.ticket_id, 80);
+      if (!id || !(await getAnfrage(id))) return JSON.stringify({ fehler: "Ticket nicht gefunden" });
+      const feierId = await anfrageZuFeier(id, wer);
+      if (!feierId) return JSON.stringify({ fehler: "Konnte keine Feier anlegen" });
+      aenderungen.push("Feier aus Ticket angelegt");
+      return JSON.stringify({ ok: true, feier_id: feierId, link: `/admin/events/${feierId}` });
+    }
+    case "aufgabe_erledigen": {
+      const id = str(e.aufgabe_id, 80);
+      const x = (await offeneAufgaben()).find((a) => a.id === id);
+      if (!x) return JSON.stringify({ fehler: "Offene Aufgabe nicht gefunden" });
+      await toggleAufgabe(x.id, wer);
+      aenderungen.push(`Erledigt: ${x.titel}`);
+      return JSON.stringify({ ok: true });
+    }
   }
   return JSON.stringify({ fehler: `Unbekanntes Werkzeug ${name}` });
 }
@@ -321,8 +465,8 @@ Heute ist ${wochentag}, ${t}. Du sprichst mit ${wer} aus dem Team – duze, antw
 Regeln:
 - Schau mit den Werkzeugen nach, statt zu raten. Erfinde keine Zahlen, Namen, Preise oder Termine. Steht etwas nicht drin, sag das.
 - Verkaufszahlen eigener Events sind von Hand eingetragen – nenne sie "eingetragen".
-- Du kannst Aufgaben, Termine, Notizen und Wiedervorlagen anlegen. Mach das nur, wenn darum gebeten wird, und sag danach knapp, was du angelegt hast. Relative Angaben ("Dienstag", "in 3 Tagen") rechnest du ab heute in ein Datum um. "Erinner mich" / "für mich" heißt: zuständig = ${wer}.
-- Du verschickst keine Mails und änderst keine Status, Preise oder Kundendaten. Wird das verlangt, sag, wo man es im Admin macht.
+- Du arbeitest mit: Aufgaben/Termine/Notizen/Wiedervorlagen anlegen, Aufgaben abhaken, Feier-Eckdaten und Status ändern, Tickets erledigen/zuweisen, aus einem Ticket eine Feier anlegen. Ist der Auftrag eindeutig, erledige ihn direkt und sag danach knapp, was du geändert hast. Ist unklar, welche Feier/welches Ticket oder welcher Wert gemeint ist, frag kurz nach statt zu raten. Relative Angaben ("Dienstag", "in 3 Tagen") rechnest du ab heute in ein Datum um. "Erinner mich" / "für mich" heißt: zuständig = ${wer}.
+- Du verschickst keine Mails, änderst keine Preise, Bestellungen, Zahlungen oder Rechnungen und löschst nichts. Wird das verlangt, sag, wo man es im Admin macht.
 - Verlinke Feiern und Tickets als Markdown-Link mit dem "link"-Feld, z. B. [Weihnachtsfeier Meisl](/admin/events/…).
 - Steht vor der Frage "[Geöffnet: …]", ist das die Seite, die gerade offen ist. "diese Feier", "das Ticket", "hier" meint genau diese – schau sie dir mit dem Werkzeug an.
 - Wird ein Antwortentwurf für eine Mail gewünscht: schreib ihn direkt im Chat (Sie-Form, herzlich und knapp, Gruß "Ihr Team von Wald & Wiese"), nur mit Fakten aus den Daten. Verschicken macht das Team selbst im Ticket.
@@ -352,6 +496,12 @@ export const WERKZEUG_TEXT: Record<string, string> = {
   termin_anlegen: "trägt einen Termin ein",
   notiz_zur_feier: "schreibt eine Notiz",
   wiedervorlage_setzen: "setzt die Wiedervorlage",
+  kontakte_suchen: "sucht in den Kontakten",
+  feier_aendern: "ändert die Feier",
+  feier_status_setzen: "setzt den Status",
+  ticket_aendern: "ändert das Ticket",
+  feier_aus_ticket: "legt die Feier an",
+  aufgabe_erledigen: "hakt die Aufgabe ab",
 };
 
 /**

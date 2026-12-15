@@ -811,3 +811,8 @@ html[data-tone="dunkel"] .cat-tabs { color: var(--color-creme); --linie: rgba(24
     color: #000;
   }
 }
+
+@keyframes ki-schimmer {
+  from { background-position: 200% 0; }
+  to { background-position: 0 0; }
+}

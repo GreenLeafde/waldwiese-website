@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { logoutAction } from "@/app/actions/admin";
 import { sucheAction } from "@/app/actions/crm";
 import type { Rolle } from "@/lib/crm-typen";
-import { Assistent } from "@/components/admin/crm/assistent";
+import { Assistent, Funke } from "@/components/admin/crm/assistent";
 import type { Treffer } from "@/lib/crm";
 
 type Punkt = { label: string; href: string };
@@ -30,6 +30,7 @@ function navFuer(rolle: Rolle): Gruppe[] {
       titel: null,
       punkte: [
         { label: "Heute", href: "/admin" },
+        { label: "Assistent", href: "/admin/assistent" },
         { label: "Anfragen", href: "/admin/anfragen" },
         { label: "Feiern", href: "/admin/events" },
         { label: "Eigene Events", href: "/admin/shows" },
@@ -91,7 +92,9 @@ export function AdminShell({
   const gruppen = navFuer(rolle);
   const [menue, setMenue] = useState(false);
   const [suche, setSuche] = useState(false);
-  const [ki, setKi] = useState(false);
+  const [kiOffen, setKi] = useState(false);
+  const aufKiSeite = echterPfad.startsWith("/admin/assistent");
+  const ki = kiOffen && !aufKiSeite;
 
   useEffect(() => setMenue(false), [pfad]);
   useEffect(() => {
@@ -102,12 +105,13 @@ export function AdminShell({
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j" && rolle !== "kueche") {
         e.preventDefault();
+        if (aufKiSeite) return;
         setKi((v) => !v);
       }
     };
     window.addEventListener("keydown", taste);
     return () => window.removeEventListener("keydown", taste);
-  }, [rolle]);
+  }, [rolle, aufKiSeite]);
 
   const start = rolle === "kueche" ? "/admin/events" : "/admin";
   const alle = gruppen.flatMap((g) => g.punkte);
@@ -244,15 +248,15 @@ export function AdminShell({
               Strg K
             </kbd>
           </button>
-          {rolle !== "kueche" && (
+          {rolle !== "kueche" && !aufKiSeite && (
             <button
               type="button"
               onClick={() => setKi((v) => !v)}
               aria-pressed={ki}
               title="Assistent (Strg J)"
-              className={`inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 text-[13px] font-medium transition-colors ${ki ? "border-sky-200 bg-sky-50 text-sky-800" : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:text-zinc-900"}`}
+              className={`inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 text-[13px] font-medium transition-colors ${ki ? "border-violet-300 bg-violet-50 text-violet-800" : "border-violet-400/30 bg-gradient-to-r from-violet-500/10 to-sky-500/10 text-zinc-800 hover:border-violet-400/60 hover:text-zinc-900"}`}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+              <Funke className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Assistent</span>
             </button>
           )}
@@ -277,6 +281,7 @@ export function AdminShell({
 }
 
 const ICONS: Record<string, string> = {
+  "/admin/assistent": "M9 3c.4 3 2 4.6 5 5-3 .4-4.6 2-5 5-.4-3-2-4.6-5-5 3-.4 4.6-2 5-5ZM15 12c.25 1.6 1.1 2.45 2.7 2.7-1.6.25-2.45 1.1-2.7 2.7-.25-1.6-1.1-2.45-2.7-2.7 1.6-.25 2.45-1.1 2.7-2.7Z",
   "/admin/anfragen": "M3 11.5 5.5 4h9l2.5 7.5V16H3v-4.5ZM3 11.5h4.5l1 2h3l1-2H17",
   "/admin": "M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-3.5v-4.5h-5V17H4a1 1 0 0 1-1-1V9.5Z",
   "/admin/events": "M10 3l2 4.3 4.7.6-3.4 3.3.8 4.7L10 13.7 5.900 15.9l.8-4.7L3.300 7.9 8 7.300 10 3Z",

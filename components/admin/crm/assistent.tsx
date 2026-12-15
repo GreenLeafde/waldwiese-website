@@ -94,7 +94,65 @@ function Text({ text }: { text: string }) {
   );
 }
 
-export function Assistent({ offen, zu }: { offen: boolean; zu: () => void }) {
+
+type Wichtig = { href: string; titel: string; text: string; dringend: boolean };
+
+/** KI-Funke: zwei Sterne im Verlauf violett → himmelblau. */
+export function Funke({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+      <defs>
+        <linearGradient id="ki-verlauf" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#a78bfa" />
+          <stop offset="1" stopColor="#38bdf8" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#ki-verlauf)" d="M10 2.5c.5 3.9 2.6 6 6.5 6.5-3.9.5-6 2.6-6.5 6.5-.5-3.9-2.6-6-6.5-6.5 3.9-.5 6-2.6 6.5-6.5Z" />
+      <path fill="url(#ki-verlauf)" d="M18 13c.3 2.2 1.5 3.4 3.7 3.7-2.2.3-3.4 1.5-3.7 3.7-.3-2.2-1.5-3.4-3.7-3.7 2.2-.3 3.4-1.5 3.7-3.7Z" />
+    </svg>
+  );
+}
+
+function Schritte({ liste, aktiv }: { liste: string[]; aktiv?: boolean }) {
+  if (!liste.length) return null;
+  return (
+    <div className="mb-2 flex flex-wrap gap-1.5">
+      {liste.map((t, j) => {
+        const laeuft = aktiv && j === liste.length - 1;
+        return (
+          <span
+            key={j}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] ${laeuft ? "border-violet-200 bg-violet-50 text-violet-700" : "border-zinc-200 text-zinc-500"}`}
+          >
+            {laeuft ? <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-violet-400" /> : <span className="text-emerald-500">✓</span>}
+            {t}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function Kopieren({ text }: { text: string }) {
+  const [ok, setOk] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        navigator.clipboard?.writeText(text).then(() => {
+          setOk(true);
+          setTimeout(() => setOk(false), 1500);
+        });
+      }}
+      className="rounded px-1.5 py-0.5 text-[11px] text-zinc-400 opacity-0 transition-opacity hover:bg-zinc-100 hover:text-zinc-800 group-hover:opacity-100"
+    >
+      {ok ? "Kopiert ✓" : "Kopieren"}
+    </button>
+  );
+}
+
+/** Der eigentliche Chat – in der Seitenleiste (Drawer) und auf /admin/assistent. */
+export function Chat({ vollbild = false, zu }: { vollbild?: boolean; zu?: () => void }) {
   const router = useRouter();
   const pfad = usePathname();
   const [verlauf, setVerlauf] = useState<ChatNachricht[]>([]);
@@ -104,9 +162,10 @@ export function Assistent({ offen, zu }: { offen: boolean; zu: () => void }) {
   const [live, setLive] = useState<{ text: string; schritte: string[] }>({ text: "", schritte: [] });
   const [bezug, setBezug] = useState<Bezug>(null);
   const [mitBezug, setMitBezug] = useState(true);
+  const [wichtig, setWichtig] = useState<Wichtig[] | null>(null);
+  const [bereit, setBereit] = useState(false);
   const unten = useRef<HTMLDivElement>(null);
   const feld = useRef<HTMLTextAreaElement>(null);
-  const [bereit, setBereit] = useState(false);
 
   // Verlauf überlebt Neuladen und Seitenwechsel (nur in diesem Tab).
   useEffect(() => {
@@ -119,6 +178,10 @@ export function Assistent({ offen, zu }: { offen: boolean; zu: () => void }) {
       }
     } catch {}
     setBereit(true);
+    fetch("/api/admin/assistent")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setWichtig(d?.wichtig ?? []))
+      .catch(() => setWichtig([]));
   }, []);
   useEffect(() => {
     if (!bereit) return;
@@ -128,17 +191,18 @@ export function Assistent({ offen, zu }: { offen: boolean; zu: () => void }) {
   }, [verlauf, zeilen, bereit]);
 
   useEffect(() => {
+    if (vollbild) return;
     // Überschrift ist erst nach dem Rendern der Seite da.
     const t = setTimeout(() => {
       setBezug(bezugAus(pfad));
       setMitBezug(true);
     }, 150);
     return () => clearTimeout(t);
-  }, [pfad, offen]);
+  }, [pfad, vollbild]);
 
   useEffect(() => {
-    if (offen) feld.current?.focus();
-  }, [offen]);
+    feld.current?.focus();
+  }, []);
   useEffect(() => {
     unten.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [zeilen, live]);
@@ -198,152 +262,220 @@ export function Assistent({ offen, zu }: { offen: boolean; zu: () => void }) {
   }
 
   const vorschlaege = bezug?.art === "feier" ? VORSCHLAEGE_FEIER : bezug?.art === "ticket" ? VORSCHLAEGE_TICKET : VORSCHLAEGE;
+  const breite = vollbild ? "mx-auto w-full max-w-3xl" : "";
+  const schrift = vollbild ? "text-[14.5px]" : "text-[13.5px]";
 
-  if (!offen) return null;
   return (
-    <aside className="fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l border-zinc-200 bg-white sm:w-[420px] print:hidden">
-      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-zinc-200 px-4">
-        <span className="h-2 w-2 rounded-full bg-sky-500" />
-        <p className="text-[13px] font-semibold text-zinc-900">Assistent</p>
-        <span className="text-[11px] text-zinc-400">Strg J</span>
-        <div className="ml-auto flex items-center gap-1">
-          {zeilen.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                setVerlauf([]);
-                setZeilen([]);
-              }}
-              className="rounded-md px-2 py-1 text-[12px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
-            >
-              Neu
+    <div className="flex h-full min-h-0 flex-col">
+      {!vollbild && (
+        <div className="flex h-11 shrink-0 items-center gap-2 border-b border-zinc-200 px-4">
+          <Funke />
+          <p className="text-[13px] font-semibold text-zinc-900">Assistent</p>
+          <span className="text-[11px] text-zinc-400">Strg J</span>
+          <div className="ml-auto flex items-center gap-1">
+            {zeilen.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setVerlauf([]);
+                  setZeilen([]);
+                }}
+                className="rounded-md px-2 py-1 text-[12px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+              >
+                Neu
+              </button>
+            )}
+            <Link href="/admin/assistent" onClick={zu} title="Als eigene Seite öffnen" className="rounded-md px-2 py-1 text-[12px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900">
+              Groß ↗
+            </Link>
+            <button type="button" onClick={zu} aria-label="Schließen" className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900">
+              ✕
             </button>
-          )}
-          <button type="button" onClick={zu} aria-label="Schließen" className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900">
-            ✕
-          </button>
-        </div>
-      </div>
-
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 text-[13.5px] leading-relaxed text-zinc-700">
-        {zeilen.length === 0 && (
-          <div>
-            <p className="mb-3 text-zinc-500">Frag mich nach Feiern, Tickets, Terminen oder eigenen Events – oder sag mir, was ich anlegen soll. Ich lege Aufgaben, Termine und Notizen an, verschicke aber nichts.</p>
-            <div className="flex flex-col gap-1.5">
-              {vorschlaege.map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => fragen(v)}
-                  className="rounded-lg border border-zinc-200 px-3 py-2 text-left text-[13px] text-zinc-800 hover:border-zinc-300 hover:bg-zinc-50"
-                >
-                  {v}
-                </button>
-              ))}
-            </div>
-            <p className="mt-4 text-[12px] text-zinc-400">Beispiel: „Erinner mich Dienstag an die Menüprobe mit Sembera.“</p>
           </div>
-        )}
-        <div className="space-y-4">
-          {zeilen.map((z, i) =>
-            z.von === "ich" ? (
-              <div key={i} className="ml-10 rounded-lg bg-zinc-100 px-3 py-2 text-zinc-900">
-                {z.text}
+        </div>
+      )}
+
+      <div className={`min-h-0 flex-1 overflow-y-auto ${vollbild ? "px-2 py-6" : "px-4 py-4"} ${schrift} leading-relaxed text-zinc-700`}>
+        <div className={breite}>
+          {zeilen.length === 0 && (
+            <div>
+              <div className={`mb-5 flex items-center gap-3 ${vollbild ? "mt-6" : ""}`}>
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/25 to-sky-500/25 ring-1 ring-inset ring-violet-400/30">
+                  <Funke className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className={`font-semibold text-zinc-900 ${vollbild ? "text-lg" : "text-[14px]"}`}>Was soll ich erledigen?</p>
+                  <p className="text-[12px] text-zinc-500">Ich lese Feiern, Tickets und Termine, lege an, ändere und hake ab. Mails schicke ich nie selbst.</p>
+                </div>
               </div>
-            ) : (
-              <div key={i} className={z.fehler ? "text-rose-700" : ""}>
-                {z.schritte && z.schritte.length > 0 && (
-                  <div className="mb-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11.5px] text-zinc-400">
-                    {z.schritte.map((t, j) => (
-                      <span key={j} className="inline-flex items-center gap-1"><span className="text-emerald-500">✓</span>{t}</span>
+
+              {wichtig && wichtig.length > 0 && !bezug && (
+                <div className="mb-5">
+                  <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-zinc-400">Gerade wichtig</p>
+                  <div className={`grid gap-1.5 ${vollbild ? "sm:grid-cols-2" : ""}`}>
+                    {wichtig.map((w, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => fragen(`Hilf mir bei: ${w.titel} – ${w.text}. Was ist zu tun? Wenn du es selbst erledigen kannst, schlag es vor.`)}
+                        className="group flex items-start gap-2.5 rounded-lg border border-zinc-200 px-3 py-2 text-left hover:border-violet-300 hover:bg-violet-50"
+                      >
+                        <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${w.dringend ? "bg-rose-500" : "bg-zinc-400"}`} />
+                        <span className="min-w-0 text-[12.5px] leading-snug">
+                          <span className="font-medium text-zinc-900">{w.titel}</span>
+                          <span className={w.dringend ? " text-rose-600" : " text-zinc-500"}> – {w.text}</span>
+                        </span>
+                      </button>
                     ))}
                   </div>
-                )}
-                <Text text={z.text} />
-                {z.aenderungen && z.aenderungen.length > 0 && (
-                  <ul className="mt-2 space-y-1">
-                    {z.aenderungen.map((a, j) => (
-                      <li key={j} className="flex items-center gap-2 rounded-md bg-emerald-50 px-2.5 py-1.5 text-[12px] text-emerald-800">
-                        <span>✓</span> {a}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ),
-          )}
-          {laeuft && (
-            <div>
-              {live.schritte.length > 0 && (
-                <div className="mb-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11.5px] text-zinc-400">
-                  {live.schritte.map((t, j) => (
-                    <span key={j} className="inline-flex items-center gap-1">
-                      {j === live.schritte.length - 1 && !live.text ? <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky-500" /> : <span className="text-emerald-500">✓</span>}
-                      {t}
-                    </span>
-                  ))}
                 </div>
               )}
-              {live.text ? (
-                <Text text={live.text} />
-              ) : (
-                live.schritte.length === 0 && (
-                  <div className="flex items-center gap-2 text-[12px] text-zinc-400">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky-500" /> denkt nach …
-                  </div>
-                )
-              )}
+
+              <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-zinc-400">{bezug ? (bezug.art === "feier" ? "Zu dieser Feier" : "Zu diesem Ticket") : "Frag zum Beispiel"}</p>
+              <div className={`grid gap-1.5 ${vollbild ? "sm:grid-cols-2" : ""}`}>
+                {vorschlaege.map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => fragen(v)}
+                    className="rounded-lg border border-zinc-200 px-3 py-2 text-left text-[13px] text-zinc-800 hover:border-violet-300 hover:bg-violet-50"
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-4 text-[12px] text-zinc-400">Auch Aufträge gehen: „Setz bei Meisl Beginn auf 18 Uhr und Sven als zuständig“ · „Erinner mich Dienstag an die Menüprobe“ · „Mach aus dem Funkhaus-Ticket eine Feier“</p>
             </div>
           )}
-          <div ref={unten} />
+
+          <div className="space-y-5">
+            {zeilen.map((z, i) =>
+              z.von === "ich" ? (
+                <div key={i} className="flex justify-end">
+                  <div className="max-w-[85%] rounded-2xl rounded-br-md bg-zinc-100 px-3.5 py-2 text-zinc-900">{z.text}</div>
+                </div>
+              ) : (
+                <div key={i} className="group flex gap-2.5">
+                  <span className="mt-0.5 shrink-0">
+                    <Funke className="h-4 w-4" />
+                  </span>
+                  <div className={`min-w-0 flex-1 ${z.fehler ? "text-rose-700" : ""}`}>
+                    <Schritte liste={z.schritte ?? []} />
+                    <Text text={z.text} />
+                    {z.aenderungen && z.aenderungen.length > 0 && (
+                      <ul className="mt-2 space-y-1">
+                        {z.aenderungen.map((a, j) => (
+                          <li key={j} className="flex items-center gap-2 rounded-md bg-emerald-50 px-2.5 py-1.5 text-[12px] text-emerald-800">
+                            <span>✓</span> {a}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {!z.fehler && (
+                      <div className="mt-1 -ml-1.5">
+                        <Kopieren text={z.text} />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ),
+            )}
+            {laeuft && (
+              <div className="flex gap-2.5">
+                <span className="mt-0.5 shrink-0 animate-pulse">
+                  <Funke className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <Schritte liste={live.schritte} aktiv={!live.text} />
+                  {live.text ? (
+                    <Text text={live.text} />
+                  ) : (
+                    live.schritte.length === 0 && (
+                      <span className="bg-gradient-to-r from-violet-400 via-sky-400 to-violet-400 bg-[length:200%_100%] bg-clip-text text-[13px] text-transparent animate-[ki-schimmer_1.6s_linear_infinite]">
+                        denkt nach …
+                      </span>
+                    )
+                  )}
+                </div>
+              </div>
+            )}
+            <div ref={unten} />
+          </div>
         </div>
       </div>
 
       <form
-        className="shrink-0 border-t border-zinc-200 p-3"
+        className={`shrink-0 ${vollbild ? "px-2 pb-4 pt-2" : "border-t border-zinc-200 p-3"}`}
         onSubmit={(e) => {
           e.preventDefault();
           fragen(eingabe);
         }}
       >
-        {bezug && (
-          <div className="mb-2 flex items-center gap-2 text-[12px]">
-            <button
-              type="button"
-              onClick={() => setMitBezug((v) => !v)}
-              title={mitBezug ? "Bezug weglassen" : "Bezug zur offenen Seite herstellen"}
-              className={`inline-flex max-w-full items-center gap-1.5 truncate rounded-md border px-2 py-0.5 ${mitBezug ? "border-sky-200 bg-sky-50 text-sky-800" : "border-zinc-200 text-zinc-400 line-through"}`}
-            >
-              <span className="text-[10px] uppercase tracking-wide opacity-70">{bezug.art === "feier" ? "Feier" : "Ticket"}</span>
-              <span className="truncate">{bezug.titel}</span>
-            </button>
+        <div className={breite}>
+          {bezug && (
+            <div className="mb-2 flex items-center gap-2 text-[12px]">
+              <button
+                type="button"
+                onClick={() => setMitBezug((v) => !v)}
+                title={mitBezug ? "Bezug weglassen" : "Bezug zur offenen Seite herstellen"}
+                className={`inline-flex max-w-full items-center gap-1.5 truncate rounded-md border px-2 py-0.5 ${mitBezug ? "border-violet-200 bg-violet-50 text-violet-800" : "border-zinc-200 text-zinc-400 line-through"}`}
+              >
+                <span className="text-[10px] uppercase tracking-wide opacity-70">{bezug.art === "feier" ? "Feier" : "Ticket"}</span>
+                <span className="truncate">{bezug.titel}</span>
+              </button>
+            </div>
+          )}
+          <div className="rounded-xl bg-gradient-to-r from-violet-500/50 via-sky-500/40 to-violet-500/50 p-px">
+            <div className="flex items-end gap-2 rounded-[11px] bg-zinc-50 p-1.5">
+              <textarea
+                ref={feld}
+                value={eingabe}
+                onChange={(e) => setEingabe(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    fragen(eingabe);
+                  }
+                }}
+                rows={vollbild ? 3 : 2}
+                maxLength={4000}
+                placeholder="Frag etwas oder gib einen Auftrag …"
+                className="min-h-10 flex-1 resize-none bg-transparent px-1.5 py-1 text-[13.5px] text-zinc-900 outline-none placeholder:text-zinc-400"
+              />
+              <button
+                type="submit"
+                disabled={laeuft || !eingabe.trim()}
+                className="h-8 shrink-0 rounded-lg bg-gradient-to-r from-violet-400 to-sky-400 px-3 text-[13px] font-semibold text-white hover:brightness-110 disabled:opacity-40"
+              >
+                Senden
+              </button>
+            </div>
           </div>
-        )}
-        <div className="flex items-end gap-2 rounded-lg border border-zinc-200 bg-zinc-50 p-1.5 focus-within:border-zinc-400">
-          <textarea
-            ref={feld}
-            value={eingabe}
-            onChange={(e) => setEingabe(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                fragen(eingabe);
-              }
-            }}
-            rows={2}
-            maxLength={4000}
-            placeholder="Frag etwas oder gib einen Auftrag …"
-            className="min-h-10 flex-1 resize-none bg-transparent px-1.5 py-1 text-[13px] text-zinc-900 outline-none placeholder:text-zinc-400"
-          />
-          <button
-            type="submit"
-            disabled={laeuft || !eingabe.trim()}
-            className="h-8 shrink-0 rounded-md bg-waldgruen px-3 text-[13px] font-medium text-white hover:bg-waldgruen-dark disabled:opacity-40"
-          >
-            Senden
-          </button>
+          {vollbild && zeilen.length > 0 && (
+            <div className="mt-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  setVerlauf([]);
+                  setZeilen([]);
+                }}
+                className="rounded-md px-2 py-1 text-[12px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+              >
+                Neues Gespräch
+              </button>
+            </div>
+          )}
         </div>
       </form>
+    </div>
+  );
+}
+
+export function Assistent({ offen, zu }: { offen: boolean; zu: () => void }) {
+  if (!offen) return null;
+  return (
+    <aside className="fixed inset-y-0 right-0 z-40 w-full border-l border-zinc-200 bg-white shadow-[-24px_0_48px_-24px_rgba(139,92,246,0.25)] sm:w-[420px] print:hidden">
+      <Chat zu={zu} />
     </aside>
   );
 }

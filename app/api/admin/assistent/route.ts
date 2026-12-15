@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/admin-auth";
 import { assistentFragen, type ChatNachricht } from "@/lib/crm-assistent";
+import { waechter } from "@/lib/crm-waechter";
 
 /**
  * Assistent im Admin, als Strom (eine JSON-Zeile pro Ereignis):
@@ -16,6 +17,18 @@ function kuerzen(v: ChatNachricht[]): ChatNachricht[] {
   if (v.length <= 60) return v;
   const ab = v.findIndex((m, i) => i >= v.length - 60 && m.role === "user" && typeof m.content === "string");
   return ab > 0 ? v.slice(ab) : [];
+}
+
+/** Für den Start des Chats: die wichtigsten Warnungen. */
+export async function GET() {
+  const sess = await getSession();
+  if (!sess || sess.rolle === "kueche") return new Response("unauthorized", { status: 401 });
+  try {
+    const w = await waechter();
+    return Response.json({ wichtig: w.slice(0, 4).map((x) => ({ href: x.href, titel: x.titel, text: x.text, dringend: x.dringend })) });
+  } catch {
+    return Response.json({ wichtig: [] });
+  }
 }
 
 export async function POST(request: Request) {
