@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { logoutAction } from "@/app/actions/admin";
 import { sucheAction } from "@/app/actions/crm";
 import type { Rolle } from "@/lib/crm-typen";
+import { Assistent } from "@/components/admin/crm/assistent";
 import type { Treffer } from "@/lib/crm";
 
 type Punkt = { label: string; href: string };
@@ -90,6 +91,7 @@ export function AdminShell({
   const gruppen = navFuer(rolle);
   const [menue, setMenue] = useState(false);
   const [suche, setSuche] = useState(false);
+  const [ki, setKi] = useState(false);
 
   useEffect(() => setMenue(false), [pfad]);
   useEffect(() => {
@@ -98,10 +100,14 @@ export function AdminShell({
         e.preventDefault();
         setSuche((v) => !v);
       }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j" && rolle !== "kueche") {
+        e.preventDefault();
+        setKi((v) => !v);
+      }
     };
     window.addEventListener("keydown", taste);
     return () => window.removeEventListener("keydown", taste);
-  }, []);
+  }, [rolle]);
 
   const start = rolle === "kueche" ? "/admin/events" : "/admin";
   const alle = gruppen.flatMap((g) => g.punkte);
@@ -239,6 +245,18 @@ export function AdminShell({
             </kbd>
           </button>
           {rolle !== "kueche" && (
+            <button
+              type="button"
+              onClick={() => setKi((v) => !v)}
+              aria-pressed={ki}
+              title="Assistent (Strg J)"
+              className={`inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 text-[13px] font-medium transition-colors ${ki ? "border-sky-200 bg-sky-50 text-sky-800" : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:text-zinc-900"}`}
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+              <span className="hidden sm:inline">Assistent</span>
+            </button>
+          )}
+          {rolle !== "kueche" && (
             <Link
               href="/admin/events/neu"
               className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md bg-waldgruen px-2.5 text-[13px] font-medium text-white hover:bg-waldgruen-dark"
@@ -253,6 +271,7 @@ export function AdminShell({
       </div>
 
       {suche && <Suche zu={() => setSuche(false)} punkte={alle} />}
+      {rolle !== "kueche" && <Assistent offen={ki} zu={() => setKi(false)} />}
     </div>
   );
 }

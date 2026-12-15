@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { waechter } from "@/lib/crm-waechter";
 import { zaehleOffeneAnfragen } from "@/lib/crm-anfragen";
 import { requireAdmin } from "@/lib/admin-auth";
 import { cutoffMs, eventCounts } from "@/lib/analytics";
@@ -9,7 +10,6 @@ import {
   euro,
   feiernZwischen,
   heute,
-  hinweise,
   offeneAufgaben,
   plusTage,
   termineZwischen,
@@ -53,7 +53,7 @@ export default async function Heute() {
     feiernZwischen(t, plusTage(t, 14)),
     termineZwischen(t, plusTage(t, 14)),
     offeneAufgaben(),
-    hinweise(),
+    waechter(),
     eventCounts(cutoffMs(7)),
     feiernZwischen(t, plusTage(t, 365)),
   ]);
@@ -93,7 +93,7 @@ export default async function Heute() {
                 <li key={i} className="flex gap-2.5 py-2.5">
                   <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${h.dringend ? "bg-rose-500" : "bg-zinc-300"}`} />
                   <span>
-                  <Link href={`/admin/events/${h.eventId}`} className="font-medium hover:text-zinc-900 hover:underline">
+                  <Link href={h.href} className="font-medium hover:text-zinc-900 hover:underline">
                     {h.titel}
                   </Link>
                   <span className={h.dringend ? " text-rose-600" : " text-zinc-500"}> – {h.text}</span>
