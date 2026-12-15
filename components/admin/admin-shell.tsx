@@ -78,7 +78,15 @@ export function AdminShell({
   rolle: Rolle;
   children: React.ReactNode;
 }) {
-  const pfad = usePathname() ?? "/admin";
+  const echterPfad = usePathname() ?? "/admin";
+  // Eine Seite kann per <span data-nav-pfad="…"> sagen, welcher Menüpunkt aktiv ist
+  // (z. B. eigene Events, die technisch unter /admin/events/<id> liegen).
+  const [ueber, setUeber] = useState<{ fuer: string; pfad: string } | null>(null);
+  useEffect(() => {
+    const p = document.querySelector("[data-nav-pfad]")?.getAttribute("data-nav-pfad");
+    setUeber(p ? { fuer: echterPfad, pfad: p } : null);
+  }, [echterPfad]);
+  const pfad = ueber && ueber.fuer === echterPfad ? ueber.pfad : echterPfad;
   const gruppen = navFuer(rolle);
   const [menue, setMenue] = useState(false);
   const [suche, setSuche] = useState(false);

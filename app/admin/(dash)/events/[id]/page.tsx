@@ -278,6 +278,7 @@ export default async function FeierPage({ params }: { params: Promise<{ id: stri
         </aside>
 
         <div className="min-w-0 lg:order-1">
+        {showDaten && <span hidden data-nav-pfad="/admin/shows" />}
         {showDaten && (
           <ShowBereich eventId={id} show={showDaten[0]} verkaeufe={showDaten[1]} kuenstler={showDaten[2]} marketing={showDaten[3]} heute={t} />
         )}
