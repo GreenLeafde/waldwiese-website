@@ -47,8 +47,8 @@
         "text": "Dein Hund darf mit – drinnen wie auf der Terrasse. Unser Hund Henry hat es sogar auf die Karte geschafft: Das Gericht Heinzi ist nach ihm benannt."
       },
       {
-        "title": "Am Wochenende auch abends",
-        "text": "Freitag bis Sonntag sind wir zusätzlich von 17 bis 22 Uhr da – mit Burgern, Bowls und Gerichten vom Grill. So wird aus dem Brunchtag ein ganzer Genusstag."
+        "title": "Auch für die Kleinen",
+        "text": "Für Kinder bis 12 Jahre gibt es den kleinen Hansi mit Croissant, Nutella, Fruchtzwerg und frischem Obst. So wird der Brunch zum Familienvormittag."
       }
     ]
   },
@@ -71,8 +71,8 @@
       "label": "von Nittendorf nach Sinzing"
     },
     {
-      "value": "Fr – So",
-      "label": "abends zusätzlich 17–22 Uhr"
+      "value": "à la carte",
+      "label": "frisch bestellt, kein Buffet"
     }
   ],
   "faq": [
@@ -106,7 +106,7 @@
     {
       "label": "Restaurant Nittendorf",
       "href": "/restaurant-nittendorf",
-      "blurb": "Wer wir sind und was abends auf den Tisch kommt – nur eine kurze Fahrt entfernt."
+      "blurb": "Wer wir sind und wie wir kochen – nur eine kurze Fahrt entfernt."
     },
     {
       "label": "Kontakt & Anfahrt",

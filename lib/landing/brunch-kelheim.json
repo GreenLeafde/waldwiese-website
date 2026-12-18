@@ -16,7 +16,7 @@
     "paragraphs": [
       "Zwischen Kelheim und Regensburg liegt viel Grün – und mittendrin wir. Sinzing ist der perfekte Zwischenstopp für alle, die das Donautal mögen: raus aus dem Alltag, rein in einen langen, ruhigen Vormittag. Du findest uns an der Bruckdorfer Straße 42 in 93161 Sinzing, mit Terrasse und eigenem Parkplatz.",
       "Weil Frühstück und Mittag bei uns ineinander übergehen, passt der Brunch zu jedem Tempo. Der frühe Vogel startet um 8 mit Kaffee und Bowl, die Langschläfer treffen ab 11:30 Uhr auf den „klassischen Heinzi“, Oma’s Lieblingscurrywurst oder Sophia’s Garten. Alles frisch, vieles hausgemacht.",
-      "Bei uns kocht und serviert Familie Leber persönlich. Bring ruhig den Hund mit – drinnen wie auf der Terrasse ist er willkommen. Und wer den Tag ausklingen lassen will: Freitag bis Sonntag sind wir zusätzlich abends da."
+      "Bei uns kocht und serviert Familie Leber persönlich. Bring ruhig den Hund mit – drinnen wie auf der Terrasse ist er willkommen."
     ]
   },
   "features": {
@@ -47,8 +47,8 @@
         "text": "Dein Hund darf mit – drinnen wie auf der Terrasse. Unser Gericht Heinzi ist sogar nach unserem Hund Henry benannt."
       },
       {
-        "title": "Am Wochenende auch abends",
-        "text": "Freitag bis Sonntag sind wir zusätzlich von 17 bis 22 Uhr da – mit Burgern, Bowls und Gerichten vom Grill. Perfekt, um den Ausflugstag ausklingen zu lassen."
+        "title": "Auch für die Kleinen",
+        "text": "Für Kinder bis 12 Jahre gibt es den kleinen Hansi mit Croissant, Nutella, Fruchtzwerg und frischem Obst. So wird der Ausflug ins Donautal zum Familienvormittag."
       }
     ]
   },
@@ -71,8 +71,8 @@
       "label": "ins Grüne bei Sinzing"
     },
     {
-      "value": "Fr – So",
-      "label": "abends zusätzlich 17–22 Uhr"
+      "value": "à la carte",
+      "label": "frisch bestellt, kein Buffet"
     }
   ],
   "faq": [

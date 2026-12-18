@@ -53,12 +53,12 @@
     ]
   },
   "split": {
-    "eyebrow": "Morgens & abends",
-    "heading": "Brunch täglich, abends",
-    "accent": "am Wochenende.",
+    "eyebrow": "So läuft der Brunch",
+    "heading": "Brunch täglich,",
+    "accent": "von 8 bis 14 Uhr.",
     "paragraphs": [
       "Gebruncht wird bei uns täglich von 8 bis 14 Uhr – à la carte, nicht am Buffet. Du bestellst frisch, was du magst, und lässt dir Zeit. Ein Selbstbedienungs-Buffet, an dem du dir selbst den Teller volllädst, wirst du bei uns nicht finden: Wir decken lieber persönlich auf.",
-      "Am Wochenende (Freitag bis Sonntag) sind wir zusätzlich abends von 17 bis 22 Uhr für dich da – dann mit Burgern, Bowls und Gerichten vom Grill. So passt Wald & Wiese in Sinzing zum frühen Vogel genauso wie zum langen Wochenende.",
+      "Ab 11:30 Uhr kommt der Mittagstisch dazu. So passt Wald & Wiese in Sinzing zum frühen Vogel genauso wie zu allen, die lieber spät in den Tag starten.",
       "Am besten sicherst du dir vorab einen Tisch – gerade am Wochenende und draußen auf der Terrasse wird es schön voll."
     ]
   },
@@ -68,8 +68,8 @@
       "label": "Brunch täglich (Mittagstisch ab 11:30)"
     },
     {
-      "value": "Fr – So",
-      "label": "zusätzlich abends 17–22 Uhr"
+      "value": "à la carte",
+      "label": "frisch bestellt, kein Buffet"
     },
     {
       "value": "Nr. 42",
@@ -111,7 +111,7 @@
     {
       "label": "Restaurant Sinzing",
       "href": "/restaurant-sinzing",
-      "blurb": "Wer wir sind und was abends auf den Tisch kommt – mitten in Sinzing."
+      "blurb": "Wer wir sind und wie wir kochen – mitten in Sinzing."
     },
     {
       "label": "Kontakt & Anfahrt",
