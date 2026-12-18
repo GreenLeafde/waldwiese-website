@@ -14,6 +14,7 @@ import { IMG } from "@/lib/images";
 import { BREAKFAST_MENU, type BreakfastDish } from "@/lib/menu";
 import { GOOGLE_RATING, REVIEWS } from "@/lib/reviews";
 import { CONTACT, SITE } from "@/lib/site";
+import { ClosedDaysNote } from "@/components/closed-days-note";
 
 export function generateMetadata(): Metadata {
   return {
@@ -211,6 +212,7 @@ export default function HomePage() {
                 <span>Brunch · täglich 8–14 Uhr</span>
                 <span>Abendessen · Fr–So 17–22 Uhr</span>
               </p>
+              <ClosedDaysNote className="m-0 text-sm font-semibold text-[#e8a487] md:text-base" />
               {/* Einstiegspreise aus lib/menu.ts (Die süße Mizzi, Mittags ab 11:30). */}
               <p className="m-0 flex flex-col items-center rounded-2xl bg-creme/15 px-5 py-1.5 text-sm font-semibold tracking-wide md:flex-row md:gap-2 md:rounded-full md:text-base">
                 <span>Frühstück ab 11,90 €</span>

@@ -70,3 +70,15 @@ export function openingStatus(now: Date = new Date()): OpeningStatus {
   }
   return { open: false, text: `Morgen ab ${BRUNCH.from} Uhr Brunch`, slot: "brunch" };
 }
+
+/**
+ * Kommende Schließtage (heute bis in `tage` Tagen) als Kurzdatum „24.12.“,
+ * für den Hinweis bei den Öffnungszeiten. Leer, wenn nichts ansteht.
+ */
+export function kommendeSchliesstage(now: Date = new Date(), tage = 30): string[] {
+  const heute = berlin(now).iso;
+  const bis = berlin(new Date(now.getTime() + tage * 86_400_000)).iso;
+  return CLOSED_DAYS.filter((d) => d >= heute && d <= bis)
+    .sort()
+    .map((d) => `${d.slice(8, 10)}.${d.slice(5, 7)}.`);
+}

@@ -4,6 +4,7 @@ import { MapsEmbed } from "@/components/maps-embed";
 import { PageHead, UI } from "@/components/page-head";
 import { ReserveButton } from "@/components/reserve-chooser";
 import { CONTACT, NEW_OPENING_HOURS } from "@/lib/site";
+import { ClosedDaysNote } from "@/components/closed-days-note";
 
 export const metadata = {
   title: "Kontakt & Anfahrt",
@@ -75,6 +76,7 @@ export default function KontaktPage() {
                 ))}
               </dl>
               <p className="mt-3 text-sm text-muted-hell">Brunch täglich, abends Freitag bis Sonntag.</p>
+              <ClosedDaysNote className="mt-2 text-sm font-semibold text-akzent" />
             </div>
           </div>
 

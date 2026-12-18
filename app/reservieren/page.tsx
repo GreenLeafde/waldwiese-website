@@ -4,6 +4,7 @@ import { PageTone } from "@/components/page-tone";
 import { reservationHref } from "@/lib/reservation";
 import { ReservationWidget } from "@/components/reservation-widget";
 import { CONTACT, NEW_OPENING_HOURS } from "@/lib/site";
+import { ClosedDaysNote } from "@/components/closed-days-note";
 
 export const metadata = {
   title: "Reservieren",
@@ -142,6 +143,7 @@ export default function ReservierenPage() {
             <p className="mt-4 text-sm text-creme/60">
               Brunch täglich, abends Freitag bis Sonntag. An Feiertagen sag uns kurz Bescheid.
             </p>
+            <ClosedDaysNote className="mt-2 text-sm font-semibold text-akzent" />
           </div>
         </div>
       </DaySection>
