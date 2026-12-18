@@ -1,6 +1,6 @@
 {
   "metaTitle": "Frühstück Sinzing – familiengeführt & im Grünen",
-  "metaDescription": "Frühstücken in Sinzing bei Wald & Wiese: regional, vegan & vegetarisch, im Grünen auf der Terrasse, Hund willkommen. Täglich ab 8 Uhr – jetzt Tisch sichern.",
+  "metaDescription": "Frühstücken in Sinzing bei Wald & Wiese: täglich 8–14 Uhr à la carte, regional, vegan & vegetarisch, im Grünen auf der Terrasse, Hund willkommen. Jetzt Tisch sichern.",
   "breadcrumb": "Frühstück Sinzing",
   "eyebrow": "Frühstück · mitten in Sinzing",
   "h1Lead": "Frühstück in Sinzing –",
@@ -15,7 +15,7 @@
     "accent": "in Sinzing",
     "paragraphs": [
       "Wir sind keine große Kette und kein anonymes Café – wir sind die Lebers, und wir wohnen quasi nebenan. Wald & Wiese liegt mitten in Sinzing, nur wenige Minuten südwestlich von Regensburg, im Grünen statt im Verkehr. Frühstücken in Sinzing heißt bei uns kurzer Weg, bekannte Gesichter und ein Tisch, an dem du so lange sitzen bleiben darfst, wie du magst – ohne dass jemand schon aufs nächste Gedeck schielt.",
-      "Früher waren wir nur abends da – mit Burgern, Bowls und Sachen vom Grill, jedes Gericht mit eigenem Namen und eigener Geschichte. Heute machen wir auch morgens auf und holen das Frühstück dorthin, wo es für uns hingehört: auf die Terrasse, ins Grüne, mitten in die Nachbarschaft. Abends (Freitag bis Sonntag) findest du uns weiterhin.",
+      "Bei uns wird täglich von 8 bis 14 Uhr gebruncht: erst Frühstücke, Brote und Bowls, ab 11:30 Uhr kommen Currywurst, Burger und Salate dazu. Und das Frühstück holen wir dorthin, wo es für uns hingehört: auf die Terrasse, ins Grüne, mitten in die Nachbarschaft.",
       "In der Küche und an der Patisserie steht Tanja, hinter dem Tresen führt Sven den Laden, und Petra hält den Service zusammen. Wir kennen unsere Gäste gern beim Namen – und freuen uns, wenn du einer davon wirst."
     ]
   },
@@ -35,7 +35,7 @@
       },
       {
         "title": "Hund herzlich willkommen",
-        "text": "Dein Hund darf mit – drinnen wie auf der Terrasse. Unser Hund Henry hat es sogar auf die Abendkarte geschafft: Das Gericht Heinzi ist nach ihm benannt.",
+        "text": "Dein Hund darf mit – drinnen wie auf der Terrasse. Unser Hund Henry hat es sogar auf die Karte geschafft: Der klassische Heinzi ist nach ihm benannt.",
         "short": "Dein Hund darf mit – drinnen wie auf der Terrasse."
       },
       {
@@ -53,12 +53,12 @@
     ]
   },
   "split": {
-    "eyebrow": "Morgens & abends",
-    "heading": "In Sinzing wird jetzt",
-    "accent": "gefrühstückt",
+    "eyebrow": "Frühstück bis in den Mittag",
+    "heading": "In Sinzing wird",
+    "accent": "gefrühstückt.",
     "paragraphs": [
-      "Abends (Freitag bis Sonntag) sind wir weiterhin für dich da – mit Burgern, Bowls und Gerichten vom Grill, die alle ihren eigenen Namen und ihre eigene Geschichte tragen, benannt nach Familie, Freunden und Tieren. Ein Selbstbedienungs-Buffet, an dem du dir selbst den Teller volllädst, wirst du bei uns übrigens nicht finden: Wir brunchen à la carte und decken lieber persönlich auf.",
-      "Morgens sind wir täglich da: Montag bis Sonntag von 8 bis 14 Uhr – am Wochenende (Freitag bis Sonntag) zusätzlich abends von 17 bis 22 Uhr. So passt das Frühstück in Sinzing zum frühen Vogel genauso wie zum gemütlichen Wochenende.",
+      "Ein Selbstbedienungs-Buffet, an dem du dir selbst den Teller volllädst, wirst du bei uns nicht finden: Wir brunchen à la carte und decken lieber persönlich auf. Unsere Frühstücke tragen Namen – vom guten alten Sepp über die süße Mizzi bis zum kleinen Hansi für Kinder.",
+      "Wir sind täglich für dich da, Montag bis Sonntag von 8 bis 14 Uhr. Ab 11:30 Uhr kommen die Mittagsgerichte dazu – so kann der eine noch frühstücken, während die andere schon zu Mittag isst. Das passt zum frühen Vogel genauso wie zum gemütlichen Wochenende.",
       "Am besten sicherst du dir vorab einen Tisch – gerade am Wochenende und draußen auf der Terrasse wird es schön voll."
     ]
   },
@@ -68,8 +68,8 @@
       "label": "Frühstück & Brunch ab 8 Uhr"
     },
     {
-      "value": "08–14 Uhr",
-      "label": "Frühstückszeit"
+      "value": "8 – 14 Uhr",
+      "label": "Frühstück & Brunch, Mittagstisch ab 11:30"
     },
     {
       "value": "Nr. 42",
@@ -83,7 +83,7 @@
     },
     {
       "question": "Was sind die Öffnungszeiten zum Frühstücken in Sinzing?",
-      "answer": "Montag bis Sonntag von 8 bis 14 Uhr; am Wochenende (Freitag bis Sonntag) sind wir zusätzlich abends von 17 bis 22 Uhr da. Die Mittagsgerichte gibt es ab 11:30 Uhr."
+      "answer": "Montag bis Sonntag von 8 bis 14 Uhr, einen Ruhetag haben wir nicht. Die Mittagsgerichte gibt es ab 11:30 Uhr."
     },
     {
       "question": "Seid ihr ein Café in Sinzing?",
@@ -109,9 +109,9 @@
       "blurb": "Alles rund um unseren Brunch im Grünen – Frühstück, Brote, Bowls & Mittagstisch, regional, vegan & vegetarisch."
     },
     {
-      "label": "Restaurant Sinzing",
-      "href": "/restaurant-sinzing",
-      "blurb": "Wer wir sind und was abends auf den Tisch kommt – mitten in Sinzing."
+      "label": "Brunch Sinzing",
+      "href": "/brunch-sinzing",
+      "blurb": "Ausgiebig brunchen à la carte, vom Frühstück bis zum Mittag – täglich von 8 bis 14 Uhr."
     },
     {
       "label": "Kontakt & Anfahrt",

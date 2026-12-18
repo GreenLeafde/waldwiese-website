@@ -1,6 +1,6 @@
 {
   "metaTitle": "Veganes Frühstück Regensburg – im Grünen",
-  "metaDescription": "Veganes Frühstück Regensburg: Bei Wald & Wiese in Sinzing steht Pflanzliches gleichberechtigt auf der Karte – regional, hausgemacht, im Grünen, täglich ab 8 Uhr.",
+  "metaDescription": "Veganes Frühstück Regensburg: Bei Wald & Wiese in Sinzing steht Pflanzliches gleichberechtigt auf der Karte – grüne Gretl, Schmusi-Bowls, hausgemachte Aufstriche. Im Grünen, täglich 8–14 Uhr.",
   "breadcrumb": "Veganes Frühstück Regensburg",
   "eyebrow": "Vegan · Frühstück bei Regensburg",
   "h1Lead": "Veganes Frühstück bei",
@@ -47,8 +47,8 @@
         "text": "Dein Hund ist willkommen, drinnen wie auf der Terrasse. Frühstücken zu zweit, auf vier und zwei Beinen."
       },
       {
-        "title": "Pflanzlich & regional zugleich",
-        "text": "Wir setzen auf das, was hier wächst und gebacken wird. Pflanzliches Frühstück und Regionales passen für uns zusammen."
+        "title": "Vegan bis in den Mittag",
+        "text": "Ab 11:30 Uhr geht es pflanzlich weiter: den klassischen Heinzi gibt es mit veganem Patty, Sophias Garten mit Falafel."
       }
     ]
   },
@@ -82,8 +82,12 @@
       "answer": "Ja. Bei Wald & Wiese in Sinzing, nur wenige Minuten südwestlich von Regensburg, sind pflanzliche Frühstücksgerichte fester Teil der Karte – nicht der Sonderwunsch. Du musst nicht extra fragen oder dir etwas zusammenstellen lassen."
     },
     {
+      "question": "Was gibt es bei euch vegan zum Frühstück?",
+      "answer": "Zum Beispiel die grüne Gretl mit hausgemachten Aufstrichen, Antipasti und Bananenbrot, die Schmusi-Bowls Beerenherzerl und Wiesenschmuserl oder „Aller Anfang ist grün“ mit gegrilltem Gemüse und veganem Schafskäse. Den Kaffee gibt es auch mit Hafermilch."
+    },
+    {
       "question": "Ab wann kann ich bei euch vegan frühstücken?",
-      "answer": "Wir haben täglich vormittags geöffnet: Montag bis Sonntag von 8 bis 14 Uhr. Am Wochenende (Freitag bis Sonntag) sind wir zusätzlich abends von 17 bis 22 Uhr da. Die ganze Auswahl findest du auf der Brunch-Karte."
+      "answer": "Täglich von 8 bis 14 Uhr, Montag bis Sonntag. Ab 11:30 Uhr kommen die Mittagsgerichte dazu. Die ganze Auswahl findest du auf der Brunch-Karte."
     },
     {
       "question": "Sind die veganen Sachen hausgemacht und regional?",
@@ -121,7 +125,7 @@
   ],
   "closing": {
     "heading": "Vegan frühstücken,",
-    "accent": "täglich ab 8 Uhr.",
+    "accent": "täglich von 8 bis 14 Uhr.",
     "text": "Schreib uns, wenn du Fragen zur Karte hast – oder schau einfach vorbei. So findest du uns in Sinzing bei Regensburg.",
     "cta": {
       "label": "Anfahrt & Kontakt",

@@ -5,7 +5,7 @@
   "eyebrow": "Wochenendbrunch · bei Regensburg",
   "h1Lead": "Wochenendbrunch –",
   "h1Accent": "raus ins Grüne.",
-  "intro": "Samstag und Sonntag ausschlafen und dann in Ruhe brunchen? Bei Wald & Wiese in Sinzing, nur wenige Minuten südwestlich von Regensburg, brunchst du das ganze Wochenende von 8 bis 14 Uhr – im Grünen, mit Zutaten aus der Region. Erst Frühstücke, Brote und Bowls, ab 11:30 Uhr Currywurst, Burger und Salate. Und wer abends nochmal kommt: Freitag bis Sonntag sind wir von 17 bis 22 Uhr zusätzlich da.",
+  "intro": "Samstag und Sonntag ausschlafen und dann in Ruhe brunchen? Bei Wald & Wiese in Sinzing, nur wenige Minuten südwestlich von Regensburg, brunchst du das ganze Wochenende von 8 bis 14 Uhr – im Grünen, mit Zutaten aus der Region. Erst Frühstücke, Brote und Bowls, ab 11:30 Uhr Currywurst, Burger und Salate.",
   "primaryCta": {
     "label": "Zur Brunch-Karte",
     "href": "/speisekarte"
@@ -47,8 +47,8 @@
         "text": "Von der veganen „grünen Gretl“ bis zu den Schmusi-Bowls: pflanzliche und vegetarische Gerichte stehen selbstverständlich auf der Karte, nicht als Beilage am Rand."
       },
       {
-        "title": "Am Wochenende auch abends",
-        "text": "Freitag bis Sonntag sind wir zusätzlich von 17 bis 22 Uhr da – mit Burgern, Bowls und Gerichten vom Grill. So wird aus dem Brunchtag ein ganzer Genusstag."
+        "title": "Auch für die Kleinen",
+        "text": "Für Kinder bis 12 Jahre gibt es den kleinen Hansi mit Croissant, Nutella, Fruchtzwerg und frischem Obst. So wird der Wochenendbrunch zum Familienvormittag."
       }
     ]
   },
@@ -71,8 +71,8 @@
       "label": "frisch bestellt statt Buffet"
     },
     {
-      "value": "Fr – So",
-      "label": "abends zusätzlich 17–22 Uhr"
+      "value": "ab 11:30",
+      "label": "zusätzlich Mittagsgerichte"
     }
   ],
   "faq": [
@@ -82,7 +82,7 @@
     },
     {
       "question": "Gibt es bei euch einen Sonntagsbrunch?",
-      "answer": "Ja. Auch am Sonntag brunchst du bei uns von 8 bis 14 Uhr, à la carte. Am Sonntagabend (17–22 Uhr) sind wir zusätzlich mit der Abendkarte für dich da."
+      "answer": "Ja. Auch am Sonntag brunchst du bei uns von 8 bis 14 Uhr, à la carte. Ab 11:30 Uhr kommen die Mittagsgerichte dazu."
     },
     {
       "question": "Ist der Wochenendbrunch ein Buffet?",
@@ -113,9 +113,9 @@
       "blurb": "Warum sich der Weg raus aus der Stadt ins Grüne lohnt – jeden Tag, nicht nur am Wochenende."
     },
     {
-      "label": "Abendkarte",
-      "href": "/speisekarte",
-      "blurb": "Freitag bis Sonntag abends: Burger, Bowls und Gerichte vom Grill."
+      "label": "Frühstück Regensburg",
+      "href": "/fruehstueck-regensburg",
+      "blurb": "Nur auf den ersten Kaffee und ein Frühstück im Grünen aus? Hier entlang."
     }
   ],
   "closing": {
