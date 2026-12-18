@@ -58,7 +58,7 @@
     "accent": "ohne Schnickschnack.",
     "paragraphs": [
       "Bei uns gibt es keinen Brunch vom Fließband-Buffet, sondern à la carte: Du bestellst, was du magst, frisch zubereitet. Frühstücke tragen bei uns Namen – vom „guten alten Sepp“ bis zum kleinen Hansi für Kinder – und die Mittagsgerichte ebenso.",
-      "Wer freitags bis sonntags abends kommt, findet bei uns zusätzlich Burger, Bowls und Gerichte vom Grill. Aber vormittags dreht sich alles um eins: in Ruhe und gut brunchen, kurz vor den Toren von Regensburg."
+      "Ab 11:30 Uhr kommt der Mittagstisch dazu, falls aus dem Brunch ein langes Mittagessen wird. Und bis 14 Uhr dreht sich alles um eins: in Ruhe und gut brunchen, kurz vor den Toren von Regensburg."
     ]
   },
   "stats": [
@@ -113,9 +113,9 @@
       "blurb": "Nur auf den ersten Kaffee und ein Frühstück im Grünen aus? Hier entlang."
     },
     {
-      "label": "Abendkarte",
-      "href": "/speisekarte",
-      "blurb": "Freitag bis Sonntag abends: Burger, Bowls und Gerichte vom Grill."
+      "label": "Brunch Sinzing",
+      "href": "/brunch-sinzing",
+      "blurb": "Brunch direkt bei uns in Sinzing – täglich von 8 bis 14 Uhr."
     }
   ],
   "closing": {
