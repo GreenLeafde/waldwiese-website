@@ -148,7 +148,9 @@ export function FaelligWahl({ id, wert, heute }: { id: string; wert: string | nu
 
 /* ---------- Antwort mit KI ---------- */
 
+const NEU = "Neu schreiben mit KI-Wissen";
 const SCHNELL = [
+  NEU,
   "Kürzer und knapper",
   "Herzlicher formulieren",
   "Termin und Personenzahl bestätigen",
@@ -234,7 +236,7 @@ export function AntwortEditor({
   const ki = (a: string) =>
     startKi(async () => {
       setKiFehler("");
-      const r = await ticketEntwurfKi(id, kern, a);
+      const r = a === NEU ? await ticketEntwurfKi(id, "", "") : await ticketEntwurfKi(id, kern, a);
       if (r.error) setKiFehler(r.error);
       else if (r.text) {
         setKern(r.text);
