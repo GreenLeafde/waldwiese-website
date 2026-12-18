@@ -55,6 +55,7 @@ function navFuer(rolle: Rolle): Gruppe[] {
       punkte: [
         { label: "Auswertungen", href: "/admin/analytics" },
         { label: "Newsletter", href: "/admin/newsletter" },
+        { label: "Bewertungen", href: "/admin/bewertungen" },
         { label: "Versand", href: "/admin/versand" },
         { label: "Akquise", href: "/admin/akquise" },
       ],
@@ -287,6 +288,7 @@ export function AdminShell({
 }
 
 const ICONS: Record<string, string> = {
+  "/admin/bewertungen": "M10 3.5l1.9 3.9 4.3.6-3.1 3 .7 4.3L10 13.3l-3.8 2 .7-4.3-3.1-3 4.3-.6L10 3.5Z",
   "/admin/assistent": "M9 3c.4 3 2 4.6 5 5-3 .4-4.6 2-5 5-.4-3-2-4.6-5-5 3-.4 4.6-2 5-5ZM15 12c.25 1.6 1.1 2.45 2.7 2.7-1.6.25-2.45 1.1-2.7 2.7-.25-1.6-1.1-2.45-2.7-2.7 1.6-.25 2.45-1.1 2.7-2.7Z",
   "/admin/anfragen": "M3 11.5 5.5 4h9l2.5 7.5V16H3v-4.5ZM3 11.5h4.5l1 2h3l1-2H17",
   "/admin": "M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-3.5v-4.5h-5V17H4a1 1 0 0 1-1-1V9.5Z",

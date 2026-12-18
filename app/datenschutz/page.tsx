@@ -212,6 +212,23 @@ export default function DatenschutzPage() {
               von Lightspeed. Ohne Einwilligung zeigen wir dir alternativ einen
               Link, über den du das Reservierungsformular extern öffnen kannst.
             </p>
+            <p className="mt-3">
+              <strong>Danke-Mail nach deinem Besuch:</strong> Aus deiner
+              Reservierung erhalten wir Name, E-Mail-Adresse, Datum, Uhrzeit und
+              Personenzahl. Einige Stunden nach deinem Besuch schicken wir dir
+              an diese Adresse einmalig eine kurze Mail, in der wir uns bedanken
+              und dich um eine Bewertung bei Google bitten – höchstens einmal in
+              180 Tagen. Rechtsgrundlage ist unser berechtigtes Interesse an
+              Rückmeldungen zu unserem Restaurant (Art. 6 Abs. 1 lit. f DSGVO,
+              § 7 Abs. 3 UWG). Du kannst dem jederzeit widersprechen, ohne dass
+              dafür andere als die Übermittlungskosten nach den Basistarifen
+              entstehen: über den Abmeldelink in jeder Mail oder per Mail an
+              uns. Deine Adresse kommt dann auf eine Sperrliste, damit wir dir
+              nichts mehr schicken. Versendet wird über Resend (siehe Abschnitt
+              Newsletter). Die Daten zur Einladung löschen wir spätestens nach
+              zwölf Monaten; die Sperrliste bewahren wir auf, solange sie nötig
+              ist, um deinen Widerspruch zu beachten.
+            </p>
           </section>
 
           <section>
