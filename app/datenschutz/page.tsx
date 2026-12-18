@@ -311,7 +311,38 @@ export default function DatenschutzPage() {
 
           <section>
             <h2 className="font-display text-xl text-waldgruen">
-              13. Newsletter
+              13. Anfragen per E-Mail und Planung von Feiern
+            </h2>
+            <p className="mt-3">
+              Wenn du uns per E-Mail oder über ein Formular auf dieser Website
+              schreibst (z. B. zu einer Feier, einer Reservierung, einem
+              Gutschein oder einer Bewerbung), speichern wir deine Nachricht und
+              deine Kontaktdaten in unserem internen Verwaltungssystem. Dort
+              planen wir auch Feiern (Termin, Personenzahl, Bestellung,
+              Allergien, Absprachen, Zahlungen). Rechtsgrundlage ist Art. 6
+              Abs. 1 lit. b DSGVO (Anbahnung und Durchführung des Vertrags) bzw.
+              lit. f DSGVO (Bearbeitung allgemeiner Anfragen).
+            </p>
+            <p className="mt-3">
+              Zum Sortieren eingehender Nachrichten und zum Vorschreiben von
+              Antworten nutzen wir eine KI-Anwendung des Anbieters Anthropic
+              (USA). Dabei wird der Inhalt der jeweiligen Nachricht an Anthropic
+              übermittelt. Die Übermittlung in die USA ist über die
+              EU-Standardvertragsklauseln abgesichert. Jede Antwort wird von
+              einem Menschen aus unserem Team geprüft und abgeschickt; eine
+              automatisierte Entscheidung findet nicht statt.
+            </p>
+            <p className="mt-3">
+              Wir speichern deine Angaben, solange wir sie für die Bearbeitung
+              brauchen, und darüber hinaus nur, soweit gesetzliche
+              Aufbewahrungsfristen (z. B. für Rechnungen und Geschäftsbriefe)
+              das verlangen.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="font-display text-xl text-waldgruen">
+              14. Newsletter
             </h2>
             <p className="mt-3">
               Du kannst dich für unseren Newsletter (u. a. Benachrichtigung zum
@@ -329,7 +360,7 @@ export default function DatenschutzPage() {
 
           <section>
             <h2 className="font-display text-xl text-waldgruen">
-              14. Arbeitszeit und Schichtaufgaben (nur Beschäftigte)
+              15. Arbeitszeit und Schichtaufgaben (nur Beschäftigte)
             </h2>
             <p className="mt-3">
               Dieser Abschnitt betrifft ausschließlich unsere Mitarbeiterinnen und
@@ -377,7 +408,7 @@ export default function DatenschutzPage() {
               statt.
             </p>
             <p className="mt-3">
-              Die unter Abschnitt 15 genannten Rechte — insbesondere Auskunft,
+              Die unter Abschnitt 16 genannten Rechte — insbesondere Auskunft,
               Berichtigung und Löschung — gelten selbstverständlich auch hier. Wende
               dich dafür an die im Impressum genannte Adresse.
             </p>
@@ -385,7 +416,7 @@ export default function DatenschutzPage() {
 
           <section>
             <h2 className="font-display text-xl text-waldgruen">
-              15. Deine Rechte
+              16. Deine Rechte
             </h2>
             <p className="mt-3">
               Dir stehen gegenüber uns folgende Rechte hinsichtlich deiner
@@ -402,7 +433,7 @@ export default function DatenschutzPage() {
 
           <section>
             <h2 className="font-display text-xl text-waldgruen">
-              16. Beschwerderecht bei der Aufsichtsbehörde
+              17. Beschwerderecht bei der Aufsichtsbehörde
             </h2>
             <p className="mt-3">
               Dir steht ein Beschwerderecht bei einer
@@ -414,7 +445,7 @@ export default function DatenschutzPage() {
 
           <section>
             <h2 className="font-display text-xl text-waldgruen">
-              17. SSL-/TLS-Verschlüsselung
+              18. SSL-/TLS-Verschlüsselung
             </h2>
             <p className="mt-3">
               Diese Website nutzt aus Sicherheitsgründen eine
