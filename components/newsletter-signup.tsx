@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { subscribeToLaunchList } from "@/app/actions/newsletter";
 import { NEWSLETTER_INITIAL_STATE } from "@/lib/newsletter";
@@ -27,6 +27,9 @@ export function NewsletterSignup({
     NEWSLETTER_INITIAL_STATE,
   );
   const hpId = useId();
+  // Zeitfalle: Menschen brauchen ein paar Sekunden, Bots schicken sofort ab.
+  const [start, setStart] = useState("");
+  useEffect(() => setStart(String(Date.now())), []);
   const dark = theme === "dark";
 
   const inputCls = dark
@@ -79,6 +82,7 @@ export function NewsletterSignup({
         <label htmlFor={hpId}>Bitte frei lassen</label>
         <input id={hpId} type="text" name="website" tabIndex={-1} autoComplete="off" />
       </div>
+      <input type="hidden" name="t" value={start} />
 
       <div className="flex flex-col sm:flex-row gap-3">
         <input

@@ -11,10 +11,11 @@ export const metadata = {
 export default async function NewsletterBestaetigtPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; token?: string }>;
 }) {
-  const { status } = await searchParams;
+  const { status, token } = await searchParams;
   const invalid = status === "ungueltig";
+  const offen = status === "bestaetigen" && !!token;
 
   return (
     <section className="relative isolate bg-waldgruen text-mehlcreme min-h-svh flex items-center overflow-hidden">
@@ -22,7 +23,25 @@ export default async function NewsletterBestaetigtPage({
         <p className="eyebrow no-line justify-center text-tonwarm">
           Frühstücks-Launch
         </p>
-        {invalid ? (
+        {offen ? (
+          <>
+            <h1 className="mt-7 text-4xl md:text-6xl font-display font-normal leading-[1.0] tracking-tight text-mehlcreme">
+              Nur noch ein <span className="accent">Klick.</span>
+            </h1>
+            <p className="mt-8 text-lg text-mehlcreme/80 leading-relaxed">
+              Bitte bestätige hier, dass du unseren Newsletter bekommen möchtest.
+            </p>
+            <form method="post" action="/newsletter/bestaetigen" className="mt-10 flex justify-center">
+              <input type="hidden" name="token" value={token} />
+              <button
+                type="submit"
+                className="inline-flex items-center gap-2 bg-tonwarm hover:bg-tonwarm-dark text-white px-7 py-3.5 rounded-full font-medium transition-colors"
+              >
+                Anmeldung bestätigen <span aria-hidden>→</span>
+              </button>
+            </form>
+          </>
+        ) : invalid ? (
           <>
             <h1 className="mt-7 text-4xl md:text-6xl font-display font-normal leading-[1.0] tracking-tight text-mehlcreme">
               Dieser Link ist{" "}

@@ -53,9 +53,12 @@ export async function subscribeToLaunchList(
   _prevState: NewsletterState,
   formData: FormData,
 ): Promise<NewsletterState> {
-  // Honeypot
-  if (str(formData, "website") !== "") {
-    return { status: "success", message: "Fast geschafft!" };
+  // Honeypot + Zeitfalle: ausgefuelltes Versteckfeld, fehlende Startzeit oder
+  // Absenden in unter 3 Sekunden = Bot. Antwort wie Erfolg, damit er nichts merkt.
+  const t = Number(str(formData, "t"));
+  const dauer = Date.now() - t;
+  if (str(formData, "website") !== "" || !t || dauer < 3000 || dauer > 86_400_000) {
+    return { status: "success", message: "Fast geschafft! Wir haben dir eine Bestätigungsmail geschickt." };
   }
 
   const email = str(formData, "email");
