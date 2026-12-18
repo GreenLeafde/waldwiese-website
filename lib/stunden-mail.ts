@@ -22,9 +22,16 @@ import {
   type Zeitraum,
 } from "./zeiten";
 
-/** Zielpostfach der Lohnbuchhaltung. Über Env überschreibbar. */
+/**
+ * Zielpostfach der Lohnbuchhaltung. Über Env überschreibbar.
+ * Seit 18.12.2026 buchhaltung@svenleber.de (vorher sl@ltsgroup.eu). Steht in
+ * der Env noch die alte Adresse, gilt trotzdem die neue.
+ */
+const STUNDEN_MAIL_STANDARD = "buchhaltung@svenleber.de";
 export function stundenEmpfaenger(): string {
-  return (process.env.STUNDEN_MAIL_TO ?? "sl@ltsgroup.eu").trim();
+  const env = (process.env.STUNDEN_MAIL_TO ?? "").trim();
+  if (!env || env.toLowerCase() === "sl@ltsgroup.eu") return STUNDEN_MAIL_STANDARD;
+  return env;
 }
 
 export function mailKonfiguriert(): boolean {
