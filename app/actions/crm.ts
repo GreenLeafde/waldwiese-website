@@ -578,6 +578,7 @@ export async function anfrageBeantworten(_p: FormState, f: FormData): Promise<Fo
     sess.name,
   );
   if (fehler) return { error: fehler };
+  if (f.get("erledigen") === "1") await setAnfrageStatus(id, "erledigt", sess.name);
   revalidatePath("/admin/anfragen");
   return { error: "", ok: "Gesendet." };
 }
@@ -861,4 +862,29 @@ export async function karteUebernehmen(f: FormData): Promise<void> {
     }
   }
   revalidatePath(`/admin/events/${id}`);
+}
+
+/* ---------- KI-Wissen aus gesendeten Mails ---------- */
+
+/** Laedt den Gesendet-Ordner (2 Jahre) nach und laesst die KI den Leitfaden neu schreiben. */
+export async function kiWissenLernen(_p: FormState): Promise<FormState> {
+  const sess = await requireAdmin();
+  const { gesendetNachladen } = await import("@/lib/crm-postfach");
+  const { wissenLernen } = await import("@/lib/crm-wissen");
+  const nach = await gesendetNachladen(730);
+  const r = await wissenLernen(sess.name);
+  revalidatePath("/admin/ki-wissen");
+  const vorne = "fehler" in nach ? `${nach.fehler} ` : `${nach.neu} gesendete Mail(s) nachgeladen. `;
+  if ("fehler" in r) return { error: vorne + r.fehler };
+  return { error: "", ok: `${vorne}Leitfaden aus ${r.quellen} Mails neu geschrieben.` };
+}
+
+export async function kiWissenSpeichern(_p: FormState, f: FormData): Promise<FormState> {
+  const sess = await requireAdmin();
+  const text = String(f.get("text") ?? "").trim();
+  if (text.length < 20) return { error: "Der Text ist zu kurz." };
+  const { speichereWissen } = await import("@/lib/crm-wissen");
+  await speichereWissen(text, sess.name);
+  revalidatePath("/admin/ki-wissen");
+  return { error: "", ok: "Gespeichert. Die KI nutzt ab jetzt diese Fassung." };
 }

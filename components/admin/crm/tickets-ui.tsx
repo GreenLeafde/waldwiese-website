@@ -157,6 +157,50 @@ const SCHNELL = [
   "Rückruf anbieten",
 ];
 
+type Weg = "klaeren" | "einladen" | "absagen";
+type Slot = { datum: string; zeit: string };
+const ADRESSE = "Wald & Wiese, Bruckdorfer Straße 42, 93161 Sinzing";
+
+function slotText(x: Slot): string {
+  const d = new Date(`${x.datum}T12:00:00`);
+  const tag = d.toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
+  return `${tag} um ${x.zeit} Uhr`;
+}
+
+function terminZeilen(slots: Slot[]): string {
+  const ok = slots.filter((x) => x.datum && x.zeit);
+  if (ok.length === 1) return slotText(ok[0]);
+  return ok.map((x) => `- ${slotText(x)}`).join("\n");
+}
+
+const WEGE: Record<"bewerbung" | "feier", Record<Weg, string>> = {
+  bewerbung: { klaeren: "Klären", einladen: "Einladen", absagen: "Absagen" },
+  feier: { klaeren: "Klären", einladen: "Besichtigung", absagen: "Absagen" },
+};
+
+function bewerbungEinladen(slots: Slot[]): string {
+  const ok = slots.filter((x) => x.datum && x.zeit);
+  return `vielen Dank für Ihre Bewerbung und Ihr Interesse an Wald & Wiese. Wir möchten Sie gern persönlich kennenlernen und laden Sie zu einem Vorstellungsgespräch ein${ok.length > 1 ? ". Zur Auswahl stehen:" : ":"}
+
+${terminZeilen(slots)}
+
+Ort: ${ADRESSE}
+
+Bitte geben Sie uns kurz Bescheid, ${ok.length > 1 ? "welcher Termin Ihnen passt" : "ob der Termin für Sie passt"}. Falls es nicht klappt, schlagen Sie uns gern einen anderen vor. Wir freuen uns auf Sie!`;
+}
+
+const BEWERBUNG_ABSAGE = `vielen Dank für Ihre Bewerbung und Ihr Interesse an Wald & Wiese.
+
+Leider müssen wir Ihnen mitteilen, dass wir Ihre Bewerbung nicht berücksichtigen können. Bitte verstehen Sie das nicht als Bewertung Ihrer Person.
+
+Wir wünschen Ihnen für Ihren weiteren Weg alles Gute und viel Erfolg.`;
+
+const FEIER_ABSAGE = `vielen Dank für Ihre Anfrage und Ihr Interesse an Wald & Wiese.
+
+Leider können wir Ihre Feier zu diesem Termin nicht bei uns ausrichten. Das tut uns sehr leid. Wenn ein anderer Termin für Sie infrage kommt, melden Sie sich gern, dann schauen wir, was möglich ist.
+
+Wir wünschen Ihnen trotzdem eine wunderschöne Feier.`;
+
 export function AntwortEditor({
   id,
   an,
@@ -165,6 +209,7 @@ export function AntwortEditor({
   gruss,
   entwurf,
   kiBereit,
+  art = null,
 }: {
   id: string;
   an: string;
@@ -173,8 +218,14 @@ export function AntwortEditor({
   gruss: string;
   entwurf: string | null;
   kiBereit: boolean;
+  art?: "bewerbung" | "feier" | null;
 }) {
   const [kern, setKern] = useState(entwurf ?? "");
+  const [weg, setWeg] = useState<Weg>("klaeren");
+  const [betreffWert, setBetreffWert] = useState(betreff);
+  const [slots, setSlots] = useState<Slot[]>([{ datum: "", zeit: "" }, { datum: "", zeit: "" }]);
+  const [erledigen, setErledigen] = useState(false);
+  const [hinweis, setHinweis] = useState("");
   const [anweisung, setAnweisung] = useState("");
   const [kiFehler, setKiFehler] = useState("");
   const [kiLaeuft, startKi] = useTransition();
@@ -191,13 +242,111 @@ export function AntwortEditor({
       }
     });
 
+  const waehle = (w: Weg) => {
+    setWeg(w);
+    setHinweis("");
+    if (w === "klaeren") {
+      setErledigen(false);
+      setBetreffWert(betreff);
+    }
+    if (w === "absagen" && art) {
+      setKern(art === "bewerbung" ? BEWERBUNG_ABSAGE : FEIER_ABSAGE);
+      setBetreffWert(art === "bewerbung" ? "Ihre Bewerbung bei Wald & Wiese" : betreff);
+      setErledigen(true);
+    }
+    if (w === "einladen") setErledigen(false);
+  };
+
+  const einsetzen = () => {
+    if (!slots[0].datum || !slots[0].zeit) {
+      setHinweis("Bitte mindestens Tag und Uhrzeit für den ersten Termin wählen.");
+      return;
+    }
+    setHinweis("");
+    if (art === "bewerbung") {
+      setKern(bewerbungEinladen(slots));
+      setBetreffWert("Einladung zum Vorstellungsgespräch bei Wald & Wiese");
+      return;
+    }
+    const t = terminZeilen(slots);
+    const anweisung = `Biete eine Besichtigung mit Kennenlern- und Beratungsgespräch an, an diesem Termin bzw. zur Auswahl: ${t.replace(/\n/g, "; ")}. Ort: ${ADRESSE}. Beantworte außerdem die Fragen aus der Mail so gut es unser Wissen hergibt (freie Termine und Zimmer nicht zusagen, sondern sagen, dass wir sie prüfen bzw. beim Termin besprechen). Bitte um kurze Bestätigung des Termins.`;
+    if (kiBereit) ki(anweisung);
+    else
+      setKern(`vielen Dank für Ihre Anfrage und Ihr Interesse an Wald & Wiese. Gern zeigen wir Ihnen unsere Räume und sprechen in Ruhe über Ihre Wünsche. Wir schlagen Ihnen dafür vor:\n\n${t}\n\nOrt: ${ADRESSE}\n\nBitte geben Sie uns kurz Bescheid, ob das für Sie passt.`);
+  };
+
   if (state.ok && !state.error)
-    return <p className="rounded-md border border-[#34d399]/25 bg-[#34d399]/10 px-3 py-2 text-[13px] text-[#a7f3d0]">{state.ok} Das Ticket steht jetzt auf „Wartet auf Antwort“.</p>;
+    return <p className="rounded-md border border-[#34d399]/25 bg-[#34d399]/10 px-3 py-2 text-[13px] text-[#a7f3d0]">{state.ok} {erledigen ? "Das Ticket ist erledigt." : "Das Ticket steht jetzt auf „Wartet auf Antwort“."}</p>;
 
   const voll = `${anrede}\n\n${kern.trim()}\n\n${gruss}`;
   return (
     <div className="space-y-3">
-      {kiBereit && (
+      {art && (
+        <div className="flex gap-1 rounded-lg border border-white/[0.07] bg-white/[0.02] p-1">
+          {(["klaeren", "einladen", "absagen"] as Weg[]).map((w) => (
+            <button
+              key={w}
+              type="button"
+              onClick={() => waehle(w)}
+              className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-medium transition ${
+                weg === w
+                  ? w === "absagen"
+                    ? "bg-[#f87171]/15 text-[#fecaca]"
+                    : w === "einladen"
+                      ? "bg-[#34d399]/15 text-[#c9f5dd]"
+                      : "bg-white/[0.08] text-zinc-900"
+                  : "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-900"
+              }`}
+            >
+              {WEGE[art][w]}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {art && weg === "einladen" && (
+        <div className="rounded-xl border border-[#34d399]/20 bg-[#34d399]/[0.05] p-3.5">
+          <p className="mb-2 text-[13px] font-medium text-zinc-900">
+            {art === "bewerbung" ? "Termin fürs Vorstellungsgespräch" : "Termin für Besichtigung und Kennenlernen"}
+          </p>
+          <div className="space-y-2">
+            {slots.map((x, i) => (
+              <div key={i} className="flex flex-wrap items-center gap-2">
+                <span className="w-16 text-[12px] text-zinc-500">{i === 0 ? "Termin" : "oder"}</span>
+                <input
+                  type="date"
+                  value={x.datum}
+                  onChange={(e) => setSlots((a) => a.map((y, j) => (j === i ? { ...y, datum: e.target.value } : y)))}
+                  className={`${feld} w-40 [color-scheme:dark]`}
+                />
+                <input
+                  type="time"
+                  step={900}
+                  value={x.zeit}
+                  onChange={(e) => setSlots((a) => a.map((y, j) => (j === i ? { ...y, zeit: e.target.value } : y)))}
+                  className={`${feld} w-28 [color-scheme:dark]`}
+                />
+                {i === 1 && <span className="text-[12px] text-zinc-400">freiwillig</span>}
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button type="button" disabled={kiLaeuft} onClick={einsetzen} className="inline-flex h-8 items-center rounded-md bg-[#34d399] px-3 text-[13px] font-medium text-[#06281a] transition hover:brightness-110 disabled:opacity-50">
+              {kiLaeuft ? "KI schreibt …" : art === "bewerbung" ? "Einladung einsetzen" : "Antwort mit Termin schreiben"}
+            </button>
+            {hinweis && <span className="text-[12px] text-[#fde7b0]">{hinweis}</span>}
+            {kiFehler && <span className="text-[12px] text-rose-400">{kiFehler}</span>}
+          </div>
+        </div>
+      )}
+
+      {art && weg === "absagen" && (
+        <p className="rounded-lg border border-[#f87171]/20 bg-[#f87171]/[0.06] px-3 py-2 text-[12.5px] text-zinc-700">
+          Absage-Text ist eingesetzt. Nach dem Senden wird das Ticket erledigt.
+        </p>
+      )}
+
+      {kiBereit && weg === "klaeren" && (
         <details open={!kern} data-aktiv={kiLaeuft ? "1" : "0"} className="ki-rand group/ki rounded-xl bg-[#131417] p-3.5">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-[13px] font-medium">
             <Funke className="h-4 w-4" aktiv={kiLaeuft} />
@@ -235,6 +384,7 @@ export function AntwortEditor({
       <form action={action} className="space-y-3">
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="text" value={voll} />
+        {erledigen && <input type="hidden" name="erledigen" value="1" />}
         <div className="grid gap-2 sm:grid-cols-[1fr_2fr]">
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-zinc-500">An</span>
@@ -242,7 +392,7 @@ export function AntwortEditor({
           </label>
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-zinc-500">Betreff</span>
-            <input name="betreff" required maxLength={200} defaultValue={betreff} className={feld} />
+            <input name="betreff" required maxLength={200} value={betreffWert} onChange={(e) => setBetreffWert(e.target.value)} className={feld} />
           </label>
         </div>
         <div className={`rounded-lg border border-white/[0.1] bg-white/[0.03] transition focus-within:border-[#9b72ff]/60 focus-within:ring-[3px] focus-within:ring-[#9b72ff]/15 ${kiLaeuft ? "opacity-60" : ""}`}>
@@ -261,7 +411,7 @@ export function AntwortEditor({
             <input type="checkbox" name="sicher" className="h-3.5 w-3.5 accent-zinc-900" />
             Geprüft, jetzt senden
           </label>
-          <Senden>Antwort senden</Senden>
+          <Senden>{weg === "absagen" ? "Absage senden" : weg === "einladen" ? "Einladung senden" : "Antwort senden"}</Senden>
           {state.error && (
             <p role="alert" className="text-[13px] text-rose-700">
               {state.error}

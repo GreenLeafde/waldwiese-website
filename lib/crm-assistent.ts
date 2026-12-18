@@ -35,6 +35,7 @@ import { ANFRAGE_STATUS, type AnfrageStatus } from "@/lib/crm-anfragen-typen";
 import { getStand } from "@/lib/crm-stand";
 import { FORMATE, listShows } from "@/lib/crm-shows";
 import { waechter } from "@/lib/crm-waechter";
+import { WISSEN_REGEL, wissenText } from "@/lib/crm-wissen";
 import { ANLAESSE, STATUS, euro } from "@/lib/crm-typen";
 
 type Block = Anthropic.Beta.Messages.BetaContentBlockParam;
@@ -456,7 +457,7 @@ async function ausfuehren(name: string, e: Record<string, unknown>, wer: string,
   return JSON.stringify({ fehler: `Unbekanntes Werkzeug ${name}` });
 }
 
-function system(wer: string) {
+function system(wer: string, wissen = "") {
   const t = heute();
   const wochentag = new Intl.DateTimeFormat("de-DE", { weekday: "long", timeZone: "Europe/Berlin" }).format(new Date());
   return `Du bist der Assistent im internen Admin von Wald & Wiese (Restaurant in Sinzing bei Regensburg: Brunch Mo–So 8–14 Uhr, Abendessen Fr–So 17–22 Uhr, Feiern, eigene Events wie Krimi- und Magic Dinner).
@@ -470,7 +471,7 @@ Regeln:
 - Verlinke Feiern und Tickets als Markdown-Link mit dem "link"-Feld, z. B. [Weihnachtsfeier Meisl](/admin/events/…).
 - Steht vor der Frage "[Geöffnet: …]", ist das die Seite, die gerade offen ist. "diese Feier", "das Ticket", "hier" meint genau diese – schau sie dir mit dem Werkzeug an.
 - Wird ein Antwortentwurf für eine Mail gewünscht: schreib ihn direkt im Chat (Sie-Form, herzlich und knapp, Gruß "Ihr Team von Wald & Wiese"), nur mit Fakten aus den Daten. Verschicken macht das Team selbst im Ticket.
-- Formatierung sparsam: kurze Absätze, Aufzählungen mit "- ", **fett** nur für das Wichtigste. Keine Tabellen, keine Überschriften.`;
+- Formatierung sparsam: kurze Absätze, Aufzählungen mit "- ", **fett** nur für das Wichtigste. Keine Tabellen, keine Überschriften.${wissen ? `\n${WISSEN_REGEL}\n\n<unser_wissen>\n${wissen}\n</unser_wissen>` : ""}`;
 }
 
 export type AssistentAntwort = { nachrichten: ChatNachricht[]; text: string; aenderungen: string[]; fehler?: string };
@@ -518,6 +519,7 @@ export async function assistentFragen(
   const client = new Anthropic();
   const nachrichten = [...verlauf];
   const aenderungen: string[] = [];
+  const wissen = await wissenText();
   for (let runde = 0; runde < 8; runde++) {
     if (runde > 0) melde({ typ: "neu" });
     const strom = client.beta.messages.stream({
@@ -526,7 +528,7 @@ export async function assistentFragen(
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       output_config: { effort: "low" },
-      system: system(wer),
+      system: system(wer, wissen),
       tools: WERKZEUGE,
       messages: nachrichten as Anthropic.Beta.Messages.BetaMessageParam[],
     });

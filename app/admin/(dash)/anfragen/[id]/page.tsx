@@ -244,6 +244,7 @@ export default async function TicketPage({
                 gruss={`Mit freundlichen Grüßen\n${unterschrift}\nWald & Wiese · Restaurant in Sinzing\n0160 4265772 · restaurant-waldwiese.de`}
                 entwurf={a.entwurf}
                 kiBereit={kiBereit()}
+                art={a.kategorie === "bewerbung" ? "bewerbung" : a.kategorie === "feier_anfrage" ? "feier" : null}
               />
             </Kasten>
           ) : (
