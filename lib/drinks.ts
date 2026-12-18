@@ -32,7 +32,7 @@ export const DRINK_CATEGORIES: DrinkCategory[] = [
     hint: "auch entkoffeiniert · mit Hafermilch oder laktosefrei · Sirup (Vanille, Macadamia, Karamell) +1,00 €",
     items: [
       { name: "Kaffee Crema", price: "3,50 €" },
-      { name: "Tasse Filterkaffee", price: "3,20 €" },
+      { name: "Tasse Filterkaffee", price: "3,40 €" },
       { name: "Haferl Filterkaffee", price: "3,90 €" },
       { name: "Tasse Kaffee, entkoffeiniert", price: "3,20 €" },
       { name: "Espresso", price: "2,80 €" },
@@ -41,7 +41,7 @@ export const DRINK_CATEGORIES: DrinkCategory[] = [
       { name: "Cappuccino", price: "4,20 €" },
       { name: "Latte Macchiato", price: "4,90 €" },
       { name: "Chai Latte", price: "4,90 €" },
-      { name: "Heiße Schokolade", desc: "weiß oder dunkel", price: "4,50 €" },
+      { name: "Heiße Schokolade", desc: "weiß oder dunkel", price: "4,90 €" },
       {
         name: "Tee",
         desc: "Earl Grey · Früchtetee · Grüner Tee",
