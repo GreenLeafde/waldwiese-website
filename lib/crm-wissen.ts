@@ -249,4 +249,8 @@ export async function wissenText(): Promise<string> {
   }
 }
 
-export const WISSEN_REGEL = `- <unser_wissen> und <fruehere_antworten> zeigen, wie wir Feiern anbieten und wie wir sonst antworten. Orientiere dich an Ablauf, Angeboten und Ton daraus. Räume, Kapazitäten, Abläufe und Angebote daraus darfst du nennen. Preise nur, wenn sie dort stehen, und nur mit dem Zusatz, dass wir ein genaues Angebot schicken. Freie Termine, Zimmer und Zusagen nie bestätigen – sag, dass wir das prüfen. Persönliche Angaben anderer Gäste aus früheren Antworten nie übernehmen.`;
+export const FESTE_FAKTEN = `- Termine im Restaurant (Besichtigung, Kennenlernen, Beratung, Vorstellungsgespräch) bieten wir nur Montag bis Mittwoch und Freitag zwischen 13 und 16 Uhr an. Schlag nie andere Tage oder Uhrzeiten vor.
+- Wir haben kein Buffet. Biete nie ein Buffet an.`;
+
+export const WISSEN_REGEL = `${FESTE_FAKTEN}
+- <unser_wissen> und <fruehere_antworten> zeigen, wie wir Feiern anbieten und wie wir sonst antworten. Orientiere dich an Ablauf, Angeboten und Ton daraus. Räume, Kapazitäten, Abläufe und Angebote daraus darfst du nennen. Preise nur, wenn sie dort stehen, und nur mit dem Zusatz, dass wir ein genaues Angebot schicken. Freie Termine, Zimmer und Zusagen nie bestätigen – sag, dass wir das prüfen. Persönliche Angaben anderer Gäste aus früheren Antworten nie übernehmen.`;

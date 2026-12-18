@@ -163,6 +163,12 @@ type Weg = "klaeren" | "einladen" | "absagen";
 type Slot = { datum: string; zeit: string };
 const ADRESSE = "Wald & Wiese, Bruckdorfer Straße 42, 93161 Sinzing";
 
+/** Termine im Restaurant: Mo–Mi und Fr, 13–16 Uhr. */
+function terminErlaubt(x: Slot): boolean {
+  const tag = new Date(`${x.datum}T12:00:00`).getDay(); // 0 So … 6 Sa
+  return [1, 2, 3, 5].includes(tag) && x.zeit >= "13:00" && x.zeit <= "16:00";
+}
+
 function slotText(x: Slot): string {
   const d = new Date(`${x.datum}T12:00:00`);
   const tag = d.toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
@@ -264,6 +270,11 @@ export function AntwortEditor({
       setHinweis("Bitte mindestens Tag und Uhrzeit für den ersten Termin wählen.");
       return;
     }
+    const falsch = slots.find((x) => x.datum && x.zeit && !terminErlaubt(x));
+    if (falsch) {
+      setHinweis("Termine nur Mo–Mi und Fr zwischen 13 und 16 Uhr.");
+      return;
+    }
     setHinweis("");
     if (art === "bewerbung") {
       setKern(bewerbungEinladen(slots));
@@ -310,6 +321,7 @@ export function AntwortEditor({
         <div className="rounded-xl border border-[#34d399]/20 bg-[#34d399]/[0.05] p-3.5">
           <p className="mb-2 text-[13px] font-medium text-zinc-900">
             {art === "bewerbung" ? "Termin fürs Vorstellungsgespräch" : "Termin für Besichtigung und Kennenlernen"}
+            <span className="ml-2 font-normal text-zinc-500">Mo–Mi und Fr, 13–16 Uhr</span>
           </p>
           <div className="space-y-2">
             {slots.map((x, i) => (
@@ -324,11 +336,14 @@ export function AntwortEditor({
                 <input
                   type="time"
                   step={900}
+                  min="13:00"
+                  max="16:00"
                   value={x.zeit}
                   onChange={(e) => setSlots((a) => a.map((y, j) => (j === i ? { ...y, zeit: e.target.value } : y)))}
                   className={`${feld} w-28 [color-scheme:dark]`}
                 />
                 {i === 1 && <span className="text-[12px] text-zinc-400">freiwillig</span>}
+                {x.datum && x.zeit && !terminErlaubt(x) && <span className="text-[12px] text-[#fde7b0]">nur Mo–Mi, Fr · 13–16 Uhr</span>}
               </div>
             ))}
           </div>
