@@ -171,6 +171,15 @@ export async function addAnfrage(a: {
   return id;
 }
 
+/** Gibt es schon ein Website-Ticket dieser Adresse um diese Zeit? (gegen Doppel aus dem Postfach) */
+export async function gibtWebsiteAnfrage(email: string, at: number): Promise<boolean> {
+  const r = await (await db()).execute({
+    sql: "SELECT 1 FROM crm_anfragen WHERE quelle='Website' AND lower(email)=? AND at BETWEEN ? AND ? LIMIT 1",
+    args: [email.toLowerCase(), at - 15 * 60_000, at + 15 * 60_000],
+  });
+  return r.rows.length > 0;
+}
+
 export async function getAnfrageIdZuMessageId(messageId: string): Promise<string | null> {
   const r = await (await db()).execute({ sql: "SELECT id FROM crm_anfragen WHERE message_id=?", args: [messageId] });
   return r.rows[0] ? String(r.rows[0].id) : null;

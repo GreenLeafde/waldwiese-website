@@ -19,7 +19,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { ImapFlow } from "imapflow";
 import { simpleParser } from "mailparser";
 import { z } from "zod";
-import { addAnfrage, gibtMessageId, ohneKi, setAnfrageStatus, setKiErgebnis, type Anfrage } from "@/lib/crm-anfragen";
+import { addAnfrage, gibtMessageId, gibtWebsiteAnfrage, ohneKi, setAnfrageStatus, setKiErgebnis, type Anfrage } from "@/lib/crm-anfragen";
 import { feiernZwischen, heute } from "@/lib/crm";
 import { ANLAESSE } from "@/lib/crm-typen";
 import { CONTACT } from "@/lib/site";
@@ -261,6 +261,11 @@ export async function postfachAbrufen(tage = 7): Promise<AbrufErgebnis> {
           adresse = antwortAn;
           name = (mail.text ?? "").match(/^Name:\s*(.+)$/m)?.[1]?.trim() || mail.replyTo?.value[0]?.name?.trim() || antwortAn;
           quelle = "Website";
+          // Seit 21.12. legt die Karriere-Seite das Ticket selbst an: dann nicht doppelt.
+          if (await gibtWebsiteAnfrage(adresse, mail.date?.getTime() ?? Date.now())) {
+            uebersprungen++;
+            continue;
+          }
         }
         const messageId = mail.messageId ?? `uid-${msg.uid}`;
         if (!adresse || istEigene(adresse)) {

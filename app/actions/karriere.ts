@@ -5,6 +5,8 @@ import { CONTACT } from "@/lib/site";
 import { ACTIVE_JOBS } from "@/lib/jobs";
 import { recordEvent } from "@/lib/analytics";
 import type { ApplicationState } from "@/lib/application";
+import { addAnfrage } from "@/lib/crm-anfragen";
+import { speichereAnhaenge } from "@/lib/crm-zahlungen";
 
 /**
  * Server Action für das Bewerbungsformular auf /karriere. Schickt die Bewerbung
@@ -34,22 +36,32 @@ function str(formData: FormData, key: string): string {
  * Größe und Typ und wandelt sie in Resend-Attachments (base64) um.
  * Gibt bei Problemen eine menschenlesbare Fehlermeldung zurück.
  */
+const MIME: Record<string, string> = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+};
+
 async function readAttachments(
   formData: FormData,
 ): Promise<
-  | { ok: true; attachments: { filename: string; content: string }[] }
+  | { ok: true; attachments: { filename: string; content: string }[]; dateien: { name: string; mime: string; inhalt: Buffer }[] }
   | { ok: false; error: string }
 > {
   const files = formData
     .getAll("documents")
     .filter((f): f is File => f instanceof File && f.size > 0);
 
-  if (files.length === 0) return { ok: true, attachments: [] };
+  if (files.length === 0) return { ok: true, attachments: [], dateien: [] };
   if (files.length > MAX_FILES)
     return { ok: false, error: `Bitte höchstens ${MAX_FILES} Dateien anhängen.` };
 
   let total = 0;
   const attachments: { filename: string; content: string }[] = [];
+  const dateien: { name: string; mime: string; inhalt: Buffer }[] = [];
   for (const file of files) {
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
     if (!(ALLOWED_EXT as readonly string[]).includes(ext)) {
@@ -73,8 +85,9 @@ async function readAttachments(
     }
     const buffer = Buffer.from(await file.arrayBuffer());
     attachments.push({ filename: file.name, content: buffer.toString("base64") });
+    dateien.push({ name: file.name, mime: MIME[ext] ?? (file.type || "application/octet-stream"), inhalt: buffer });
   }
-  return { ok: true, attachments };
+  return { ok: true, attachments, dateien };
 }
 
 export async function sendApplication(
@@ -116,6 +129,32 @@ export async function sendApplication(
   const files = await readAttachments(formData);
   if (!files.ok) {
     return { status: "error", message: files.error };
+  }
+
+  // 2c) Direkt als Ticket im Admin (Anfragen) ablegen, mit den Unterlagen —
+  //     so geht keine Bewerbung verloren, auch wenn die Mail scheitert.
+  try {
+    const stelle = ACTIVE_JOBS.find((j) => j.slug === position)?.title ?? position;
+    const id = await addAnfrage({
+      quelle: "Website",
+      name,
+      email,
+      telefon: phone || null,
+      betreff: `Bewerbung: ${stelle}`,
+      text: [
+        "Neue Bewerbung über die Karriere-Seite",
+        "",
+        `Stelle: ${stelle}`,
+        availability ? `Verfügbarkeit: ${availability}` : null,
+        "",
+        message || "(keine Nachricht)",
+      ]
+        .filter((l) => l !== null)
+        .join("\n"),
+    });
+    if (files.dateien.length) await speichereAnhaenge(id, files.dateien);
+  } catch (e) {
+    console.error("[karriere] Ticket nicht gespeichert:", e);
   }
 
   // 3) Konfiguration prüfen — solange kein Key gesetzt ist, freundlich auf die
