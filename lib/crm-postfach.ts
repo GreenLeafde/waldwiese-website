@@ -57,6 +57,9 @@ function istEigene(adresse: string): boolean {
   return a.endsWith("@restaurant-waldwiese.de") || a === CONTACT.email.toLowerCase();
 }
 
+/** Bewerbungen von der Karriere-Seite (app/actions/karriere.ts). Das Kontaktformular legt sein Ticket selbst an. */
+const WEBSITE_FORMULAR = /^Neue Bewerbung:/;
+
 /** Adressen des Teams (beide Haeuser). Von hier weitergeleitete Mails zaehlen fuer den Originalabsender. */
 function istTeam(adresse: string): boolean {
   const a = adresse.toLowerCase();
@@ -250,6 +253,14 @@ export async function postfachAbrufen(tage = 7): Promise<AbrufErgebnis> {
             name = original.name;
             quelle = "Weitergeleitet";
           }
+        }
+        // Formulare der Website (Bewerbung, Kontakt) kommen von der eigenen Adresse,
+        // der Absender steht im Reply-To: als Mail dieser Person fuehren.
+        const antwortAn = mail.replyTo?.value[0]?.address ?? "";
+        if (adresse && istEigene(adresse) && antwortAn && !istTeam(antwortAn) && WEBSITE_FORMULAR.test(mail.subject ?? "")) {
+          adresse = antwortAn;
+          name = (mail.text ?? "").match(/^Name:\s*(.+)$/m)?.[1]?.trim() || mail.replyTo?.value[0]?.name?.trim() || antwortAn;
+          quelle = "Website";
         }
         const messageId = mail.messageId ?? `uid-${msg.uid}`;
         if (!adresse || istEigene(adresse)) {
