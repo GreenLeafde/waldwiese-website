@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import {
   aendereEintrag,
   beendeOffeneStempelung,
+  legeEintragAn,
   loescheEintrag,
   minutenZwischen,
 } from "@/lib/stempel";
@@ -90,6 +91,38 @@ export async function aendereZeitAction(
 
   revalidatePath("/admin/zeiten");
   return { status: "ok", message: "Gespeichert." };
+}
+
+/** Eine ganz vergessene Stempelung nachtragen. Nur mit Admin-Passwort. */
+export async function nachtrageZeitAction(
+  _prev: ZeitState,
+  formData: FormData,
+): Promise<ZeitState> {
+  await requireAdmin();
+
+  const name = String(formData.get("name") ?? "");
+  const date = String(formData.get("date") ?? "");
+  const start = String(formData.get("start") ?? "");
+  const end = String(formData.get("end") ?? "");
+
+  if (!name) return { status: "error", message: "Bitte die Person auswählen." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !UHRZEIT.test(start) || !UHRZEIT.test(end)) {
+    return { status: "error", message: "Bitte Tag, Beginn und Ende angeben." };
+  }
+  const fehlerZeit = zeitFehler(start, end);
+  if (fehlerZeit) return { status: "error", message: fehlerZeit };
+
+  try {
+    await legeEintragAn({ name, date, start, end });
+  } catch (e) {
+    return {
+      status: "error",
+      message: e instanceof Error ? `Nicht gespeichert: ${e.message}` : "Nicht gespeichert.",
+    };
+  }
+
+  revalidatePath("/admin/zeiten");
+  return { status: "ok", message: `Nachgetragen: ${name}, ${start}–${end} Uhr.` };
 }
 
 /** Eine vergessene Stempelung mit einer Uhrzeit beenden. */

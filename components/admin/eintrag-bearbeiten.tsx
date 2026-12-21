@@ -1,9 +1,11 @@
 "use client";
 
 import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import {
   aendereZeitAction,
   beendeStempelungAction,
+  nachtrageZeitAction,
   type ZeitState,
 } from "@/app/actions/zeiten";
 
@@ -29,9 +31,12 @@ function Dialog({
   schliessen: () => void;
   children: ReactNode;
 }) {
-  return (
+  // Per Portal an <body>: Im Admin-Rahmen haengt "fixed" sonst an einem
+  // verschobenen Eltern-Element, und der Dialog landet unterhalb des Bildschirms.
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-5"
+      className="crm fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-5"
       onClick={schliessen}
     >
       <div
@@ -67,7 +72,8 @@ function Dialog({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -177,6 +183,70 @@ export function StempelungBeenden({
           <Feld label="Ende">
             <input type="time" name="end" required className={FELD} />
           </Feld>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+/** Eine ganz vergessene Stempelung nachtragen: Person, Tag, Beginn, Ende. */
+export function BuchungNachtragen({ namen, heute }: { namen: string[]; heute: string }) {
+  const [offen, setOffen] = useState(false);
+  const [state, formAction, pending] = useActionState(nachtrageZeitAction, INITIAL);
+  const [hinweis, setHinweis] = useState("");
+
+  useEffect(() => {
+    if (state.status === "ok") {
+      setOffen(false);
+      setHinweis(state.message);
+    }
+  }, [state]);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setHinweis("");
+          setOffen(true);
+        }}
+        className="rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:border-waldgruen hover:text-zinc-900"
+      >
+        Buchung nachtragen
+      </button>
+      {hinweis && <span className="text-sm text-zinc-600">{hinweis}</span>}
+      {offen && (
+        <Dialog
+          titel="Buchung nachtragen"
+          text="Für jemanden, der vergessen hat, sich einzustempeln. Die Buchung zählt sofort in Auswertung, CSV und Monatsmail. Ein Ende vor dem Beginn zählt als Folgetag."
+          state={state}
+          pending={pending}
+          action={formAction}
+          schliessen={() => setOffen(false)}
+        >
+          <Feld label="Wer">
+            <select name="name" required defaultValue="" className={FELD}>
+              <option value="" disabled>
+                Bitte wählen
+              </option>
+              {namen.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </Feld>
+          <Feld label="Tag">
+            <input type="date" name="date" defaultValue={heute} max={heute} required className={FELD} />
+          </Feld>
+          <div className="grid grid-cols-2 gap-3">
+            <Feld label="Beginn">
+              <input type="time" name="start" required className={FELD} />
+            </Feld>
+            <Feld label="Ende">
+              <input type="time" name="end" required className={FELD} />
+            </Feld>
+          </div>
         </Dialog>
       )}
     </>

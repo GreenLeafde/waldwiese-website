@@ -206,6 +206,29 @@ export async function aendereEintrag(
   );
 }
 
+/**
+ * Eine vergessene Stempelung komplett nachtragen (Leitung, z. B. wenn jemand
+ * vergessen hat, sich einzustempeln). Gleiches Format wie beim Ausstempeln.
+ */
+export async function legeEintragAn(daten: {
+  name: string;
+  date: string;
+  start: string;
+  end: string;
+}): Promise<void> {
+  const [mitarbeiter, eintraege] = await Promise.all([
+    holeMitarbeiter(),
+    leseEintraegeFuerKorrektur(),
+  ]);
+  const person = mitarbeiter.find((m) => m.name === daten.name);
+  if (!person) throw new Error(`${daten.name} steht nicht in der Mitarbeiterliste.`);
+  if (eintraege.some((e) => e.name === daten.name && e.date === daten.date && e.start === daten.start)) {
+    throw new Error("Diese Buchung gibt es schon.");
+  }
+  const zeile: Eintrag = { id: Date.now(), ...daten, color: person.color ?? "#888888" };
+  await schreibe("zt-entries", [...eintraege, zeile]);
+}
+
 /** Beendet eine vergessene Stempelung mit der von der Leitung genannten Uhrzeit. */
 export async function beendeOffeneStempelung(name: string, end: string): Promise<void> {
   const offen = await leseOffenRoh();

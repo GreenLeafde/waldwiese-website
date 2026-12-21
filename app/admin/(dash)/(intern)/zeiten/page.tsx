@@ -18,7 +18,7 @@ import {
   stundenEmpfaenger,
 } from "@/lib/stunden-mail";
 import { EintragLoeschen } from "@/components/admin/eintrag-loeschen";
-import { EintragBearbeiten, StempelungBeenden } from "@/components/admin/eintrag-bearbeiten";
+import { BuchungNachtragen, EintragBearbeiten, StempelungBeenden } from "@/components/admin/eintrag-bearbeiten";
 
 export const dynamic = "force-dynamic";
 
@@ -81,12 +81,14 @@ export default async function ZeitenPage({
   let auswertung: ReturnType<typeof werteAus> | null = null;
   let offen: Awaited<ReturnType<typeof holeEingestempelte>> = [];
   let fehler = "";
+  let namen: string[] = [];
   try {
     const [{ eintraege, mitarbeiter }, imDienst] = await Promise.all([
       ladeZeiten(),
       holeEingestempelte(),
     ]);
     auswertung = werteAus(eintraege, mitarbeiter, zeitraum);
+    namen = mitarbeiter.map((m) => m.name).sort((a, b) => a.localeCompare(b, "de"));
     offen = imDienst.filter((e) => imZeitraum(e.datum, zeitraum));
   } catch (e) {
     fehler = e instanceof Error ? e.message : "Zeiten konnten nicht geladen werden.";
@@ -138,6 +140,8 @@ export default async function ZeitenPage({
             </p>
           )}
         </div>
+        <div className="flex flex-wrap items-center gap-3">
+        <BuchungNachtragen namen={namen} heute={heute()} />
         <a
           href={`/admin/zeiten/csv?art=${art}&wert=${wert}`}
           className={`rounded-full px-5 py-2.5 text-sm font-medium transition-colors ${
@@ -148,6 +152,7 @@ export default async function ZeitenPage({
         >
           CSV herunterladen
         </a>
+        </div>
       </div>
 
       {offen.length > 0 && (
