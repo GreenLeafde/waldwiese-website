@@ -8,7 +8,7 @@
  */
 
 /** Geschlossene Tage (ISO-Datum, Europe/Berlin), z. B. "2026-12-24". */
-export const CLOSED_DAYS: string[] = ["2026-12-24", "2027-01-01"];
+export const CLOSED_DAYS: string[] = ["2026-12-24", "2026-12-25", "2027-01-01"];
 
 /** Tage, an denen nur das Abendessen ausfällt (Brunch läuft normal). */
 export const CLOSED_EVENINGS: string[] = ["2026-11-06", "2026-11-07", "2026-11-08"];
