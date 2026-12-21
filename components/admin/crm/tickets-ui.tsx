@@ -175,6 +175,12 @@ function terminErlaubt(x: Slot, art: "bewerbung" | "feier" | null): boolean {
   return erlaubteTage(art).includes(tag) && x.zeit >= "13:00" && x.zeit <= "16:00";
 }
 
+/** Feste Auswahl 13:00–16:00 im Viertelstundentakt (der Browser-Zeitwähler zeigt sonst krumme Minuten). */
+const UHRZEITEN = Array.from({ length: 13 }, (_, k) => {
+  const m = 13 * 60 + k * 15;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+});
+
 function wochentag(datum: string): string {
   return new Date(`${datum}T12:00:00`).toLocaleDateString("de-DE", { weekday: "long" });
 }
@@ -351,15 +357,18 @@ export function AntwortEditor({
                   onChange={(e) => setSlots((a) => a.map((y, j) => (j === i ? { ...y, datum: e.target.value } : y)))}
                   className={`${feld} w-40 [color-scheme:dark]`}
                 />
-                <input
-                  type="time"
-                  step={900}
-                  min="13:00"
-                  max="16:00"
+                <select
                   value={x.zeit}
                   onChange={(e) => setSlots((a) => a.map((y, j) => (j === i ? { ...y, zeit: e.target.value } : y)))}
                   className={`${feld} w-28 [color-scheme:dark]`}
-                />
+                >
+                  <option value="">Uhrzeit</option>
+                  {UHRZEITEN.map((u) => (
+                    <option key={u} value={u}>
+                      {u} Uhr
+                    </option>
+                  ))}
+                </select>
                 {x.datum && <span className="text-[12px] text-zinc-500">{wochentag(x.datum)}</span>}
                 {i === 1 && !x.datum && <span className="text-[12px] text-zinc-400">freiwillig</span>}
                 {x.datum && x.zeit && !terminErlaubt(x, art) && (
