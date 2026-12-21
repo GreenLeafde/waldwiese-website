@@ -169,6 +169,10 @@ function terminErlaubt(x: Slot): boolean {
   return [1, 2, 3, 5].includes(tag) && x.zeit >= "13:00" && x.zeit <= "16:00";
 }
 
+function wochentag(datum: string): string {
+  return new Date(`${datum}T12:00:00`).toLocaleDateString("de-DE", { weekday: "long" });
+}
+
 function slotText(x: Slot): string {
   const d = new Date(`${x.datum}T12:00:00`);
   const tag = d.toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
@@ -280,7 +284,7 @@ export function AntwortEditor({
     }
     const falsch = slots.find((x) => x.datum && x.zeit && !terminErlaubt(x));
     if (falsch) {
-      setHinweis("Termine nur Mo–Mi und Fr zwischen 13 und 16 Uhr.");
+      setHinweis(`${slotText(falsch)} geht nicht: Termine nur Mo–Mi und Fr zwischen 13 und 16 Uhr.`);
       return;
     }
     setHinweis("");
@@ -350,8 +354,13 @@ export function AntwortEditor({
                   onChange={(e) => setSlots((a) => a.map((y, j) => (j === i ? { ...y, zeit: e.target.value } : y)))}
                   className={`${feld} w-28 [color-scheme:dark]`}
                 />
-                {i === 1 && <span className="text-[12px] text-zinc-400">freiwillig</span>}
-                {x.datum && x.zeit && !terminErlaubt(x) && <span className="text-[12px] text-[#fde7b0]">nur Mo–Mi, Fr · 13–16 Uhr</span>}
+                {x.datum && <span className="text-[12px] text-zinc-500">{wochentag(x.datum)}</span>}
+                {i === 1 && !x.datum && <span className="text-[12px] text-zinc-400">freiwillig</span>}
+                {x.datum && x.zeit && !terminErlaubt(x) && (
+                  <span className="text-[12px] text-[#fde7b0]">
+                    {[1, 2, 3, 5].includes(new Date(`${x.datum}T12:00:00`).getDay()) ? "nur 13–16 Uhr" : `${wochentag(x.datum)} geht nicht – nur Mo–Mi und Fr`}
+                  </span>
+                )}
               </div>
             ))}
           </div>
