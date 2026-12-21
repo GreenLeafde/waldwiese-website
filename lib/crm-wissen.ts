@@ -249,7 +249,7 @@ export async function wissenText(): Promise<string> {
   }
 }
 
-export const FESTE_FAKTEN = `- Termine im Restaurant (Besichtigung, Kennenlernen, Beratung, Vorstellungsgespräch) bieten wir nur Montag bis Mittwoch und Freitag zwischen 13 und 16 Uhr an. Schlag nie andere Tage oder Uhrzeiten vor.
+export const FESTE_FAKTEN = `- Termine im Restaurant (Besichtigung, Kennenlernen, Beratung) bieten wir nur Montag bis Mittwoch und Freitag zwischen 13 und 16 Uhr an. Vorstellungsgespräche Montag bis Freitag zwischen 13 und 16 Uhr. Schlag nie andere Tage oder Uhrzeiten vor.
 - Wir haben kein Buffet. Biete nie ein Buffet an.`;
 
 export const WISSEN_REGEL = `${FESTE_FAKTEN}
