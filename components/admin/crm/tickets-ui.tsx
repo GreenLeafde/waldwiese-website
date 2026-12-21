@@ -163,10 +163,16 @@ export type Weg = "klaeren" | "einladen" | "absagen";
 type Slot = { datum: string; zeit: string };
 const ADRESSE = "Wald & Wiese, Bruckdorfer Straße 42, 93161 Sinzing";
 
-/** Termine im Restaurant: Mo–Mi und Fr, 13–16 Uhr. */
-function terminErlaubt(x: Slot): boolean {
+/** Termine im Restaurant, 13–16 Uhr: Besichtigungen Mo–Mi und Fr, Vorstellungsgespräche Mo–Fr. */
+function erlaubteTage(art: "bewerbung" | "feier" | null): number[] {
+  return art === "bewerbung" ? [1, 2, 3, 4, 5] : [1, 2, 3, 5];
+}
+function tageText(art: "bewerbung" | "feier" | null): string {
+  return art === "bewerbung" ? "Mo–Fr" : "Mo–Mi und Fr";
+}
+function terminErlaubt(x: Slot, art: "bewerbung" | "feier" | null): boolean {
   const tag = new Date(`${x.datum}T12:00:00`).getDay(); // 0 So … 6 Sa
-  return [1, 2, 3, 5].includes(tag) && x.zeit >= "13:00" && x.zeit <= "16:00";
+  return erlaubteTage(art).includes(tag) && x.zeit >= "13:00" && x.zeit <= "16:00";
 }
 
 function wochentag(datum: string): string {
@@ -282,9 +288,9 @@ export function AntwortEditor({
       setHinweis("Bitte mindestens Tag und Uhrzeit für den ersten Termin wählen.");
       return;
     }
-    const falsch = slots.find((x) => x.datum && x.zeit && !terminErlaubt(x));
+    const falsch = slots.find((x) => x.datum && x.zeit && !terminErlaubt(x, art));
     if (falsch) {
-      setHinweis(`${slotText(falsch)} geht nicht: Termine nur Mo–Mi und Fr zwischen 13 und 16 Uhr.`);
+      setHinweis(`${slotText(falsch)} geht nicht: Termine nur ${tageText(art)} zwischen 13 und 16 Uhr.`);
       return;
     }
     setHinweis("");
@@ -333,7 +339,7 @@ export function AntwortEditor({
         <div className="rounded-xl border border-[#34d399]/20 bg-[#34d399]/[0.05] p-3.5">
           <p className="mb-2 text-[13px] font-medium text-zinc-900">
             {art === "bewerbung" ? "Termin fürs Vorstellungsgespräch" : "Termin für Besichtigung und Kennenlernen"}
-            <span className="ml-2 font-normal text-zinc-500">Mo–Mi und Fr, 13–16 Uhr</span>
+            <span className="ml-2 font-normal text-zinc-500">{tageText(art)}, 13–16 Uhr</span>
           </p>
           <div className="space-y-2">
             {slots.map((x, i) => (
@@ -356,9 +362,9 @@ export function AntwortEditor({
                 />
                 {x.datum && <span className="text-[12px] text-zinc-500">{wochentag(x.datum)}</span>}
                 {i === 1 && !x.datum && <span className="text-[12px] text-zinc-400">freiwillig</span>}
-                {x.datum && x.zeit && !terminErlaubt(x) && (
+                {x.datum && x.zeit && !terminErlaubt(x, art) && (
                   <span className="text-[12px] text-[#fde7b0]">
-                    {[1, 2, 3, 5].includes(new Date(`${x.datum}T12:00:00`).getDay()) ? "nur 13–16 Uhr" : `${wochentag(x.datum)} geht nicht – nur Mo–Mi und Fr`}
+                    {erlaubteTage(art).includes(new Date(`${x.datum}T12:00:00`).getDay()) ? "nur 13–16 Uhr" : `${wochentag(x.datum)} geht nicht – nur ${tageText(art)}`}
                   </span>
                 )}
               </div>
