@@ -48,11 +48,13 @@ export default async function TicketPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ ansicht?: string; art?: string; q?: string }>;
+  searchParams: Promise<{ ansicht?: string; art?: string; q?: string; weg?: string }>;
 }) {
   const sess = await requireAdmin();
   const { id } = await params;
-  const f = leseFilter(await searchParams);
+  const sp = await searchParams;
+  const f = leseFilter(sp);
+  const startWeg = sp.weg === "einladen" || sp.weg === "absagen" ? sp.weg : undefined;
   const a = await getAnfrage(id);
   if (!a) notFound();
 
@@ -235,6 +237,7 @@ export default async function TicketPage({
           )}
 
           {a.email ? (
+            <div id="antwort" className="scroll-mt-20">
             <Kasten titel={a.entwurf ? "Antwort · KI-Entwurf liegt bereit" : "Antwort"}>
               <AntwortEditor
                 id={a.id}
@@ -245,8 +248,10 @@ export default async function TicketPage({
                 entwurf={a.entwurf}
                 kiBereit={kiBereit()}
                 art={a.kategorie === "bewerbung" ? "bewerbung" : a.kategorie === "feier_anfrage" ? "feier" : null}
+                start={startWeg}
               />
             </Kasten>
+            </div>
           ) : (
             <Kasten titel="Antwort">
               <p className="text-[13px] text-zinc-500">Keine E-Mail-Adresse vorhanden{a.telefon ? `, bitte anrufen: ${a.telefon}` : ""}.</p>

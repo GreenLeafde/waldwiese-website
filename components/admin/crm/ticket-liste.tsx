@@ -214,6 +214,25 @@ function Karte({ z, heute, gestern, href, streifen }: { z: TicketZeile; heute: s
         )}
         {!erledigt && (
           <div className="ml-auto flex shrink-0 gap-1">
+            {z.kategorie === "bewerbung" && (
+              <>
+                <Link
+                  href={`/admin/anfragen/${z.id}?weg=absagen#antwort`}
+                  title="Absage-Mail öffnen – vor dem Senden noch einmal ansehen"
+                  className="flex h-7 items-center rounded-md px-2.5 text-[12px] text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-900"
+                >
+                  Absagen
+                </Link>
+                <Link
+                  href={`/admin/anfragen/${z.id}?weg=einladen#antwort`}
+                  title="Zum Vorstellungsgespräch einladen – Tag und Uhrzeit wählen"
+                  className="flex h-7 items-center rounded-md px-2.5 text-[12px] font-medium text-zinc-900 ring-1 ring-inset ring-fuchsia-400/40 hover:bg-fuchsia-400/10"
+                >
+                  Einladen
+                </Link>
+              </>
+            )}
+            {z.kategorie !== "bewerbung" && (
             <button
               type="button"
               onClick={() => start(() => ticketAktion(z.id, "info"))}
@@ -222,6 +241,7 @@ function Karte({ z, heute, gestern, href, streifen }: { z: TicketZeile; heute: s
             >
               Ablegen
             </button>
+            )}
             <button
               type="button"
               onClick={() => start(() => ticketAendern(z.id, "status", "erledigt"))}

@@ -159,7 +159,7 @@ const SCHNELL = [
   "Rückruf anbieten",
 ];
 
-type Weg = "klaeren" | "einladen" | "absagen";
+export type Weg = "klaeren" | "einladen" | "absagen";
 type Slot = { datum: string; zeit: string };
 const ADRESSE = "Wald & Wiese, Bruckdorfer Straße 42, 93161 Sinzing";
 
@@ -218,6 +218,7 @@ export function AntwortEditor({
   entwurf,
   kiBereit,
   art = null,
+  start = "klaeren",
 }: {
   id: string;
   an: string;
@@ -227,12 +228,19 @@ export function AntwortEditor({
   entwurf: string | null;
   kiBereit: boolean;
   art?: "bewerbung" | "feier" | null;
+  /** Vorauswahl, z. B. vom Knopf „Absagen“/„Einladen“ in der Liste. */
+  start?: Weg;
 }) {
-  const [kern, setKern] = useState(entwurf ?? "");
-  const [weg, setWeg] = useState<Weg>("klaeren");
-  const [betreffWert, setBetreffWert] = useState(betreff);
+  const absageSofort = start === "absagen" && art !== null;
+  const [kern, setKern] = useState(
+    absageSofort ? (art === "bewerbung" ? BEWERBUNG_ABSAGE : FEIER_ABSAGE) : (entwurf ?? ""),
+  );
+  const [weg, setWeg] = useState<Weg>(art ? start : "klaeren");
+  const [betreffWert, setBetreffWert] = useState(
+    absageSofort && art === "bewerbung" ? "Ihre Bewerbung bei Wald & Wiese" : betreff,
+  );
   const [slots, setSlots] = useState<Slot[]>([{ datum: "", zeit: "" }, { datum: "", zeit: "" }]);
-  const [erledigen, setErledigen] = useState(false);
+  const [erledigen, setErledigen] = useState(absageSofort);
   const [hinweis, setHinweis] = useState("");
   const [anweisung, setAnweisung] = useState("");
   const [kiFehler, setKiFehler] = useState("");
