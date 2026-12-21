@@ -370,6 +370,21 @@ export async function anfragenEinordnen(limit = 15): Promise<{ eingeordnet: numb
   let fehler: string | null = null;
   for (const a of offen) {
     try {
+      // Bewerbungen von der Karriere-Seite: ohne KI als Bewerbung einordnen,
+      // damit Klären / Einladen / Absagen sofort da sind.
+      if (/^(Neue )?Bewerbung:/.test(a.betreff ?? "")) {
+        await setKiErgebnis(a.id, {
+          kategorie: "bewerbung",
+          zusammenfassung: `Bewerbung über die Karriere-Seite${a.betreff ? ` (${a.betreff.replace(/^(Neue )?Bewerbung:\s*/, "").split(" — ")[0]})` : ""}.`,
+          dringend: false,
+          entwurf: null,
+          eventId: null,
+          eckdaten: null,
+        });
+        await setAktion(a.id, "antworten", "Bewerbung beantworten");
+        eingeordnet++;
+        continue;
+      }
       const auto = automatisch(a.email);
       if (auto) {
         await setKiErgebnis(a.id, { ...auto, dringend: false, entwurf: null, eventId: null, eckdaten: null });

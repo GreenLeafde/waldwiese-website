@@ -5,7 +5,7 @@ import { CONTACT } from "@/lib/site";
 import { ACTIVE_JOBS } from "@/lib/jobs";
 import { recordEvent } from "@/lib/analytics";
 import type { ApplicationState } from "@/lib/application";
-import { addAnfrage } from "@/lib/crm-anfragen";
+import { addAnfrage, setAktion, setKiErgebnis } from "@/lib/crm-anfragen";
 import { speichereAnhaenge } from "@/lib/crm-zahlungen";
 
 /**
@@ -153,6 +153,16 @@ export async function sendApplication(
         .join("\n"),
     });
     if (files.dateien.length) await speichereAnhaenge(id, files.dateien);
+    // Sofort als Bewerbung einordnen: Klären / Einladen / Absagen stehen gleich bereit.
+    await setKiErgebnis(id, {
+      kategorie: "bewerbung",
+      zusammenfassung: `Bewerbung als ${stelle} über die Karriere-Seite.`,
+      dringend: false,
+      entwurf: null,
+      eventId: null,
+      eckdaten: null,
+    });
+    await setAktion(id, "antworten", "Bewerbung beantworten");
   } catch (e) {
     console.error("[karriere] Ticket nicht gespeichert:", e);
   }
