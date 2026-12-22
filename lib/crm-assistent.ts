@@ -33,6 +33,7 @@ import {
 import { aendereAnfrage, anfrageLog, anfrageZuFeier, getAnfrage, listAnfragen } from "@/lib/crm-anfragen";
 import { ANFRAGE_STATUS, type AnfrageStatus } from "@/lib/crm-anfragen-typen";
 import { getStand } from "@/lib/crm-stand";
+import { postfachSuchen } from "@/lib/crm-postfach";
 import { FORMATE, listShows } from "@/lib/crm-shows";
 import { waechter } from "@/lib/crm-waechter";
 import { WISSEN_REGEL, wissenText } from "@/lib/crm-wissen";
@@ -139,6 +140,11 @@ const WERKZEUGE: Anthropic.Beta.Messages.BetaTool[] = [
       required: ["ticket_id", "datum"],
       additionalProperties: false,
     },
+  },
+  {
+    name: "postfach_suchen",
+    description: "Durchsucht das verknüpfte E-Mail-Postfach (Posteingang, Gesendet, alle Ordner) nach Name, Adresse, Betreff oder Text, z. B. Lieferanten, Bestellungen, frühere Absprachen. Nur lesend, gibt Datum, Von, An, Betreff und Auszug zurück.",
+    input_schema: { type: "object", properties: { text: { type: "string" } }, required: ["text"], additionalProperties: false },
   },
   {
     name: "kontakte_suchen",
@@ -383,6 +389,11 @@ async function ausfuehren(name: string, e: Record<string, unknown>, wer: string,
       aenderungen.push(`Wiedervorlage gesetzt: ${de(datum)}`);
       return JSON.stringify({ ok: true });
     }
+    case "postfach_suchen": {
+      const txt = str(e.text, 100);
+      if (!txt) return JSON.stringify({ fehler: "Suchtext fehlt" });
+      return JSON.stringify(await postfachSuchen(txt));
+    }
     case "kontakte_suchen": {
       const txt = str(e.text, 100);
       if (!txt) return JSON.stringify({ fehler: "Suchtext fehlt" });
@@ -497,6 +508,7 @@ export const WERKZEUG_TEXT: Record<string, string> = {
   termin_anlegen: "trägt einen Termin ein",
   notiz_zur_feier: "schreibt eine Notiz",
   wiedervorlage_setzen: "setzt die Wiedervorlage",
+  postfach_suchen: "durchsucht das Postfach",
   kontakte_suchen: "sucht in den Kontakten",
   feier_aendern: "ändert die Feier",
   feier_status_setzen: "setzt den Status",

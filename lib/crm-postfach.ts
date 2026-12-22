@@ -649,3 +649,55 @@ export async function aufgabenBewerten(limit = 20): Promise<{ bewertet: number; 
   }
   return { bewertet, fehler };
 }
+
+export type PostfachTreffer = { ordner: string; datum: string; von: string; an: string; betreff: string; auszug: string };
+
+/** Durchsucht das verknüpfte Postfach (alle Ordner) nach Absender, Empfänger, Betreff oder Text. Nur lesend. */
+export async function postfachSuchen(text: string, max = 12): Promise<{ treffer: PostfachTreffer[] } | { fehler: string }> {
+  if (!postfachBereit()) return { fehler: "Postfach ist nicht eingerichtet." };
+  const q = text.trim();
+  if (!q) return { fehler: "Suchtext fehlt" };
+  const client = new ImapFlow({
+    host: process.env.IMAP_HOST!,
+    port: Number(process.env.IMAP_PORT ?? 993),
+    secure: true,
+    auth: { user: process.env.IMAP_USER!, pass: process.env.IMAP_PASS! },
+    logger: false,
+  });
+  const treffer: (PostfachTreffer & { t: number })[] = [];
+  try {
+    await client.connect();
+    const ordner = (await client.list()).filter((f) => !f.flags?.has("\\Noselect") && f.specialUse !== "\\Junk" && f.specialUse !== "\\Trash");
+    for (const f of ordner) {
+      const lock = await client.getMailboxLock(f.path, { readOnly: true });
+      try {
+        const uids = (await client.search({ or: [{ from: q }, { to: q }, { subject: q }, { body: q }] }, { uid: true })) || [];
+        const letzte = uids.slice(-max);
+        if (!letzte.length) continue;
+        for await (const msg of client.fetch(letzte, { envelope: true, source: true, uid: true }, { uid: true })) {
+          const mail = await simpleParser(msg.source!);
+          const adr = (v: typeof mail.from | typeof mail.to) =>
+            (Array.isArray(v) ? v : v ? [v] : []).flatMap((x) => x.value.map((a) => (a.name ? `${a.name} <${a.address}>` : a.address ?? ""))).join(", ");
+          const d = new Date(mail.date ?? msg.envelope?.date ?? 0);
+          treffer.push({
+            ordner: f.path,
+            datum: d.toISOString().slice(0, 16).replace("T", " "),
+            von: adr(mail.from),
+            an: adr(mail.to),
+            betreff: mail.subject ?? "",
+            auszug: (mail.text ?? "").replace(/\s+/g, " ").slice(0, 700),
+            t: d.getTime(),
+          });
+        }
+      } finally {
+        lock.release();
+      }
+    }
+    await client.logout();
+  } catch (e) {
+    await client.logout().catch(() => {});
+    return { fehler: "Suche fehlgeschlagen: " + (e instanceof Error ? e.message : String(e)) };
+  }
+  treffer.sort((a, b) => b.t - a.t);
+  return { treffer: treffer.slice(0, max).map(({ t: _t, ...r }) => r) };
+}
