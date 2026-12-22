@@ -888,3 +888,35 @@ export async function kiWissenSpeichern(_p: FormState, f: FormData): Promise<For
   revalidatePath("/admin/ki-wissen");
   return { error: "", ok: "Gespeichert. Die KI nutzt ab jetzt diese Fassung." };
 }
+
+/** Daten für den Antwort-Dialog direkt in der Ticket-Übersicht. */
+export async function antwortVorlage(id: string): Promise<{
+  id: string;
+  an: string;
+  betreff: string;
+  anrede: string;
+  gruss: string;
+  entwurf: string | null;
+  kiBereit: boolean;
+  art: "bewerbung" | "feier" | null;
+  name: string;
+} | null> {
+  const sess = await requireAdmin();
+  const { getAnfrage } = await import("@/lib/crm-anfragen");
+  const { kiBereit } = await import("@/lib/crm-postfach");
+  const a = await getAnfrage(id);
+  if (!a?.email) return null;
+  const name = a.name.includes("@") ? "" : a.name;
+  const unterschrift = sess.name && sess.name !== "Team" ? sess.name : "Ihr Team von Wald & Wiese";
+  return {
+    id: a.id,
+    an: a.email,
+    betreff: a.betreff ? (/^(re|aw):/i.test(a.betreff) ? a.betreff : `Re: ${a.betreff}`) : "Ihre Anfrage bei Wald & Wiese",
+    anrede: name ? `Guten Tag ${name},` : "Guten Tag,",
+    gruss: `Mit freundlichen Grüßen\n${unterschrift}\nWald & Wiese · Restaurant in Sinzing\n0160 4265772 · restaurant-waldwiese.de`,
+    entwurf: a.entwurf,
+    kiBereit: kiBereit(),
+    art: a.kategorie === "bewerbung" ? "bewerbung" : a.kategorie === "feier_anfrage" ? "feier" : null,
+    name: a.name,
+  };
+}

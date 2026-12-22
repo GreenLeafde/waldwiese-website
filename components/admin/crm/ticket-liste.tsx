@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
+import { antwortVorlage } from "@/app/actions/crm";
+import { AntwortEditor } from "./tickets-ui";
 import { ticketAendern, ticketAktion } from "@/app/actions/crm";
 import { KATEGORIEN_TEXT } from "@/lib/crm-anfragen-typen";
 import { KAT_LEER, KAT_STIL, type TicketZeile } from "./tickets-meta";
@@ -160,6 +163,8 @@ export function TicketListe({
 
 function Karte({ z, heute, gestern, href, streifen }: { z: TicketZeile; heute: string; gestern: string; href: string; streifen: string }) {
   const [pending, start] = useTransition();
+  const [dialog, setDialog] = useState<"absagen" | "einladen" | null>(null);
+  const zu = useCallback(() => setDialog(null), []);
   const st = (z.kategorie && KAT_STIL[z.kategorie]) || KAT_LEER;
   const erledigt = z.status === "erledigt";
   const tageAlt = Math.floor((Date.parse(`${heute}T12:00:00Z`) - Date.parse(`${tagIso(z.at)}T12:00:00Z`)) / 86_400_000);
@@ -216,20 +221,22 @@ function Karte({ z, heute, gestern, href, streifen }: { z: TicketZeile; heute: s
           <div className="ml-auto flex shrink-0 gap-1">
             {z.kategorie === "bewerbung" && (
               <>
-                <Link
-                  href={`/admin/anfragen/${z.id}?weg=absagen#antwort`}
+                <button
+                  type="button"
+                  onClick={() => setDialog("absagen")}
                   title="Absage-Mail öffnen – vor dem Senden noch einmal ansehen"
                   className="flex h-7 items-center rounded-md px-2.5 text-[12px] text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-900"
                 >
                   Absagen
-                </Link>
-                <Link
-                  href={`/admin/anfragen/${z.id}?weg=einladen#antwort`}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDialog("einladen")}
                   title="Zum Vorstellungsgespräch einladen – Tag und Uhrzeit wählen"
                   className="flex h-7 items-center rounded-md px-2.5 text-[12px] font-medium text-zinc-900 ring-1 ring-inset ring-fuchsia-400/40 hover:bg-fuchsia-400/10"
                 >
                   Einladen
-                </Link>
+                </button>
               </>
             )}
             {z.kategorie !== "bewerbung" && (
@@ -252,6 +259,57 @@ function Karte({ z, heute, gestern, href, streifen }: { z: TicketZeile; heute: s
           </div>
         )}
       </div>
+      {dialog && <AntwortDialog id={z.id} name={z.name} weg={dialog} href={href} schliessen={zu} />}
     </article>
+  );
+}
+
+type Vorlage = NonNullable<Awaited<ReturnType<typeof antwortVorlage>>>;
+
+/** Absagen/Einladen direkt in der Übersicht, ohne die Ticket-Seite zu öffnen. */
+function AntwortDialog({ id, name, weg, href, schliessen }: { id: string; name: string; weg: "absagen" | "einladen"; href: string; schliessen: () => void }) {
+  const [v, setV] = useState<Vorlage | null | "laedt">("laedt");
+  useEffect(() => {
+    let aktiv = true;
+    antwortVorlage(id).then((r) => aktiv && setV(r)).catch(() => aktiv && setV(null));
+    return () => { aktiv = false; };
+  }, [id]);
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && schliessen();
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [schliessen]);
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <div className="crm fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/60 px-4 py-10" onClick={schliessen}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-2xl rounded-xl border border-white/[0.08] bg-[#111113] p-5 shadow-2xl"
+      >
+        <div className="mb-4 flex items-center gap-3">
+          <h2 className="text-[15px] font-medium text-zinc-900">
+            {weg === "absagen" ? "Absage an" : "Einladung an"} {name}
+          </h2>
+          <Link href={`/admin/anfragen/${id}`} className="ml-auto text-[12px] text-zinc-500 hover:text-zinc-900">
+            Ganz ansehen →
+          </Link>
+          <button type="button" onClick={schliessen} aria-label="Schließen" className="h-7 w-7 rounded-md text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-900">
+            ✕
+          </button>
+        </div>
+        {v === "laedt" ? (
+          <p className="py-6 text-center text-[13px] text-zinc-500">Lädt …</p>
+        ) : v === null ? (
+          <p className="text-[13px] text-zinc-500">
+            Keine E-Mail-Adresse vorhanden. <Link href={href} className="underline">Ticket öffnen</Link>
+          </p>
+        ) : (
+          <AntwortEditor {...v} start={weg} onGesendet={schliessen} />
+        )}
+      </div>
+    </div>,
+    document.body,
   );
 }

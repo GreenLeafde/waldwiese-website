@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useActionState } from "react";
 import { anfrageBeantworten, ticketAendern, ticketEntwurfKi, type TicketFeld } from "@/app/actions/crm";
 import { ANFRAGE_STATUS, type AnfrageStatus } from "@/lib/crm-anfragen-typen";
@@ -235,6 +235,7 @@ export function AntwortEditor({
   kiBereit,
   art = null,
   start = "klaeren",
+  onGesendet,
 }: {
   id: string;
   an: string;
@@ -246,6 +247,8 @@ export function AntwortEditor({
   art?: "bewerbung" | "feier" | null;
   /** Vorauswahl, z. B. vom Knopf „Absagen“/„Einladen“ in der Liste. */
   start?: Weg;
+  /** Wird nach erfolgreichem Senden aufgerufen (z. B. Dialog schließen). */
+  onGesendet?: () => void;
 }) {
   const absageSofort = start === "absagen" && art !== null;
   const [kern, setKern] = useState(
@@ -312,7 +315,14 @@ export function AntwortEditor({
       setKern(`vielen Dank für Ihre Anfrage und Ihr Interesse an Wald & Wiese. Gern zeigen wir Ihnen unsere Räume und sprechen in Ruhe über Ihre Wünsche. Wir schlagen Ihnen dafür vor:\n\n${t}\n\nOrt: ${ADRESSE}\n\nBitte geben Sie uns kurz Bescheid, ob das für Sie passt.`);
   };
 
-  if (state.ok && !state.error)
+  const gesendet = Boolean(state.ok && !state.error);
+  useEffect(() => {
+    if (!gesendet || !onGesendet) return;
+    const t = setTimeout(onGesendet, 1400);
+    return () => clearTimeout(t);
+  }, [gesendet, onGesendet]);
+
+  if (gesendet)
     return <p className="rounded-md border border-[#34d399]/25 bg-[#34d399]/10 px-3 py-2 text-[13px] text-[#a7f3d0]">{state.ok} {erledigen ? "Das Ticket ist erledigt." : "Das Ticket steht jetzt auf „Wartet auf Antwort“."}</p>;
 
   const voll = `${anrede}\n\n${kern.trim()}\n\n${gruss}`;
