@@ -653,7 +653,7 @@ export async function aufgabenBewerten(limit = 20): Promise<{ bewertet: number; 
 export type PostfachTreffer = { ordner: string; datum: string; von: string; an: string; betreff: string; auszug: string };
 
 /** Durchsucht das verknüpfte Postfach (alle Ordner) nach Absender, Empfänger, Betreff oder Text. Nur lesend. */
-export async function postfachSuchen(text: string, max = 12): Promise<{ treffer: PostfachTreffer[] } | { fehler: string }> {
+export async function postfachSuchen(text: string, max = 12, voll = false): Promise<{ treffer: PostfachTreffer[] } | { fehler: string }> {
   if (!postfachBereit()) return { fehler: "Postfach ist nicht eingerichtet." };
   const q = text.trim();
   if (!q) return { fehler: "Suchtext fehlt" };
@@ -685,7 +685,9 @@ export async function postfachSuchen(text: string, max = 12): Promise<{ treffer:
             von: adr(mail.from),
             an: adr(mail.to),
             betreff: mail.subject ?? "",
-            auszug: (mail.text ?? "").replace(/\s+/g, " ").slice(0, 700),
+            auszug: voll
+              ? (mail.text ?? "").split(/\n(?:Am .{5,120} schrieb|-----Original|Von: |From: )/)[0].replace(/^>.*$/gm, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 6000)
+              : (mail.text ?? "").replace(/\s+/g, " ").slice(0, 700),
             t: d.getTime(),
           });
         }

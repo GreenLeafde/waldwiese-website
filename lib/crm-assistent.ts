@@ -143,8 +143,8 @@ const WERKZEUGE: Anthropic.Beta.Messages.BetaTool[] = [
   },
   {
     name: "postfach_suchen",
-    description: "Durchsucht das verknüpfte E-Mail-Postfach (Posteingang, Gesendet, alle Ordner) nach Name, Adresse, Betreff oder Text, z. B. Lieferanten, Bestellungen, frühere Absprachen. Nur lesend, gibt Datum, Von, An, Betreff und Auszug zurück.",
-    input_schema: { type: "object", properties: { text: { type: "string" } }, required: ["text"], additionalProperties: false },
+    description: "Durchsucht das verknüpfte E-Mail-Postfach (Posteingang, Gesendet, alle Ordner) nach Name, Adresse, Betreff oder Text, z. B. Lieferanten, Bestellungen, frühere Absprachen. Nur lesend, gibt Datum, Von, An, Betreff und Auszug zurück. Mit voll=true kommt der ganze Mailtext (ohne zitierte Vorgänger-Mails) – dann einen genauen Suchtext wählen, z. B. Name + Stichwort.",
+    input_schema: { type: "object", properties: { text: { type: "string" }, voll: { type: "boolean" } }, required: ["text"], additionalProperties: false },
   },
   {
     name: "kontakte_suchen",
@@ -392,7 +392,7 @@ async function ausfuehren(name: string, e: Record<string, unknown>, wer: string,
     case "postfach_suchen": {
       const txt = str(e.text, 100);
       if (!txt) return JSON.stringify({ fehler: "Suchtext fehlt" });
-      return JSON.stringify(await postfachSuchen(txt));
+      return JSON.stringify(await postfachSuchen(txt, e.voll === true ? 6 : 12, e.voll === true));
     }
     case "kontakte_suchen": {
       const txt = str(e.text, 100);
